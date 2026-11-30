@@ -97,7 +97,7 @@ export async function render(el) {
   <datalist id="dlmat">${mats.map((m) => `<option value="${esc(m)}">`).join('')}</datalist>
   <div class="grid g2">
     <div class="card"><h3>Cronômetro</h3>
-      ${c ? `<div class="hero" style="padding:18px"><div class="mono up">Estudando</div><h2 style="margin:4px 0">${esc(c.materia)}</h2><div class="sim-tempo" id="hT" style="font-size:2rem">${crono.fmt(Date.now() - c.inicio)}</div><button class="btn" id="hParar" style="margin-top:10px">■ Parar e salvar</button></div>`
+      ${c ? `<div class="hero" style="padding:18px"><div class="mono up">Estudando</div><h2 style="margin:4px 0">${esc(c.materia)}</h2><div class="sim-tempo" id="hT" style="font-size:2rem">${crono.fmt(crono.decorrido(c))}</div>${c.pausado ? '<div class="muted" style="margin-top:4px">Pausado</div>' : ''}<div class="row" style="margin-top:10px;gap:6px;flex-wrap:wrap"><button class="btn" id="hParar">■ Parar e salvar</button><button class="btn sec" id="hPausa">${c.pausado ? '▶ Continuar' : '❚❚ Pausar'}</button><button class="btn sec" id="hZera">↺ Zerar</button></div></div>`
         : `<div class="campo"><label>Matéria</label><input id="hMat" list="dlmat" placeholder="Escolha ou digite" style="width:100%"></div><button class="btn" id="hIni">▶ Iniciar cronômetro</button>
           <p class="muted" style="font-size:13px">Também dá para iniciar direto em cada bloco do Calendário. O tempo vem para esta página quando você para.</p>`}</div>
     <div class="card"><h3>Adicionar horas manualmente</h3>
@@ -128,7 +128,9 @@ export async function render(el) {
   el.querySelectorAll('#per [data-p]').forEach((b) => (b.onclick = () => { per = b.dataset.p; render(el); }));
   if ($('#pOk')) $('#pOk').onclick = () => { de = $('#pDe').value; ate = $('#pAte').value; render(el); };
   if (c) {
-    tick = setInterval(() => { const t = document.getElementById('hT'); if (!t) return clearInterval(tick); t.textContent = crono.fmt(Date.now() - c.inicio); }, 1000);
+    tick = setInterval(() => { const t = document.getElementById('hT'); if (!t) return clearInterval(tick); t.textContent = crono.fmt(crono.decorrido(crono.atual())); }, 1000);
+    $('#hPausa').onclick = () => { crono.pausar(); render(el); };
+    $('#hZera').onclick = () => { if (confirm('Zerar o cronômetro? O tempo marcado até agora não será salvo.')) { crono.zerar(true); render(el); } };
     $('#hParar').onclick = async () => { await crono.parar(); render(el); };
   } else {
     $('#hIni').onclick = async () => { const m = $('#hMat').value.trim(); if (!m) return toast('Escolha a matéria.', 'erro'); await crono.iniciar({ materia: m }); render(el); };

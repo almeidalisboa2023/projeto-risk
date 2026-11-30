@@ -2,6 +2,7 @@
 import { INFRACOES, MED, DATA_TABELA } from './ctb-infracoes.js';
 import { cartoes, COR } from './figuras.js';
 import { esc, norm } from '../util.js';
+import { GUIA } from './transito-tabela-guia.js';
 
 const NAT = { G: ['Gravíssima', '#C8102E', 7], R: ['Grave', '#E67E22', 5], M: ['Média', '#D4A017', 4], L: ['Leve', '#2E7D4F', 3] };
 const linhas = () => INFRACOES.flatMap(([art, cab, itens]) => itens.filter((x) => x[2] !== '=162').map(([inc, cond, nat, pen, med]) => ({ art, inc, cab, cond, nat, pen, med: MED[med] || med })));
@@ -18,7 +19,8 @@ ${cartoes([['🔴', 'Gravíssima', '7 pontos · R$ 293,47', COR.verm], ['🟠', 
 <div id="ctbTab"></div>
 <h3>🎯 Treino: qual é a natureza?</h3>
 <p class="muted" style="margin-top:-6px">Uma conduta aparece; você escolhe a natureza. O placar fica nesta tela.</p>
-<div id="ctbTreino"></div>`,
+<div id="ctbTreino"></div>
+${GUIA}`,
   montar(el) {
     const L = linhas();
     // ---------- tabela com filtro ----------

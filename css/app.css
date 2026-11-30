@@ -1730,3 +1730,13 @@ body { font-feature-settings: 'kern', 'liga'; -webkit-font-smoothing: antialiase
 #intro .intro-trilho { width: 100%; height: 8px; border-radius: 99px; background: rgba(255,255,255,.12); overflow: hidden; box-shadow: inset 0 0 0 1px rgba(233,196,106,.25); }
 #intro .intro-trilho i { display: block; height: 100%; width: 0; border-radius: 99px; background: linear-gradient(90deg, #b8862b, #e9c46a, #fff1c1); box-shadow: 0 0 12px rgba(233,196,106,.7); transition: width .12s linear; }
 #intro .intro-carga span { font: 600 13px/1 'IBM Plex Mono', Consolas, monospace; letter-spacing: .08em; color: #e9c46a; font-variant-numeric: tabular-nums; text-shadow: 0 0 8px rgba(233,196,106,.45); }
+
+/* Cronômetro flutuante: arrastável, com pausar e zerar (lote 59) */
+.crono-flut { touch-action: none; user-select: none; -webkit-user-select: none; cursor: grab; max-width: calc(100vw - 12px); flex-wrap: nowrap; gap: 8px; padding: 8px 10px; }
+.crono-flut.arrastando { cursor: grabbing; opacity: .92; box-shadow: 0 14px 34px rgba(0,0,0,.35); }
+.crono-flut .cf-alca { font-size: 16px; opacity: .6; cursor: grab; padding: 0 2px; }
+.crono-flut .cf-mat { color: inherit; text-decoration: none; max-width: 32vw; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.crono-flut button.cf-sec { background: transparent; color: var(--menu-txt); border: 1px solid rgba(255,255,255,.35); min-width: 32px; }
+.crono-flut button.cf-sec.alerta { background: #C8102E; color: #fff; border-color: #C8102E; }
+.crono-flut.pausado b { opacity: .55; }
+@media (max-width: 560px) { .crono-flut { font-size: 12px; gap: 6px; } .crono-flut button { padding: 6px 8px; } }
