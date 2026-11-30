@@ -1894,3 +1894,10 @@ body { font-feature-settings: 'kern', 'liga'; -webkit-font-smoothing: antialiase
 .est-vazio { color: var(--m-txt2); padding: 30px 10px; text-align: center; }
 .est-rodape { margin-top: 16px; text-align: center; } .est-link { color: var(--m-ouro) !important; font-weight: 700; border: 2px solid var(--m-ouro); border-radius: 999px; padding: 7px 16px; text-decoration: none; display: inline-block; }
 @media (max-width: 720px) { .est-corpo { grid-template-columns: 1fr; } .est-pizza { max-width: 240px; } .est-painel { padding: 14px; border-radius: 18px; } .est-abas button { font-size: 13px; padding: 8px 2px; } }
+/* Registro de questões: tempo (lote 64) */
+.rq-tempo { display: flex; align-items: center; gap: 6px; } .rq-tempo input { width: 64px; }
+td.rq-t { white-space: nowrap; } td.rq-t .btn { margin-left: 8px; }
+@media (max-width: 560px) { td.rq-t .btn { display: block; margin: 4px 0 0; } }
+.est-rodape { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; }
+.est-baixar { background: var(--m-ouro) !important; color: #111 !important; cursor: pointer; font: 700 14px var(--sans); }
+.est-baixar:disabled { opacity: .5; cursor: default; }
