@@ -94,34 +94,39 @@ export async function render(el) {
       ${mstat(ICO.grafico, 'Progresso do edital', `${pct(praticados, validos.length) ?? 0}%`, `<div class="mst-bar"><i style="width:${pct(praticados, validos.length) || 0}%"></i></div>${praticados} de ${validos.length} tópicos praticados`, ICO.alvo)}
       ${mstat(ICO.cal, 'Questões na semana', fs, `${as} acertos`, ICO.check)}
       ${mstat(ICO.barras, 'Total de questões', br0(totQ), `${br0(totA)} acertos${totQ ? ` · ${pct(totA, totQ)}%` : ''}`, ICO.lista)}
-      ${mstat(ICO.ampulheta, 'Tempo de estudo', fmtMin(minTotal), `desde o início · <a href="#/horas">por matéria →</a>`, ICO.relogio)}
+      ${mstat(ICO.ampulheta, 'Tempo de estudo', fmtMin(minTotal), `desde o início · <a href="#/horas">por matéria</a><br><button type="button" class="mst-btn" id="abrirEst">📊 Clique aqui e veja as estatísticas</button>`, ICO.relogio)}
       ${mstat(ICO.alvo, 'Taxa de acerto', `<span class="${corPct(tx)}">${tx ?? '—'}${tx != null ? '%' : ''}</span>`, tx != null && txa != null ? `${tx - txa >= 0 ? '+' : ''}${tx - txa} pp vs semana anterior` : 'semana atual', '', anel(tx))}
     </div>
   </section>
   </div>
-  <div class="grid g4 stats" style="margin-top:16px">
-    <div class="card stat"><div class="st-h"><span class="ic">${qHoje >= meta ? '✅' : '🏁'}</span><span class="mono up">Meta de hoje</span></div><div class="num">${qHoje}<span class="muted" style="font-size:1rem"> / ${meta}</span></div>${barra(Math.min(100, pct(qHoje, meta) || 0))}<div class="muted" style="margin-top:6px">${qHoje >= meta ? 'Meta batida! 🎯' : `Faltam ${meta - qHoje} questões`}</div></div>
-    <div class="card stat"><div class="st-h"><span class="ic">🔥</span><span class="mono up">Sequência</span></div><div class="st-ring"><div class="num">${seq} ${seq === 1 ? 'dia' : 'dias'}</div>${miniBarras(ult7.map((d) => (ativ.has(iso(d)) ? 1 : 0.15)))}</div><div class="muted">${seq ? 'estudando sem parar' : 'registre algo hoje para começar'}</div></div>
-    <div class="card stat"><div class="st-h"><span class="ic">⏱</span><span class="mono up">Tempo de estudo hoje</span></div><div class="st-ring"><div class="num">${fmtMin(minHoje)}</div>${linha(ult7.map((d) => minEntre(d, d)))}</div><div class="muted">${fmtMin(minSem)} nesta semana</div></div>
-    <div class="card stat"><div class="st-h"><span class="ic">🧭</span><span class="mono up">Ritmo até a prova</span></div>${ritmo}</div>
+  <div class="mesa" style="margin-top:16px">
+  <section class="mesa-bloco mesa-resto">
+    <div class="mr-mini">
+      <div class="mr-m"><div class="mst-h"><span class="mst-ic">${ICO.alvo}</span><span class="mst-t">Meta de hoje</span></div><div class="mst-num">${qHoje}<small> / ${meta}</small></div><div class="mst-bar"><i style="width:${Math.min(100, pct(qHoje, meta) || 0)}%"></i></div><div class="mst-sub">${qHoje >= meta ? 'Meta batida! 🎯' : `Faltam ${meta - qHoje} questões`}</div></div>
+      <div class="mr-m"><div class="mst-h"><span class="mst-ic">${ICO.fogo}</span><span class="mst-t">Sequência</span></div><div class="mst-corpo"><div class="mst-num">${seq}<small> ${seq === 1 ? 'dia' : 'dias'}</small></div>${miniBarras(ult7.map((d) => (ativ.has(iso(d)) ? 1 : 0.15)))}</div><div class="mst-sub">${seq ? 'estudando sem parar' : 'registre algo hoje para começar'}</div></div>
+      <div class="mr-m"><div class="mst-h"><span class="mst-ic">${ICO.relogio}</span><span class="mst-t">Tempo de estudo hoje</span></div><div class="mst-corpo"><div class="mst-num">${fmtMin(minHoje)}</div>${linha(ult7.map((d) => minEntre(d, d)))}</div><div class="mst-sub">${fmtMin(minSem)} nesta semana</div></div>
+      <div class="mr-m"><div class="mst-h"><span class="mst-ic">${ICO.bussola}</span><span class="mst-t">Ritmo até a prova</span></div><div class="mr-ritmo">${ritmo}</div></div>
+    </div>
+    <div class="mr-2col">
+      <div class="mr-sec"><div class="row"><h3>Revisões sugeridas</h3><span class="sp"></span>${sug.length > 5 ? '<button class="btn sec mini" id="todasSug">Ver todas</button>' : ''}</div>
+        <p class="mr-nota">Assuntos com acerto baixo, poucas questões ou muito tempo sem revisar.</p>
+        <div id="sug">${sugHTML(sug.slice(0, 5))}</div></div>
+      <div class="mr-sec"><div class="row"><h3>Resumo da semana</h3><span class="sp"></span><div class="abas" id="rs"><button class="on" data-s="0">Esta</button><button data-s="-1">Passada</button></div></div><div id="resumo"></div></div>
+    </div>
+    <div class="mr-2col">
+      <div class="mr-sec"><div class="row"><h3>Taxa de acerto</h3><span class="sp"></span>
+        <div class="row" id="visoes"><button class="btn mini" data-v="hoje">Hoje</button><button class="btn mini sec" data-v="semana">Semana</button><button class="btn mini sec" data-v="30">30 dias</button></div></div>
+        <div id="grafico" style="margin-top:14px"></div>
+        <div class="mr-nota">Linha tracejada: meta de 70%. Verde: 70% ou mais. Vermelho: abaixo.</div></div>
+      <div class="mr-sec"><h3>Tarefas de hoje</h3>${tarefasHoje.length ? tarefasHoje.map((t) => `<div class="check"><span>${t.concluido ? '✅' : '⬜'}</span><span><b>${esc(t.materia)}</b> — ${esc(t.topico)}</span></div>`).join('') : '<p class="mr-nota">Sem tarefas para hoje.</p>'}
+        <a class="mr-link" href="#/calendario">Abrir o dia →</a></div>
+    </div>
+    <div class="mr-sec mr-ult"><h3>Desempenho por matéria</h3><div id="pormat"></div></div>
+  </section>
   </div>
-  <div class="grid g2" style="margin-top:16px">
-    <div class="card"><div class="row"><h3>Revisões sugeridas</h3><span class="sp"></span>${sug.length > 5 ? '<button class="btn sec mini" id="todasSug">Ver todas</button>' : ''}</div>
-      <p class="muted" style="font-size:13px;margin-top:0">Assuntos com acerto baixo, poucas questões ou muito tempo sem revisar.</p>
-      <div id="sug">${sugHTML(sug.slice(0, 5))}</div></div>
-    <div class="card"><div class="row"><h3>Resumo da semana</h3><span class="sp"></span><div class="abas" id="rs"><button class="on" data-s="0">Esta</button><button data-s="-1">Passada</button></div></div><div id="resumo"></div></div>
-  </div>
-  <div class="grid g2" style="margin-top:16px">
-    <div class="card"><div class="row"><h3>Taxa de acerto</h3><span class="sp"></span>
-      <div class="row" id="visoes"><button class="btn mini" data-v="hoje">Hoje</button><button class="btn mini sec" data-v="semana">Semana</button><button class="btn mini sec" data-v="30">30 dias</button></div></div>
-      <div id="grafico" style="margin-top:14px"></div>
-      <div class="mono" style="margin-top:8px">Linha tracejada: meta de 70%. Verde: 70% ou mais. Vermelho: abaixo.</div></div>
-    <div class="card"><h3>Tarefas de hoje</h3>${tarefasHoje.length ? tarefasHoje.map((t) => `<div class="check"><span>${t.concluido ? '✅' : '⬜'}</span><span><b>${esc(t.materia)}</b> — ${esc(t.topico)}</span></div>`).join('') : '<p class="muted">Sem tarefas para hoje.</p>'}
-      <a class="btn sec mini" href="#/calendario" style="margin-top:8px">Abrir o dia →</a></div>
-  </div>
-  <div class="card" style="margin-top:16px"><h3>Desempenho por matéria</h3><div id="pormat"></div></div>
   ${faixaCurso(meuCurso(), ed)}`;
   caixaAvisos(el.querySelector('#avisosBox')).catch(() => {});
+  el.querySelector('#abrirEst')?.addEventListener('click', () => import('../estatisticas.js').then((m) => m.abrirEstatisticas()));
 
   const ligaSug = (box) => box.querySelectorAll('[data-ag]').forEach((b) => (b.onclick = () => escolherDia(sug.find((x) => x.tp.id === b.dataset.ag).tp, () => render(el))));
   ligaSug(el.querySelector('#sug'));
@@ -256,6 +261,8 @@ const ICO = {
   check: SVG('<circle cx="12" cy="12" r="9"/><path d="M8 12.5l2.7 2.7L16.5 9.5"/>'),
   lista: SVG('<rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V2.8h6V4M8.5 9.5l1.2 1.2 2.3-2.4M8.5 14.5l1.2 1.2 2.3-2.4M14 10h2.5M14 15h2.5"/>'),
   relogio: SVG('<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>'),
+  fogo: SVG('<path d="M12 21c-3.9 0-7-2.8-7-6.6 0-3.1 2.1-5 3.6-6.8.4 1.8 1.4 3 2.7 3.6C11 7.6 12.4 5 15 3c-.3 3 1.3 4.8 2.6 6.6A7.3 7.3 0 0 1 19 14.4C19 18.2 15.9 21 12 21z"/>'),
+  bussola: SVG('<circle cx="12" cy="12" r="9"/><path d="M15.5 8.5l-2 5-5 2 2-5z"/>'),
 };
 function mstat(ic, tit, num, sub, marca, extra = '') {
   return `<div class="mstat"><div class="mst-h"><span class="mst-ic">${ic}</span><span class="mst-t">${tit}</span></div>
