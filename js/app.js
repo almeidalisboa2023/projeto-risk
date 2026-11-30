@@ -299,7 +299,16 @@ function telaNovaSenha() {
 }
 
 iniciar();
-if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
+if ('serviceWorker' in navigator && location.protocol === 'https:') {
+  const tinha = !!navigator.serviceWorker.controller, abriu = Date.now();
+  navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).then((r) => r.update()).catch(() => {});
+  // Saiu versão nova do site: recarrega sozinho uma vez (só logo ao abrir, para não atrapalhar quem já está estudando)
+  navigator.serviceWorker.addEventListener('controllerchange', () => {
+    if (!tinha || Date.now() - abriu > 20000 || sessionStorage.getItem('risk-sw-rec')) return;
+    try { sessionStorage.setItem('risk-sw-rec', '1'); } catch {}
+    location.reload();
+  });
+}
 // Com o app já aberto, guarda no aparelho (sem abrir na memória) os textos das matérias do curso do aluno,
 // para a leitura e as questões abrirem rápido depois. Não faz isso em conexão lenta ou com economia de dados ligada.
 setTimeout(async () => {

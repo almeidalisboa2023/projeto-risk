@@ -1,7 +1,7 @@
 // PROJETO R.I.S.K. — app instalável e rápido no celular.
-// Estratégia: abre na hora com a cópia guardada no aparelho e atualiza essa cópia em segundo plano.
+// Estratégia: busca sempre a versão nova na internet; a cópia do aparelho só entra sem internet ou se a rede demorar.
 // A cada lote novo, a VERSAO muda: o celular baixa o sw.js novo, apaga as cópias antigas e passa a usar só as novas.
-const VERSAO = 'risk-v57';
+const VERSAO = 'risk-v58';
 const BASICO = ['./', 'index.html', 'css/app.css', 'js/app.js', 'js/abertura.js', 'img/logo-3d-bulbo.webp', 'img/logo-3d.webp', 'img/icon-192.png'];
 self.addEventListener('install', (e) => {
   self.skipWaiting();
@@ -15,12 +15,18 @@ self.addEventListener('fetch', (e) => {
   const req = e.request, u = new URL(req.url);
   if (req.method !== 'GET' || u.origin !== location.origin) return; // Supabase e outros sites: sempre direto da internet
   if (u.pathname.endsWith('/sw.js')) return;
+  // Sempre tenta a versão NOVA da internet primeiro (assim o que sobe no site aparece na hora).
+  // Se a internet falhar ou demorar mais de 4 s, abre a cópia guardada no aparelho.
   e.respondWith(caches.open(VERSAO).then(async (cache) => {
-    const chave = req.mode === 'navigate' ? './' : req;
-    const salvo = await cache.match(chave, { ignoreSearch: req.mode === 'navigate' });
-    const daRede = fetch(req).then((r) => guardar(req.mode === 'navigate' ? new Request('./') : req, r));
-    if (salvo) { e.waitUntil(daRede.catch(() => {})); return salvo; } // abre na hora; atualiza em segundo plano
-    return daRede.catch(() => cache.match('./'));
+    const nav = req.mode === 'navigate', chave = nav ? './' : req;
+    const daRede = fetch(req, { cache: 'no-cache' }).then((r) => guardar(nav ? new Request('./') : req, r));
+    const salvo = cache.match(chave, { ignoreSearch: nav });
+    const lento = new Promise((ok) => setTimeout(ok, 4000)).then(() => salvo);
+    try {
+      const r = await Promise.race([daRede, lento]);
+      if (r) { e.waitUntil(daRede.catch(() => {})); return r; }
+      return await daRede;
+    } catch (err) { return (await salvo) || (await cache.match('./')) || Response.error(); }
   }));
 });
 // O app pede para guardar (sem abrir) os textos das matérias do curso, para a leitura abrir rápido depois
