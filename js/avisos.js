@@ -38,13 +38,15 @@ function dasNovidades() {
     if (!it) return false;
     return !n.assuntos || !it.assuntos || n.assuntos.some((a) => it.assuntos.includes(a));
   };
+  const hojeIso = new Date().toISOString().slice(0, 10);
+  // Data no futuro nunca passa na frente das novidades de hoje (a ordem do arquivo desempata: o primeiro é o mais novo)
   return NOVIDADES.filter(doCurso)
-    .map((n, i) => ({ data: n.data, titulo: n.titulo, texto: n.texto, tipo: n.tipo || 'conteudo', link: n.link || (n.materia ? '#/leitura?a=' + n.materia + '/' : null), id: 'nv-' + n.data + '-' + n.titulo }));
+    .map((n, i) => ({ data: n.data > hojeIso ? hojeIso : n.data, ordem: i, titulo: n.titulo, texto: n.texto, tipo: n.tipo || 'conteudo', link: n.link || (n.materia ? '#/leitura?a=' + n.materia + '/' : null), id: 'nv-' + n.data + '-' + n.titulo }));
 }
 
 export async function listaAvisos(max = 8) {
   const todos = [...(MODO_DEMO ? [] : await doBanco()), ...dasNovidades()];
-  return todos.sort((a, b) => String(b.data).localeCompare(String(a.data))).slice(0, max);
+  return todos.sort((a, b) => String(b.data).slice(0, 10).localeCompare(String(a.data).slice(0, 10)) || (a.ordem ?? -1) - (b.ordem ?? -1)).slice(0, max);
 }
 
 const lidos = () => { try { return new Set(JSON.parse(localStorage.getItem(LIDO_KEY) || '[]')); } catch { return new Set(); } };
