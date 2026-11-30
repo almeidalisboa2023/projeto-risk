@@ -6,7 +6,6 @@ import { tema, alternaTema, recarregar } from '../app.js';
 import { sugestoes, escolherDia, dataTarefa } from '../revisoes.js';
 import { atrasados } from './replanejar.js';
 import { fmtMin } from '../crono.js';
-import { contarFlash } from '../questao.js';
 import { caixaAvisos } from '../avisos.js';
 import { meuCurso } from '../cursos.js';
 import { convite } from './convite.js';
@@ -73,23 +72,32 @@ export async function render(el) {
   </div>
   ${meuCurso() && (!ed || !S.tarefas.length) ? convite(meuCurso()) : ''}
   <div id="avisosBox" style="margin-bottom:16px"></div>
-  <section class="hero">
-    <h1>Bem-vindo, ${esc(nome)}!</h1>
-    <div class="muted">Vamos em busca do seu sonho.</div>
-    <div id="relogio"></div>
-    <div class="mono up">${esc(dataExtenso(h))}</div>
-    <p class="frase" id="frase"></p><div class="mono" id="autor"></div>
-    ${faltam != null ? `<div style="margin-top:18px">${flipHTML(String(faltam).padStart(3, '0'))}<div class="muted">dias para a prova (${prova.toLocaleDateString('pt-BR')})</div></div>` : ''}
-    <div style="max-width:560px;margin:18px auto 0;text-align:left"><div class="row"><span>Tópicos finalizados</span><span class="sp"></span><b>${fin}/${validos.length}</b></div>${barra(pct(fin, validos.length))}</div>
+  <div class="mesa">
+  <section class="hero-mesa">
+    <img class="hm-esq" src="img/painel/esq.webp" alt="" aria-hidden="true" decoding="async">
+    <img class="hm-dir" src="img/painel/dir.webp" alt="" aria-hidden="true" decoding="async">
+    <div class="hm-centro">
+      <h1>Bem-vindo, <span class="hm-nome">${esc(nome)}!</span></h1>
+      <div class="hm-sub">Vamos em busca do <b>seu sonho.</b></div>
+      <div id="relogio" class="hm-relogio"></div>
+      <div class="hm-data">${ICO.cal}<span>${dataMesa(h)}</span></div>
+      <p class="hm-frase" id="frase"></p><div class="hm-autor" id="autor"></div>
+      ${faltam != null ? `<div class="hm-prova">⏳ <b>${faltam}</b> ${faltam === 1 ? 'dia' : 'dias'} para a prova <span>(${prova.toLocaleDateString('pt-BR')})</span></div>` : ''}
+      <div class="hm-prog"><span class="hm-prog-ic">${ICO.barras}</span><span class="hm-prog-t">Tópicos finalizados</span><div class="hm-prog-bar"><i style="width:${pct(fin, validos.length) || 0}%"></i></div><b><em>${fin}</em>/${validos.length}</b></div>
+    </div>
   </section>
-  <div class="card" style="margin-top:16px" id="cronoSem"></div>
-  <div class="grid g4 stats" style="margin-top:16px">
-    <div class="card stat"><div class="st-h"><span class="ic">📈</span><span class="mono up">Progresso do edital</span></div><div class="num">${pct(praticados, validos.length) ?? 0}%</div>${barra(pct(praticados, validos.length) || 0)}<div class="muted">${praticados} de ${validos.length} tópicos praticados</div></div>
-    <div class="card stat"><div class="st-h"><span class="ic">📝</span><span class="mono up">Questões na semana</span></div><div class="num">${fs}</div><div class="muted">${as} acertos</div></div>
-    <div class="card stat"><div class="st-h"><span class="ic">📚</span><span class="mono up">Total de questões</span></div><div class="num">${br0(totQ)}</div><div class="muted">${br0(totA)} acertos${totQ ? ` · ${pct(totA, totQ)}%` : ''}</div></div>
-    <div class="card stat"><div class="st-h"><span class="ic">⏳</span><span class="mono up">Tempo de estudo total</span></div><div class="num">${fmtMin(minTotal)}</div><a class="muted" href="#/horas">desde o início · por matéria →</a></div>
-    <div class="card stat"><div class="st-h"><span class="ic">🎯</span><span class="mono up">Taxa de acerto</span></div><div class="st-ring"><div class="num ${corPct(tx)}">${tx ?? '—'}${tx != null ? '%' : ''}</div>${anel(tx)}</div><div class="muted">${tx != null && txa != null ? `${tx - txa >= 0 ? '+' : ''}${tx - txa} pp vs semana anterior` : 'semana atual'}</div></div>
-    <div class="card stat"><div class="st-h"><span class="ic">🃏</span><span class="mono up">Flashcards feitos</span></div><div class="num" id="pFlash">…</div><a class="muted" id="pFlashSub" href="#/leitura">desde o início · na leitura →</a></div>
+  <section class="mesa-bloco">
+    <img class="mb-cafe" src="img/painel/cafe.webp" alt="" aria-hidden="true" decoding="async">
+    <div class="mb-lema" aria-hidden="true">Disciplina hoje,<br><span>aprovação amanhã!</span></div>
+    <div id="cronoSem"></div>
+    <div class="mstats">
+      ${mstat(ICO.grafico, 'Progresso do edital', `${pct(praticados, validos.length) ?? 0}%`, `<div class="mst-bar"><i style="width:${pct(praticados, validos.length) || 0}%"></i></div>${praticados} de ${validos.length} tópicos praticados`, ICO.alvo)}
+      ${mstat(ICO.cal, 'Questões na semana', fs, `${as} acertos`, ICO.check)}
+      ${mstat(ICO.barras, 'Total de questões', br0(totQ), `${br0(totA)} acertos${totQ ? ` · ${pct(totA, totQ)}%` : ''}`, ICO.lista)}
+      ${mstat(ICO.ampulheta, 'Tempo de estudo', fmtMin(minTotal), `desde o início · <a href="#/horas">por matéria →</a>`, ICO.relogio)}
+      ${mstat(ICO.alvo, 'Taxa de acerto', `<span class="${corPct(tx)}">${tx ?? '—'}${tx != null ? '%' : ''}</span>`, tx != null && txa != null ? `${tx - txa >= 0 ? '+' : ''}${tx - txa} pp vs semana anterior` : 'semana atual', '', anel(tx))}
+    </div>
+  </section>
   </div>
   <div class="grid g4 stats" style="margin-top:16px">
     <div class="card stat"><div class="st-h"><span class="ic">${qHoje >= meta ? '✅' : '🏁'}</span><span class="mono up">Meta de hoje</span></div><div class="num">${qHoje}<span class="muted" style="font-size:1rem"> / ${meta}</span></div>${barra(Math.min(100, pct(qHoje, meta) || 0))}<div class="muted" style="margin-top:6px">${qHoje >= meta ? 'Meta batida! 🎯' : `Faltam ${meta - qHoje} questões`}</div></div>
@@ -114,7 +122,6 @@ export async function render(el) {
   <div class="card" style="margin-top:16px"><h3>Desempenho por matéria</h3><div id="pormat"></div></div>
   ${faixaCurso(meuCurso(), ed)}`;
   caixaAvisos(el.querySelector('#avisosBox')).catch(() => {});
-  contarFlash().then((r) => { const n = el.querySelector('#pFlash'); if (!n) return; if (!r) { n.textContent = '—'; return; } n.textContent = r.cartoes; el.querySelector('#pFlashSub').textContent = `${r.viradas} viradas no total · ir para a leitura →`; });
 
   const ligaSug = (box) => box.querySelectorAll('[data-ag]').forEach((b) => (b.onclick = () => escolherDia(sug.find((x) => x.tp.id === b.dataset.ag).tp, () => render(el))));
   ligaSug(el.querySelector('#sug'));
@@ -208,7 +215,7 @@ function calendarioCrono(box, desl) {
   const melhor = dias.reduce((a, b) => (b[1] > a[1] ? b : a));
   const fmtH = (m) => `${Math.floor(m / 60)}h${String(Math.round(m % 60)).padStart(2, '0')}`;
   box.innerHTML = `<div class="row"><h3 style="margin:0">⏱ Calendário do cronômetro</h3><span class="sp"></span>
-      <button class="btn sec mini" data-cs="-1">‹</button><button class="btn sec mini" data-cs="0">Esta semana</button><button class="btn sec mini" data-cs="1">›</button></div>
+      <span class="cs-nav"><button class="cs-seta" data-cs="-1" aria-label="Semana anterior">‹</button><button class="cs-esta" data-cs="0">Esta semana</button><button class="cs-seta" data-cs="1" aria-label="Próxima semana">›</button></span></div>
     <div class="muted" style="font-size:13px;margin:4px 0 12px">${ddmm(seg)} a ${ddmm(addDias(seg, 6))} · total <b>${fmtH(tot)}</b> · média <b>${fmtH(tot / 7)}</b> por dia${melhor[1] ? ` · melhor dia: ${DIAS_C[idxDia(melhor[0])]} (${fmtH(melhor[1])})` : ''}</div>
     <div class="crono-sem">${dias.map(([d, m]) => `<div class="cs-dia ${iso(d) === iso(h) ? 'hoje' : ''} ${iso(d) > iso(h) ? 'futuro' : ''} ${m && d === melhor[0] ? 'melhor' : ''}">${m && d === melhor[0] ? '<i class="cs-ok">✓</i>' : ''}
         <div class="cs-barra"><div style="height:${m ? Math.max(6, Math.round((m / max) * 100)) : 0}%"></div></div>
@@ -236,4 +243,25 @@ function faixaCurso(c, ed) {
   if (!nome) return '';
   return `<a class="faixa-curso" href="#/leitura"><div><div class="mono up">Curso preparatório</div><b>${esc(nome)}</b>
     <div class="fc-chips"><span>📚 Conteúdo completo</span><span>📝 Questões comentadas</span><span>🎯 Estratégias da banca</span></div></div><span class="btn">Acessar conteúdo →</span></a>`;
+}
+
+// ---------- Painel "mesa de estudos" (visual escuro com dourado) ----------
+const SVG = (d, vb = '0 0 24 24') => `<svg viewBox="${vb}" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`;
+const ICO = {
+  cal: SVG('<rect x="3" y="5" width="18" height="16" rx="2.5"/><path d="M3 10h18M8 3v4M16 3v4"/><path d="M7.5 14h1M11.5 14h1M15.5 14h1M7.5 17.5h1M11.5 17.5h1" stroke-width="2.4"/>'),
+  barras: SVG('<path d="M5 20V12M10 20V6M15 20v-9M20 20V9" stroke-width="3"/>'),
+  grafico: SVG('<path d="M3 20h18"/><path d="M5 16l5-5 4 3 6-7"/><path d="M15 7h5v5"/>'),
+  ampulheta: SVG('<path d="M6 3h12M6 21h12M7 3c0 5 10 6 10 9s-10 4-10 9M17 3c0 5-10 6-10 9s10 4 10 9"/>'),
+  alvo: SVG('<circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r="1" fill="currentColor"/><path d="M12 12l7-7M16 5h3v3"/>'),
+  check: SVG('<circle cx="12" cy="12" r="9"/><path d="M8 12.5l2.7 2.7L16.5 9.5"/>'),
+  lista: SVG('<rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V2.8h6V4M8.5 9.5l1.2 1.2 2.3-2.4M8.5 14.5l1.2 1.2 2.3-2.4M14 10h2.5M14 15h2.5"/>'),
+  relogio: SVG('<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>'),
+};
+function mstat(ic, tit, num, sub, marca, extra = '') {
+  return `<div class="mstat"><div class="mst-h"><span class="mst-ic">${ic}</span><span class="mst-t">${tit}</span></div>
+    <div class="mst-corpo"><div class="mst-num">${num}</div>${extra}</div><div class="mst-sub">${sub}</div>${marca ? `<span class="mst-marca">${marca}</span>` : ''}</div>`;
+}
+function dataMesa(d) {
+  const [sem, resto] = dataExtenso(d).split(', '); const i = resto.lastIndexOf(' de ');
+  return `${esc(sem.toUpperCase())}, <b>${esc(resto.slice(0, i).toUpperCase())}</b>${esc(resto.slice(i).toUpperCase())}`;
 }
