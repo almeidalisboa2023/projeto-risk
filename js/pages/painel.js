@@ -9,8 +9,10 @@ import { fmtMin } from '../crono.js';
 import { contarFlash } from '../questao.js';
 import { caixaAvisos } from '../avisos.js';
 import { meuCurso } from '../cursos.js';
-import { convite } from './cronograma.js';
-import { finalizados } from '../progresso.js';
+import { convite } from './convite.js';
+// O progresso usa o conteúdo das matérias: carrega depois que o painel já apareceu
+let PROG = null;
+const chaveFin = () => 'risk-fin-' + (S.user?.id || 'x');
 
 let timer = null;
 
@@ -19,7 +21,14 @@ export async function render(el) {
   const ed = S.edital;
   const nome = (S.profile.nome || '').split(' ')[0] || 'estudante';
   const validos = topicosValidos();
-  const FIN = finalizados(validos), fin = FIN.size;
+  let FIN;
+  if (PROG) { FIN = PROG.finalizados(validos); try { localStorage.setItem(chaveFin(), JSON.stringify([...FIN])); } catch {} }
+  else {
+    let ult = []; try { ult = JSON.parse(localStorage.getItem(chaveFin())) || []; } catch {}
+    const ids = new Set(validos.map((t) => t.id)); FIN = new Set(ult.filter((x) => ids.has(x)));
+    import('../progresso.js').then((m) => { PROG = m; const h = location.hash || '#/painel'; if (document.body.contains(el) && (h === '#/' || h.startsWith('#/painel'))) render(el); }).catch(() => {});
+  }
+  const fin = FIN.size;
   const comQ = new Set(S.logs.map((l) => l.topico_id));
   const totQ = S.logs.reduce((x, l) => x + (l.feitas || 0), 0), totA = S.logs.reduce((x, l) => x + (l.acertos || 0), 0);
   const br0 = (n) => Number(n || 0).toLocaleString('pt-BR');

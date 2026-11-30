@@ -6,7 +6,7 @@ import { padronizar, minutosLeitura } from '../estetica.js';
 import { esc, norm, iso, hoje } from '../util.js';
 import { db, storage, MODO_DEMO } from '../backend.js';
 import { toast, modal } from '../ui.js';
-import { visiveis, materiasDe, acharLeitura, chaveQ } from '../leitura/index.js';
+import { visiveis, materiasDe, acharLeitura, chaveQ, carregarMateria, materiaCarregada } from '../leitura/index.js';
 import { meuCurso, minhaBanca } from '../cursos.js';
 import { TEMAS, temaAtual } from '../temas.js';
 import { LETRA, embaralhar, intercalar, carregarHistorico, seloHistorico, registrar, htmlGabarito, htmlQuestao, responder, htmlFlash, cartoesAuto, ligarFlash, chaveDe, contarFlash } from '../questao.js';
@@ -38,7 +38,8 @@ const POR_PAG = 10;
 // ---------- Situação do conteúdo: verde (completo), vermelho (falta), amarelo (precisa atualizar, só admin) ----------
 // Tópico completo = cerca de 1 hora de leitura (55 min ou mais) e 100 questões ou mais
 // Matéria de consulta (Constituição e o Supremo): conteúdo do STF sob demanda, conta como completa
-const topicoCompleto = (a) => !!a.consulta || minutosLeitura(a.html + (a.aprof || ''), 0) >= 55 && (a.quiz || []).length >= 100;
+// Tópico ainda não baixado (texto aprofundado sob demanda): minutos e questões vêm de prof/meta.js
+const topicoCompleto = (a) => !!a.consulta || (a._min ?? minutosLeitura(a.html + (a.aprof || ''), 0)) >= 55 && (a._q ?? (a.quiz || []).length) >= 100;
 const materiaCompleta = (m) => m.assuntos.length > 0 && m.assuntos.every(topicoCompleto);
 let REV = null; // { 'materia' ou 'materia/assunto': [motivos] }
 async function carregarRevisoes(mats) {
@@ -65,6 +66,12 @@ const bolas = (m, a) => {
 
 export async function render(el, q) {
   const [mid, aid] = String(q?.get('a') || '').split('/');
+  // Baixa o texto completo da matéria só agora (o app abre sem esperar os textos de todas as matérias)
+  if (mid && !materiaCarregada(mid)) {
+    el.innerHTML = '<div class="lt-baixando"><span class="spin"></span> Abrindo a matéria…</div>';
+    try { await carregarMateria(mid); } catch { el.innerHTML = '<div class="card"><b>Não consegui abrir a matéria agora.</b><p class="muted">Verifique a internet e toque em tentar de novo.</p><button class="btn" id="ltDeNovo">Tentar de novo</button></div>'; el.querySelector('#ltDeNovo').onclick = () => render(el, q); return; }
+    if (!String(location.hash).includes('a=' + mid)) return; // o aluno já mudou de página enquanto baixava
+  }
   let m0 = visiveis().find((m) => m.id === mid);
   if (REV === null) await carregarRevisoes(visiveis());
   if (!m0) return quadro(el);
@@ -172,7 +179,8 @@ function marca(texto, termo) {
 
 // ---------- Apostila da matéria (PDF com todos os tópicos) ----------
 const m0DaLeitura = (mat) => { const m = visiveis().find((x) => x.id === mat.id) || mat; return m.id === 'lingua-estrangeira' && mat.lingua ? filtrarLingua(m, mat.lingua) : m; };
-function pedirApostila(m0) {
+async function pedirApostila(m0) {
+  if (!materiaCarregada(m0.id)) { toast('Preparando a matéria…'); try { await carregarMateria(m0.id); } catch { toast('Sem internet para preparar a apostila.', 'erro'); return; } m0 = visiveis().find((x) => x.id === m0.id) || m0; }
   let m = m0;
   if (m.id === 'lingua-estrangeira' && !m.lingua) { const lg = ler('risk-lingua', ''); if (lg === 'en' || lg === 'es') m = filtrarLingua(m, lg); }
   const nq = m.assuntos.reduce((s, a) => s + (a.quiz || []).length, 0);
@@ -290,7 +298,10 @@ function leitura(el, q, mat, idx) {
   el.querySelectorAll('#ltAbas [data-aba]').forEach((b) => (b.onclick = () => {
     el.querySelectorAll('#ltAbas [data-aba]').forEach((y) => y.classList.toggle('on', y === b));
     el.querySelectorAll('[data-pane]').forEach((p) => (p.hidden = p.dataset.pane !== b.dataset.aba));
+    try { sessionStorage.setItem('risk-aba-' + mat.id + '/' + a.id, b.dataset.aba); } catch {}
   }));
+  // Se o celular recarregou o app, reabre a aba em que o aluno estava (Aprofundamento, Jurisprudência, Questões)
+  try { const ab = sessionStorage.getItem('risk-aba-' + mat.id + '/' + a.id); const bt = ab && ab !== 'ess' ? el.querySelector(`#ltAbas [data-aba="${ab}"]:not([hidden])`) : null; if (bt) bt.click(); } catch {}
   if (typeof a.montar === 'function') a.montar(el);
   const stB = $('#stMarca');
   if (stB) stB.onclick = async () => {

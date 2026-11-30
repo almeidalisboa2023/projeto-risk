@@ -15,6 +15,7 @@ import { APROFUNDA } from './aprofunda.js';
 import { JURIS } from './juris.js';
 import { GAB } from './gab/index.js';
 import { PROFUNDO } from './profundo.js';
+import { STATS, PROF_IDS } from './prof/meta.js';
 import { TOPICOS_EXTRA } from './extras-topicos.js';
 import { QUESTOES_EXTRA } from './extras-questoes.js';
 import { STF_JURIS } from './stf-const.js';
@@ -31,7 +32,8 @@ const junta = (a, x) => (x ? { ...a, aprof: (a.aprof || '') + (x.html || ''), qu
 const fundo = (a, p) => (p ? { ...a, html: p.html, aprof: `<h3 class="lt-aprof">📚 Leitura complementar: outros exemplos e quadros</h3>${p.ant || ''}${a.html || ''}${a.aprof || ''}`, quiz: [...(p.quiz || []), ...(a.quiz || [])], profundo: true } : a);
 const aprofundar = (m) => ({ ...m, assuntos: m.assuntos.map((a) => junta(junta(junta(junta(fundo(a, PROFUNDO[m.id]?.[a.id]), APROFUNDA[m.id]?.[a.id]), JURIS[m.id]?.[a.id]), STF_JURIS[m.id]?.[a.id]), QUESTOES_EXTRA[m.id]?.[a.id])) });
 // Gabarito comentado: junta explicação (x), pegadinha (pg) e notas das alternativas (n) pela chave do enunciado (hash FNV-1a)
-export const chaveQ = (p) => { let h = 2166136261; for (const c of norm(p)) { h ^= c.codePointAt(0); h = Math.imul(h, 16777619) >>> 0; } return h.toString(36); };
+import { chaveQ } from './chave.js';
+export { chaveQ };
 const comGab = (m) => { const G = GAB[m.id]; if (!G) return m;
   return { ...m, assuntos: m.assuntos.map((a) => { const g = G[a.id]; if (!g) return a;
     return { ...a, quiz: (a.quiz || []).map((q) => { const v = g[chaveQ(q.p)]; return v ? { ...q, x: v[0], pg: v[1] || '', n: v[2] || null } : q; }) }; }) };
@@ -43,7 +45,25 @@ const comNovos = (m) => { const x = TOPICOS_EXTRA[m.id]; if (!x) return m;
   return { ...m, assuntos: x.ordem?.length ? todos.sort((a, b) => (pos.get(a.id) ?? 999) - (pos.get(b.id) ?? 999)) : todos }; };
 // Questões de RLM ganham a resolução passo a passo (marca o assunto em cada questão)
 const marcaRlm = (m) => (m.id !== 'rlm' && m.id !== 'fisica' ? m : { ...m, assuntos: m.assuntos.map((a) => ({ ...a, quiz: (a.quiz || []).map((q) => ({ ...q, [m.id === 'rlm' ? 'rlm' : 'fis']: a.id })) })) });
-export const MATERIAS_TODAS = [portugues, rlm, constitucional, administrativo, processo, penal, transito, belovale, ...NOVAS].map((m) => marcaRlm(comGab(aprofundar(comNovos(m))))).map((m) => ({ ...m, cor: VISUAL[m.id]?.[0] || m.cor || '#6B6458', ico: VISUAL[m.id]?.[1] || m.ico || '📖', atualizado: m.atualizado || 'novembro de 2026', ...(m.id === 'constituicao-supremo' ? { consulta: true, assuntos: m.assuntos.map((a) => ({ ...a, consulta: true })) } : {}) }));
+const BASES = [portugues, rlm, constitucional, administrativo, processo, penal, transito, belovale, ...NOVAS];
+const montar = (m0) => { const m = marcaRlm(comGab(aprofundar(comNovos(m0)))); return { ...m, cor: VISUAL[m.id]?.[0] || m.cor || '#6B6458', ico: VISUAL[m.id]?.[1] || m.ico || '📖', atualizado: m.atualizado || 'novembro de 2026', ...(m.id === 'constituicao-supremo' ? { consulta: true, assuntos: m.assuntos.map((a) => ({ ...a, consulta: true })) } : {}) }; };
+// Texto aprofundado (o mais pesado) fica em js/leitura/prof/<matéria>.js e só é baixado quando o aluno abre a matéria.
+// Até lá, a matéria tem o texto curto e os números de completude (minutos e questões) vêm de prof/meta.js.
+const marcarLeve = (m) => { if (PROF_IDS.includes(m.id) && !PROFUNDO[m.id]) { m._lazy = true; for (const a of m.assuntos) { const s = STATS[m.id]?.[a.id]; if (s) { a._min = s[0]; a._q = s[1]; } } } return m; };
+export const MATERIAS_TODAS = BASES.map((m) => marcarLeve(montar(m)));
+const CARREGANDO = new Map();
+export function carregarMateria(mid) {
+  const i = MATERIAS_TODAS.findIndex((m) => m.id === mid); const m = MATERIAS_TODAS[i];
+  if (!m || !m._lazy) return Promise.resolve(m || null);
+  if (!CARREGANDO.has(mid)) CARREGANDO.set(mid, import(`./prof/${mid}.js`).then((mod) => {
+    PROFUNDO[mid] = mod.default; const novo = montar(BASES[i]);
+    for (const k of Object.keys(m)) delete m[k];
+    Object.assign(m, novo); return m;
+  }).catch((e) => { CARREGANDO.delete(mid); throw e; }));
+  return CARREGANDO.get(mid);
+}
+export const materiaCarregada = (mid) => !MATERIAS_TODAS.find((m) => m.id === mid)?._lazy;
+export const carregarTodas = (ids = PROF_IDS) => Promise.all(ids.map((id) => carregarMateria(id).catch(() => null)));
 
 // Junta os conteúdos enviados em PDF pelo administrador: tópico novo, complemento de tópico ou matéria nova.
 // Complementar um tópico "em produção" troca o aviso pelo texto enviado.

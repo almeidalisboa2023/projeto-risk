@@ -1722,3 +1722,5 @@ body { font-feature-settings: 'kern', 'liga'; -webkit-font-smoothing: antialiase
 }
 /* Celular: tabelas largas do texto rolam para o lado dentro do próprio quadro, sem empurrar a página */
 .lt-corpo table, .lt-texto table, .lt-corpo table.tab { display: block; max-width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+/* Abrindo matéria (texto baixado sob demanda) */
+.lt-baixando { display: flex; align-items: center; gap: 10px; padding: 28px 6px; color: var(--txt2); font-weight: 600; }

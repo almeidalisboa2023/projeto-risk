@@ -5,7 +5,7 @@ import { S } from './state.js';
 import { db } from './backend.js';
 import { esc, iso, hoje } from './util.js';
 import { toast } from './ui.js';
-import { chaveQ } from './leitura/index.js';
+import { chaveQ } from './leitura/chave.js';
 import { passoAPasso } from './rlm-tutor.js';
 import { resolucaoFisica } from './fisica-tutor.js';
 

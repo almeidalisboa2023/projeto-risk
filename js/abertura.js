@@ -2,9 +2,11 @@
 // (Arquivo separado porque a política de segurança do site bloqueia scripts escritos dentro do HTML.)
 (function () {
   var el = document.getElementById('intro'); if (!el) return;
+  // A lâmpada aparece só na primeira abertura da sessão; se o celular recarregar o app (ao voltar de outro aplicativo), entra direto
+  try { if (sessionStorage.getItem('risk-intro')) { el.remove(); return; } sessionStorage.setItem('risk-intro', '1'); } catch (e) {}
   var calmo = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
   var fim = function () { if (!el.isConnected) return; el.classList.add('sai'); setTimeout(function () { el.remove(); }, 600); };
-  // A abertura fica na tela até o app terminar de carregar (mínimo de 1,4 s, máximo de 15 s), para não aparecer tela de "carregando"
+  // A abertura fica na tela até o app terminar de carregar (mínimo de 1,2 s, máximo de 4 s), para não aparecer tela de "carregando"
   var app = document.getElementById('app'), pronto = false, minimo = false;
   var tenta = function () { if (pronto && minimo) fim(); };
   // pronto = a tela de verdade apareceu (login, vitrine ou o painel já preenchido, sem o "carregando")
@@ -12,7 +14,7 @@
   if (app && window.MutationObserver) new MutationObserver(function (m, o) { if (ok()) { pronto = true; o.disconnect(); tenta(); } }).observe(app, { childList: true, subtree: true });
   else pronto = true;
   setTimeout(function () { minimo = true; tenta(); }, calmo ? 200 : 1200);
-  setTimeout(fim, 15000);
+  setTimeout(fim, 4000); // nunca prende o aluno na abertura
   el.addEventListener('click', fim); // um toque pula a abertura
   var cv = document.getElementById('introFx'); if (!cv || calmo) return;
   var c = cv.getContext('2d'), d = Math.min(2, window.devicePixelRatio || 1), w = innerWidth, h = innerHeight;

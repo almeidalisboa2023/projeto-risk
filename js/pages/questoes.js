@@ -3,12 +3,16 @@
 import { S } from '../state.js';
 import { db } from '../backend.js';
 import { esc } from '../util.js';
-import { MATERIAS_TODAS, comConteudos, comEdicoes, acharLeitura, chaveQ } from '../leitura/index.js';
+import { MATERIAS_TODAS, comConteudos, comEdicoes, acharLeitura, chaveQ, carregarMateria, materiaCarregada } from '../leitura/index.js';
+import { PROF_IDS } from '../leitura/prof/meta.js';
 import { embaralhar, intercalar, htmlQuestao, responder, registrar } from '../questao.js';
 
 const POR_PAG = 10;
 let F = { m: '', a: '', modo: '', status: '', busca: '', ordem: 'mix', pag: 0 };
 let BANCO = null, HIST = null, sessao = { feitas: 0, ok: 0 };
+// Filtros, página e placar da sessão sobrevivem se o celular recarregar o app em segundo plano
+try { const g = JSON.parse(sessionStorage.getItem('risk-qb')); if (g?.F) F = { ...F, ...g.F }; if (g?.sessao) sessao = g.sessao; } catch {}
+const guardarQb = () => { try { sessionStorage.setItem('risk-qb', JSON.stringify({ F, sessao })); } catch {} };
 const num = (n) => Number(n).toLocaleString('pt-BR');
 
 // Junta as questões de todas as matérias (todos os alunos veem todas, não só as do edital)
@@ -26,6 +30,7 @@ function montarBanco() {
         lista.push({ id, mat: m, a, q: embaralhar(q0), txt: '' });
         n++;
       }
+      if (a._q != null) n = Math.max(n, a._q); // matéria ainda não baixada: número de questões vem do resumo
       if (n) assuntos.push({ id: a.id, titulo: a.titulo, n });
     }
     if (assuntos.length) meta.push({ id: m.id, nome: m.nome, cor: m.cor, ico: m.ico, assuntos, n: assuntos.reduce((s, x) => s + x.n, 0) });
@@ -67,17 +72,26 @@ export async function render(el, query) {
     topicoFixo = tp && m && a ? { k: m + '/' + a, tp } : null;
   }
   el.innerHTML = `<div class="qb"><div class="qb-hero"><div><div class="mono up">Banco de questões</div><h1>Questões</h1><p class="muted">Carregando o banco…</p></div></div></div>`;
-  if (!BANCO) BANCO = montarBanco();
+  // Baixa só o necessário: a matéria filtrada (vinda do calendário ou da leitura) ou, sem filtro, todas (uma vez; depois fica guardado no aparelho)
+  const precisa = (F.m && PROF_IDS.includes(F.m) ? [F.m] : F.m ? [] : PROF_IDS).filter((id) => !materiaCarregada(id));
+  if (precisa.length) {
+    const p = el.querySelector('.qb-hero .muted'); let feitas = 0;
+    await Promise.all(precisa.map((id) => carregarMateria(id).catch(() => null).then(() => { feitas++; if (p) p.textContent = `Carregando o banco… ${Math.round((100 * feitas) / precisa.length)}%`; })));
+    if (!document.body.contains(el) || !String(location.hash).startsWith('#/questoes')) return;
+  }
+  const sig = PROF_IDS.filter(materiaCarregada).length;
+  if (!BANCO || BANCO.sig !== sig) { BANCO = montarBanco(); BANCO.sig = sig; }
   if (!HIST) HIST = await carregarHist();
   CTX.clear();
-  const tot = BANCO.lista.length, nME = BANCO.lista.filter((x) => x.q.alts).length;
+  const parcial = PROF_IDS.some((id) => !materiaCarregada(id));
+  const tot = parcial ? BANCO.meta.reduce((x, m) => x + m.n, 0) : BANCO.lista.length, nME = BANCO.lista.filter((x) => x.q.alts).length;
   const daCal = tp && F.m;
   el.innerHTML = `
   <div class="qb">
     <div class="qb-hero">
       <div class="qb-hero-txt"><div class="mono up">Banco de questões</div><h1>Questões</h1>
         <p class="muted">Todas as questões do R.I.S.K. em um só lugar, de todas as matérias. Filtre por matéria, assunto e modo; cada resposta vem com o gabarito comentado e entra no seu histórico.</p></div>
-      <div class="qb-total" title="Total de questões no banco"><b>${num(tot)}</b><span>questões no banco</span><small>${num(tot - nME)} Certo/Errado · ${num(nME)} múltipla escolha</small></div>
+      <div class="qb-total" title="Total de questões no banco"><b>${parcial ? '≈ ' : ''}${num(tot)}</b><span>questões no banco</span><small>${parcial ? 'Escolha a matéria (ou Todas) para carregar as questões' : `${num(tot - nME)} Certo/Errado · ${num(nME)} múltipla escolha`}</small></div>
     </div>
     ${daCal ? `<div class="qb-cal"><span>📅</span><div><small>Do seu calendário</small><b>${esc(tp.topico)}</b></div><span class="sp"></span><a class="btn sec mini" href="#/calendario">← Voltar ao calendário</a></div>` : ''}
     <div class="qb-filtros">
@@ -123,6 +137,7 @@ function filtrar() {
 }
 
 function lista(el) {
+  guardarQb();
   const L = filtrar(), pags = Math.max(1, Math.ceil(L.length / POR_PAG));
   F.pag = Math.min(F.pag, pags - 1);
   el.querySelector('#qbN').textContent = num(L.length);
@@ -140,7 +155,7 @@ function lista(el) {
       if (d.dataset.feito) return; d.dataset.feito = 1;
       const ok = responder(d, it.q, b.dataset.r);
       registrar(ctx, it.q, ok);
-      sessao.feitas++; if (ok) sessao.ok++;
+      sessao.feitas++; if (ok) sessao.ok++; guardarQb();
       el.querySelector('#sF').textContent = sessao.feitas; el.querySelector('#sO').textContent = sessao.ok; el.querySelector('#sE').textContent = sessao.feitas - sessao.ok;
       const pct = Math.round((100 * sessao.ok) / sessao.feitas) + '%'; el.querySelector('#sBar').style.width = pct; el.querySelector('#sPct').textContent = pct;
     }));

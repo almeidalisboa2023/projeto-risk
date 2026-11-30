@@ -32,7 +32,7 @@ export function materiasDoPlano(curso = meuCurso()) {
   const porLingua = (m) => (m.id === 'lingua-estrangeira' && (lg === 'en' || lg === 'es') ? { ...m, assuntos: m.assuntos.filter((a) => !idioma(a.id) || idioma(a.id) === lg) } : m);
   const base = curso && !meuCurso() ? filtrarMaterias(comEdicoes(comConteudos()), { role: 'aluno', curso: curso.id, materias_removidas: [] }).map((m) => (m.soEdital ? { ...m, soEdital: null } : m)) : visiveis();
   return base.map(porLingua).filter((m) => !m.consulta && (m.assuntos || []).length).map((m) => ({ id: m.id, nome: m.nome, ico: m.ico, cor: m.cor,
-    assuntos: m.assuntos.map((a) => a.titulo), est: m.assuntos.map((a) => pal(a.html) / 180 + pal(a.aprof) / 360 + Math.min(a.quiz?.length || 0, 40) * 1.2 + 10) }));
+    assuntos: m.assuntos.map((a) => a.titulo), est: m.assuntos.map((a) => (a._min != null ? a._min * 0.75 + Math.min(a._q || 0, 40) * 1.2 + 10 : pal(a.html) / 180 + pal(a.aprof) / 360 + Math.min(a.quiz?.length || 0, 40) * 1.2 + 10)) }));
 }
 
 const padrao = (mats, ant) => ({
@@ -372,9 +372,5 @@ export function reiniciar(el, { voltar } = {}) {
 }
 
 // Cartão de convite (calendário vazio e página inicial)
-export function convite(c) {
-  return `<div class="card cr-convite"><div class="cr-ci">🧭</div><div style="flex:1;min-width:220px"><h2 style="margin:0 0 4px">Monte o seu cronograma de estudos</h2>
-    <p class="muted" style="margin:0">Responda 5 perguntas rápidas (dias, horas, matérias por dia, dificuldades e revisão) e o app gera o cronograma completo do edital ${c ? `de <b>${esc(c.curto)}</b>` : 'do seu curso'}, semana por semana.</p></div>
-    <a class="btn" href="#/calendario?montar=1">Montar meu cronograma</a></div>`;
-}
+export { convite } from './convite.js';
 export { cursoInfo };

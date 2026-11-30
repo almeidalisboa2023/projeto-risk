@@ -2,7 +2,7 @@
 // (quadros "🪤 Pegadinhas mais cobradas" e "⚠ Pegadinha" da leitura) e transforma em treino.
 // O aluno vê a frase do jeito que a banca escreve para pegar e escolhe, entre 4, a correção certa.
 import { esc } from '../util.js';
-import { visiveis } from '../leitura/index.js';
+import { visiveis, carregarTodas } from '../leitura/index.js';
 
 const ERR_KEY = 'risk-peg-erros';
 const ler = () => { try { return new Set(JSON.parse(localStorage.getItem(ERR_KEY) || '[]')); } catch { return new Set(); } };
@@ -33,6 +33,7 @@ export function extrair(mats) {
 }
 
 export async function render(el, q) {
+  el.innerHTML = '<div class="lt-baixando"><span class="spin"></span> Preparando as pegadinhas…</div>'; await carregarTodas();
   // Línguas estrangeiras não entram no treino de pegadinhas
   const mats = visiveis().filter((m) => m.id !== 'lingua-estrangeira');
   const { pares, dicas } = extrair(mats);

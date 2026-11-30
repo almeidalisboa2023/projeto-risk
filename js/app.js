@@ -123,23 +123,44 @@ function identidade() {
   if (!h.dataset.theme) h.dataset.theme = tema(); // fixa claro/escuro para o fundo combinar com os cartões
 }
 
+// Páginas que o aluno não pode "perder" ao trocar de tela: leitura de um tópico, questões, pegadinhas, tabela-verdade e redação.
+// Ao sair delas, a página fica guardada (com respostas, abas e rolagem); ao voltar para o mesmo endereço, ela reaparece igual.
+const GUARDAR = /^#\/(leitura\?a=[^/&]+\/[^&]+|questoes|pegadinhas|tabela-verdade|redacao)/;
+const GUARDADAS = new Map();
+let rotaAtual = null;
+const lerRolagem = () => { try { return JSON.parse(sessionStorage.getItem('risk-rolagem')) || {}; } catch { return {}; } };
+const gravarRolagem = (h, y) => { try { const r = lerRolagem(); r[h] = Math.round(y); const ks = Object.keys(r); if (ks.length > 40) delete r[ks[0]]; sessionStorage.setItem('risk-rolagem', JSON.stringify(r)); } catch {} };
+let tRol = null; window.addEventListener('scroll', () => { clearTimeout(tRol); tRol = setTimeout(() => { if (rotaAtual && GUARDAR.test(rotaAtual)) gravarRolagem(rotaAtual, window.scrollY); }, 250); }, { passive: true });
+export const esquecerPaginas = () => GUARDADAS.clear();
 async function rota() {
   identidade();
+  const hash = location.hash || '#/painel';
   const [nome, query] = (location.hash.replace(/^#\/?/, '') || 'painel').split('?');
   const k = PAGINAS[nome] && (nome !== 'admin' || isAdmin()) ? nome : 'painel';
   document.querySelectorAll('.modal-bg').forEach((m) => m.remove()); // trocar de página fecha janelas abertas
+  const velha = document.getElementById('pagina');
+  if (velha && rotaAtual && rotaAtual !== hash && GUARDAR.test(rotaAtual) && velha.children.length && !velha.querySelector(':scope > .loading')) {
+    GUARDADAS.delete(rotaAtual); GUARDADAS.set(rotaAtual, { no: velha, y: window.scrollY }); gravarRolagem(rotaAtual, window.scrollY);
+    while (GUARDADAS.size > 6) GUARDADAS.delete(GUARDADAS.keys().next().value);
+  }
+  rotaAtual = hash;
   root.innerHTML = layout(k);
   document.title = `${PAGINAS[k][0]} · PROJETO R.I.S.K.`;
   document.getElementById('burger').onclick = () => document.getElementById('side').classList.toggle('aberto');
   document.getElementById('btnSair').onclick = (e) => { e.preventDefault(); auth.signOut(); location.hash = ''; location.reload(); };
-  document.getElementById('btnTema').onclick = (e) => { e.preventDefault(); alternaTema(); rota(); };
+  document.getElementById('btnTema').onclick = (e) => { e.preventDefault(); alternaTema(); GUARDADAS.clear(); rotaAtual = null; rota(); };
   const vC = document.getElementById('visCurso'), vB = document.getElementById('visBanca');
   if (vC) vC.onchange = () => { entrarVisao(vC.value); location.reload(); };
   if (vB) vB.onchange = () => { entrarVisao(visaoAluno().curso, vB.value); location.reload(); };
   const vS = document.getElementById('visSair'); if (vS) vS.onclick = () => { sairVisao(); location.hash = '#/admin'; location.reload(); };
   const sel = document.getElementById('selEdital');
-  if (sel) sel.onchange = async () => { await trocarEdital(sel.value); rota(); };
+  if (sel) sel.onchange = async () => { await trocarEdital(sel.value); GUARDADAS.clear(); rotaAtual = null; rota(); };
   const el = document.getElementById('pagina');
+  const guardada = GUARDADAS.get(hash);
+  if (guardada) { // volta para a página exatamente como o aluno deixou
+    GUARDADAS.delete(hash); el.replaceWith(guardada.no);
+    requestAnimationFrame(() => window.scrollTo(0, guardada.y)); flutuante(); return;
+  }
   try {
     const mod = await PAGINAS[k][2]();
     await mod.render(el, new URLSearchParams(query || ''));
@@ -147,7 +168,10 @@ async function rota() {
     console.error(e);
     el.innerHTML = `<div class="card"><h3>Algo deu errado</h3><p class="muted">${esc(e.message)}</p></div>`;
   }
-  window.scrollTo(0, 0);
+  if (rotaAtual !== hash) return; // o aluno já foi para outra página enquanto esta carregava
+  // Depois de o celular fechar o app em segundo plano, volta para o ponto da leitura em que o aluno estava
+  const y = GUARDAR.test(hash) ? lerRolagem()[hash] : 0;
+  if (y) requestAnimationFrame(() => setTimeout(() => window.scrollTo(0, y), 60)); else window.scrollTo(0, 0);
   flutuante();
 }
 export const recarregar = rota;
@@ -276,3 +300,15 @@ function telaNovaSenha() {
 
 iniciar();
 if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
+// Com o app já aberto, guarda no aparelho (sem abrir na memória) os textos das matérias do curso do aluno,
+// para a leitura e as questões abrirem rápido depois. Não faz isso em conexão lenta ou com economia de dados ligada.
+setTimeout(async () => {
+  try {
+    const cx = navigator.connection; if (cx && (cx.saveData || /(^|-)2g$/.test(cx.effectiveType || ''))) return;
+    const sw = navigator.serviceWorker && (await navigator.serviceWorker.ready); if (!sw?.active) return;
+    const { PROF_IDS } = await import('./leitura/prof/meta.js');
+    const c = meuCurso(); const doCurso = c ? new Set(c.materias.map((m) => m.id)) : null;
+    const ids = PROF_IDS.filter((id) => !doCurso || doCurso.has(id));
+    sw.active.postMessage({ tipo: 'pre-carregar', urls: ids.map((id) => `js/leitura/prof/${id}.js`) });
+  } catch {}
+}, 8000);

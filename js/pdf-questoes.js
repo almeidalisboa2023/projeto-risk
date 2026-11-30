@@ -3,7 +3,7 @@
 // são separados do texto: aparecem só depois que o aluno responde.
 import { norm } from './util.js';
 import { db } from './backend.js';
-import { chaveQ } from './leitura/index.js';
+import { chaveQ } from './leitura/chave.js';
 
 let pdfjs = null;
 export async function carregaPdfJs() {

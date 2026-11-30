@@ -12,6 +12,7 @@ import { usuarios, conferir } from './admin-usuarios.js';
 import { cursosVenda } from './admin-vitrine.js';
 import { compras } from './admin-compras.js';
 import { situacao } from '../acesso.js';
+import { carregarTodas } from '../leitura/index.js';
 import { backupCompleto } from '../privacidade.js';
 
 const COLS = 'codigo;modalidade;enunciado;alt_a;alt_b;alt_c;alt_d;alt_e;gabarito;comentario;materia;assunto;subassunto;banca;orgao;cargo;nivel;ano;dificuldade;situacao;origem;fonte;tags'.split(';');
@@ -32,6 +33,7 @@ const PASTAS = [
 ];
 
 export async function render(el, q) {
+  await carregarTodas(); // o administrador vê contagens e gera PDFs de todas as matérias
   const p = q?.get?.('p');
   const pasta = PASTAS.find((x) => x[0] === p);
   if (!pasta) return capa(el);
