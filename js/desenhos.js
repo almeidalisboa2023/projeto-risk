@@ -60,6 +60,54 @@ export const DESENHOS = {
     <text x="320" y="119" fill="#222" font-size="11" text-anchor="middle" font-weight="700">INSTALADORA XYZ</text><text x="320" y="133" fill="#222" font-size="11" text-anchor="middle">TL 75%</text>
     ${T(140, 70, 'gravada de forma indelével,', { s: 12 })}${T(140, 88, 'legível pelo lado EXTERNO', { s: 12, b: 1 })}
     ${T(140, 115, 'falta de chancela ou dado ilegível:', { s: 11 })}${T(140, 130, 'art. 230, XVI (grave)', { s: 11, b: 1 })}`) },
+
+  // ---------- Res. 969/2022: placas (PIV) ----------
+  'placa-mercosul': { t: 'Placa padrão Mercosul (PIV) de automóvel: o que tem nela (Res. 969/2022)', svg: svg('0 0 420 230', `${defs}
+    <rect x="20" y="40" width="380" height="124" rx="10" fill="#fff" stroke="#222" stroke-width="3"/>
+    <rect x="23" y="43" width="374" height="28" rx="7" fill="#1E4FA0"/>
+    <text x="210" y="63" fill="#fff" font-size="16" font-weight="700" text-anchor="middle">BRASIL</text>
+    <rect x="30" y="47" width="30" height="20" rx="2" fill="#bbb"/><rect x="362" y="47" width="28" height="20" rx="2" fill="#2E9E5B"/>
+    <rect x="32" y="82" width="34" height="34" fill="none" stroke="#222"/><path d="M36 86h8v8h-8zM54 86h8v8h-8zM36 104h8v8h-8zM48 98h6v6h-6zM56 106h6v6h-6z" fill="#222"/>
+    <text x="226" y="148" fill="#111" font-size="62" font-weight="800" text-anchor="middle" font-family="monospace" letter-spacing="2">ABC1D23</text>
+    ${T(20, 30, 'símbolo do Mercosul', { s: 10, a: 'start' })}${seta(45, 33, 45, 46)}
+    ${T(376, 30, 'bandeira', { s: 10 })}${seta(376, 33, 376, 46)}
+    ${T(20, 190, 'QR Code = lacre', { s: 11, b: 1, a: 'start' })}${T(20, 204, 'eletrônico (art. 3º)', { s: 11, a: 'start' })}${seta(49, 178, 49, 118)}
+    ${T(250, 190, '7 caracteres: 3 letras, 1 número,', { s: 11 })}${T(250, 204, '1 letra e 2 números (LLLNLNN)', { s: 11, b: 1 })}
+    ${T(210, 224, 'Cor dos caracteres conforme a categoria do veículo (Anexo I)', { s: 10 })}`) },
+  'placa-conversao': { t: 'Da placa antiga (PNU) para a Mercosul: troca do 2º número (Anexo II)', svg: svg('0 0 420 220', `${defs}
+    <rect x="20" y="20" width="160" height="50" rx="6" fill="#ddd" stroke="#222" stroke-width="2"/><text x="100" y="55" fill="#111" font-size="26" font-weight="800" text-anchor="middle" font-family="monospace">ABC-1<tspan fill="${C.ruim}">2</tspan>34</text>
+    ${seta(190, 45, 230, 45)}
+    <rect x="240" y="20" width="160" height="50" rx="6" fill="#fff" stroke="#222" stroke-width="2"/><rect x="242" y="22" width="156" height="10" fill="#1E4FA0"/><text x="320" y="62" fill="#111" font-size="26" font-weight="800" text-anchor="middle" font-family="monospace">ABC1<tspan fill="${C.ok}">C</tspan>34</text>
+    ${T(100, 90, 'Placa Nacional Única (PNU)', { s: 11 })}${T(320, 90, 'PIV Mercosul', { s: 11 })}
+    ${[0,1,2,3,4,5,6,7,8,9].map((n, i) => `<rect x="${22 + i * 38}" y="110" width="34" height="56" rx="5" fill="${C.cin}" opacity=".18" stroke="${C.cin}"/>${T(39 + i * 38, 133, String(n), { s: 16, b: 1 })}${T(39 + i * 38, 158, 'ABCDEFGHIJ'[n], { s: 16, b: 1, c: C.ok })}`).join('')}
+    ${T(210, 192, 'O 2º número da parte numérica vira letra: 0=A, 1=B, 2=C ... 9=J.', { s: 11 })}${T(210, 208, 'Os demais caracteres não mudam; a placa anterior fica no CRLV-e.', { s: 11 })}`) },
+  'placa-cores': { t: 'Cores dos caracteres por categoria (Anexo I)', svg: svg('0 0 420 250', `
+    ${[['Particular', '#111'], ['Aluguel e aprendizagem', '#C62828'], ['Oficial', '#1E4FA0'], ['Fabricante e experiência', '#2E7D32'], ['Diplomática', '#B8860B'], ['Coleção', '#8A8F98']].map(([n, c], i) => `<g transform="translate(${20 + (i % 2) * 200},${12 + Math.floor(i / 2) * 78})"><rect width="180" height="48" rx="5" fill="#fff" stroke="#222" stroke-width="2"/><rect x="2" y="2" width="176" height="10" fill="#1E4FA0"/><text x="90" y="42" fill="${c}" font-size="24" font-weight="800" text-anchor="middle" font-family="monospace">ABC1D23</text><text x="90" y="64" fill="currentColor" font-size="11" text-anchor="middle">${n}</text></g>`).join('')}`) },
+  'placa-segunda': { t: 'Segunda placa traseira: engate, bicicleta ou carga cobrindo a placa (art. 4º)', svg: svg('0 0 420 210', `${defs}
+    <rect x="60" y="40" width="250" height="110" rx="20" fill="${C.cin}" opacity=".35" stroke="${C.cin}"/>
+    <rect x="150" y="118" width="70" height="22" rx="3" fill="#fff" stroke="#222"/><text x="185" y="134" fill="#111" font-size="12" font-weight="800" text-anchor="middle" font-family="monospace">ABC1D23</text>
+    <circle cx="335" cy="100" r="22" fill="none" stroke="${C.esc}" stroke-width="4"/><circle cx="385" cy="100" r="22" fill="none" stroke="${C.esc}" stroke-width="4"/><path d="M335 100 L360 78 L385 100 M360 78 L350 70" stroke="${C.esc}" stroke-width="3" fill="none"/>
+    <rect x="310" y="128" width="64" height="18" rx="3" fill="#fff" stroke="${C.ok}" stroke-width="2"/><text x="342" y="141" fill="#111" font-size="10" font-weight="800" text-anchor="middle" font-family="monospace">ABC1D23</text>
+    <line x1="310" y1="110" x2="236" y2="124" stroke="${C.ruim}" stroke-width="2" stroke-dasharray="4 3"/>${T(250, 108, 'cobre a placa', { s: 10, c: C.ruim })}
+    ${T(342, 168, '2ª placa no suporte', { s: 11, b: 1, c: C.ok })}${T(185, 30, 'TRASEIRA', { b: 1, s: 12 })}
+    ${T(210, 196, 'Sem a 2ª placa: art. 230, IV, do CTB (gravíssima, remoção).', { s: 11 })}`) },
+
+  // ---------- Res. 938/2022: cronotacógrafo ----------
+  'tacografo-disco': { t: 'Disco diagrama de 24 horas: o que ele registra (Res. 938/2022, art. 3º)', svg: svg('0 0 420 300', `${defs}
+    <circle cx="150" cy="150" r="130" fill="#fff" stroke="#222" stroke-width="2"/>
+    <circle cx="150" cy="150" r="100" fill="none" stroke="#bbb"/><circle cx="150" cy="150" r="70" fill="none" stroke="#bbb"/><circle cx="150" cy="150" r="45" fill="none" stroke="#bbb"/>
+    ${Array.from({ length: 24 }, (_, h) => { const a = (h / 24) * 2 * Math.PI - Math.PI / 2; return `<line x1="${150 + 125 * Math.cos(a)}" y1="${150 + 125 * Math.sin(a)}" x2="${150 + 130 * Math.cos(a)}" y2="${150 + 130 * Math.sin(a)}" stroke="#222"/>` + (h % 6 === 0 ? `<text x="${150 + 116 * Math.cos(a)}" y="${154 + 116 * Math.sin(a)}" fill="#222" font-size="10" text-anchor="middle">${h}h</text>` : ''); }).join('')}
+    <path d="${Array.from({ length: 97 }, (_, i) => { const t = i / 96, a = t * 2 * Math.PI - Math.PI / 2; const mov = (t > 0.25 && t < 0.45) || (t > 0.52 && t < 0.72); const r = 72 + (mov ? 18 + 8 * Math.sin(i * 1.7) : 0); return (i ? 'L' : 'M') + (150 + r * Math.cos(a)).toFixed(1) + ' ' + (150 + r * Math.sin(a)).toFixed(1); }).join(' ')}" fill="none" stroke="${C.ruim}" stroke-width="2"/>
+    <path d="${Array.from({ length: 97 }, (_, i) => { const t = i / 96, a = t * 2 * Math.PI - Math.PI / 2; const mov = (t > 0.25 && t < 0.45) || (t > 0.52 && t < 0.72); const r = mov ? 58 : 52; return (i ? 'L' : 'M') + (150 + r * Math.cos(a)).toFixed(1) + ' ' + (150 + r * Math.sin(a)).toFixed(1); }).join(' ')}" fill="none" stroke="${C.vidE}" stroke-width="5"/>
+    <circle cx="150" cy="150" r="30" fill="#eee" stroke="#222"/><text x="150" y="146" fill="#222" font-size="9" text-anchor="middle">condutor,</text><text x="150" y="157" fill="#222" font-size="9" text-anchor="middle">placa, data</text>
+    ${T(292, 60, 'Faixa externa:', { a: 'start', s: 11, b: 1 })}${T(292, 74, 'velocidade (km/h)', { a: 'start', s: 11, c: C.ruim })}
+    ${T(292, 110, 'Faixa do meio:', { a: 'start', s: 11, b: 1 })}${T(292, 124, 'tempo em movimento', { a: 'start', s: 11, c: C.vidE })}${T(292, 138, 'e paradas', { a: 'start', s: 11, c: C.vidE })}
+    ${T(292, 174, 'Centro:', { a: 'start', s: 11, b: 1 })}${T(292, 188, 'condutor e veículo', { a: 'start', s: 11 })}
+    ${T(292, 224, 'Guarda: 90 dias', { a: 'start', s: 11, b: 1 })}${T(292, 238, '1 ano se houver', { a: 'start', s: 11 })}${T(292, 252, 'acidente', { a: 'start', s: 11 })}
+    ${T(210, 296, 'O agente assina o VERSO, com local, data e hora', { s: 11 })}`) },
+  'tacografo-quem': { t: 'Quem precisa de cronotacógrafo (CTB, arts. 105, II, e 136, IV)', svg: svg('0 0 420 170', `
+    ${[['🚸', 'Transporte e condução', 'de escolares'], ['🚌', 'Passageiros com mais', 'de 10 lugares'], ['🚛', 'Carga com PBT superior', 'a 4.536 kg']].map(([ic, a, b], i) => `<g transform="translate(${15 + i * 135},20)"><rect width="125" height="110" rx="12" fill="${C.ok}" opacity=".14" stroke="${C.ok}"/><text x="62" y="45" font-size="30" text-anchor="middle">${ic}</text><text x="62" y="78" fill="currentColor" font-size="11" text-anchor="middle" font-weight="700">${a}</text><text x="62" y="94" fill="currentColor" font-size="11" text-anchor="middle" font-weight="700">${b}</text></g>`).join('')}
+    ${T(210, 158, 'Sem o aparelho, ou com ele viciado ou defeituoso: art. 230, IX, X ou XIV (grave).', { s: 11 })}`) },
 };
 
 // Figura pronta para inserir no texto ou no gabarito
