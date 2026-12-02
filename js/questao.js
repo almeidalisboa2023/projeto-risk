@@ -149,10 +149,21 @@ export function htmlGabarito(q, ok, marcada) {
   return `<div class="lt-gab lt-gab2">${partes.join('')}${pp}</div>`;
 }
 
+// ---------- lápis: risca e desrisca uma alternativa (não conta como resposta) ----------
+if (typeof document !== 'undefined' && !window.__ltRisca) {
+  window.__ltRisca = 1;
+  document.addEventListener('click', (ev) => {
+    const b = ev.target.closest?.('.lt-risca'); if (!b) return;
+    ev.preventDefault(); ev.stopPropagation();
+    const w = b.closest('.lt-altw'); const on = w.classList.toggle('riscada');
+    b.setAttribute('aria-pressed', on ? 'true' : 'false');
+  }, true);
+}
+
 // ---------- uma questão interativa (usada dentro do texto) ----------
 export function htmlQuestao(q, ctx, n = '') {
   const op = q.alts
-    ? `<div class="lt-alts">${q.alts.map((t, k) => `<button class="lt-alt" data-r="${k}"><b>${LETRA[k]}</b> ${esc(t)}</button>`).join('')}</div>`
+    ? `<div class="lt-alts">${q.alts.map((t, k) => `<div class="lt-altw"><button class="lt-alt" data-r="${k}"><b>${LETRA[k]}</b> <span class="lt-alt-t">${esc(t)}</span></button><button type="button" class="lt-risca" title="Riscar a alternativa ${LETRA[k]}" aria-label="Riscar a alternativa ${LETRA[k]}">✏️</button></div>`).join('')}</div>`
     : `<div class="row"><button class="btn sec mini" data-r="1">Certo</button><button class="btn sec mini" data-r="0">Errado</button></div>`;
   return `<p>${n ? `<span class="mono">${n}.</span> ` : ''}${q.alts ? '<span class="lt-tipo">múltipla escolha</span> ' : ''}${seloHistorico(ctx, q)}${q.longa ? '' : ''}${esc(q.p)}</p>${op}<div class="lt-q-res"></div>`;
 }

@@ -1936,3 +1936,12 @@ td.rq-t { white-space: nowrap; } td.rq-t .btn { margin-left: 8px; }
 .lt-q .btn.lt-errada, .lt-alt.lt-errada { background: #D64545 !important; color: #fff !important; border-color: #D64545 !important; }
 .lt-alt.lt-certa b, .lt-alt.lt-errada b { color: #fff; }
 .lt-q .btn.lt-certa:disabled, .lt-q .btn.lt-errada:disabled, .lt-alt.lt-certa:disabled, .lt-alt.lt-errada:disabled { opacity: 1; }
+/* Lápis para riscar alternativas (lote 73) */
+.lt-altw { display: flex; align-items: stretch; gap: 6px; }
+.lt-altw .lt-alt { flex: 1; min-width: 0; }
+.lt-risca { flex: 0 0 40px; border: 1px solid var(--borda); background: var(--card); border-radius: 10px; cursor: pointer; font-size: 17px; line-height: 1; padding: 0; opacity: .75; transition: opacity .15s, background .15s; }
+.lt-risca:hover { opacity: 1; }
+.lt-altw.riscada .lt-risca { opacity: 1; background: color-mix(in srgb, var(--ouro, #C9A227) 22%, var(--card)); border-color: var(--ouro, #C9A227); }
+.lt-altw.riscada .lt-alt-t { text-decoration: line-through; text-decoration-thickness: 2px; opacity: .5; }
+.lt-altw.riscada .lt-alt > b { opacity: .5; }
+.lt-qtema .lt-risca { background: rgba(255,255,255,.06); border-color: var(--t-borda); }
