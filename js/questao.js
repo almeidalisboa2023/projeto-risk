@@ -94,51 +94,48 @@ const msg = (t, cls = '') => t ? `<div class="lt-msg ${cls}"><div class="lt-bal"
 const corta = (t, n = 140) => { t = String(t ?? ''); return t.length > n ? t.slice(0, n - 1) + '…' : t; };
 
 export function htmlGabarito(q, ok, marcada) {
-  // Gabarito no formato "professor": veredito, explicação, "Vamos entender", desenho, bizu e gabarito final.
-  // Campos: x (explicação principal), v (lista "Vamos entender"), b (lista "Bizu"), pg (pegadinha), n (nota de cada alternativa), e (fundamento), d (desenho).
   const h = hash(q.p), me = Array.isArray(q.alts) && q.alts.length;
   const r = me ? Math.max(0, Math.min(q.alts.length - 1, Number(q.r) || 0)) : 0;
+  const gab = me ? `letra <b>${LETRA[r]}</b>` : `<b>${q.c ? 'CERTO' : 'ERRADO'}</b>`;
   const x = String(q.x || '').trim(), e = String(q.e || '').trim(), pg = String(q.pg || '').trim();
-  const lista = (v) => (Array.isArray(v) ? v : String(v || '').split('||')).map((t) => String(t).trim()).filter(Boolean);
-  const ul = (itens) => `<ul class="lt-gl">${itens.map((t) => `<li>${esc(t).replace(/^([^:]{2,60}):/, '<b>$1:</b>')}</li>`).join('')}</ul>`;
+  // 1) abertura + veredito
+  let ver;
+  if (me) ver = `A resposta é a ${gab}: “${esc(corta(q.alts[r], 220))}”.`;
+  else if (q.c) ver = ok ? 'O item está <b>certo</b>.' : 'Você marcou Errado, mas o item está <b>certo</b>.';
+  else ver = ok ? 'O item está <b>errado</b> mesmo, e é importante saber exatamente onde.' : 'Você marcou Certo, mas o item está <b>errado</b>.';
+  const partes = [msg(`${um(ok ? ABRE_OK : ABRE_ERRO, h)} ${ver}`, 'abre')];
+  // 2) explicação: fala do professor (T:) e explicação (X:)
+  // "Letra C." sozinho não serve: as alternativas são embaralhadas na tela
   const prof = String(q.prof || '').trim().replace(/^letra [A-E]\.?$/i, '');
-  const partes = [];
-  // 1) veredito
-  const ver = me ? `✅ LETRA ${LETRA[r]}!` : (q.c ? '✅ CERTO!' : '❌ ERRADO!');
-  const sua = ok ? 'Você acertou.' : 'Você errou, mas agora vai fixar de vez.';
-  partes.push(`<div class="lt-ver ${me || q.c ? 'c' : 'e'}"><b>${ver}</b> <span>${sua}</span></div>`);
-  if (me) partes.push(`<p class="lt-gx">A resposta é a letra <b>${LETRA[r]}</b>: “${esc(corta(q.alts[r], 260))}”.</p>`);
-  // 2) explicação principal
+  if (prof) partes.push(msg(esc(prof)));
   const base = q.rlm || q.fis ? '' : x || (!prof ? e : '');
-  if (prof) partes.push(`<p class="lt-gx">${esc(prof)}</p>`);
-  if (base) partes.push(`<p class="lt-gx">${esc(base)}</p>`);
-  // 3) vamos entender
-  const ent = lista(q.v);
-  if (pg) ent.push('Onde está a pegadinha: ' + pg);
-  if (ent.length) partes.push(`<div class="lt-gs"><b>👨‍🏫 Vamos entender:</b>${ul(ent)}</div>`);
-  // 4) desenho
-  if (q.d) { const f = figura(q.d, q.dl); if (f) partes.push(`<div class="lt-gs"><b>🖍 Veja no desenho:</b>${f}</div>`); }
-  // 5) quem errou a múltipla escolha + comentário de cada alternativa
+  if (base) {
+    const intro = !me && !q.c ? um(ERRADO_PORQUE, h >>> 3) : um(POR_QUE, h >>> 3);
+    partes.push(msg(`${prof ? '' : `<b>${intro}</b> `}${esc(base)}`));
+  }
+  // 2b) desenho explicativo (campo "d": id do desenho em desenhos.js)
+  if (q.d) { const f = figura(q.d, q.dl); if (f) partes.push(msg(`<b>🖍 Veja no desenho:</b>${f}`, 'fig')); }
+  // 3) quem errou uma múltipla escolha: por que a marcada não serve
   const m = marcada === undefined || marcada === null || marcada === '' ? -1 : Number(marcada);
   if (me && !ok && m >= 0 && m < q.alts.length && m !== r) {
     const nota = Array.isArray(q.n) ? String(q.n[m] || '').trim() : '';
-    partes.push(`<p class="lt-gx lt-gsua">Você marcou a <b>${LETRA[m]}</b> (“${esc(corta(q.alts[m]))}”). ${nota ? esc(nota) : 'Ela parece certa à primeira vista, mas não é o que a regra diz: compare com a correta, palavra por palavra.'}</p>`);
+    partes.push(msg(`Você marcou a <b>${LETRA[m]}</b> (“${esc(corta(q.alts[m]))}”). ${nota ? `Ela não serve porque ${esc(nota.charAt(0).toLowerCase() + nota.slice(1))}` : 'Ela parece certa à primeira vista, mas não é o que a regra diz: compare com a correta acima, palavra por palavra.'}`, 'sua'));
   }
+  // 4) pegadinha
+  if (pg) partes.push(msg(`<b>⚠ Fica esperto:</b> ${esc(pg)}`, 'peg'));
+  // 5) comentário de cada alternativa
   if (me && Array.isArray(q.n) && q.n.some((t) => String(t || '').trim())) {
-    partes.push(`<div class="lt-gs"><b>${um(OUTRAS, h >>> 5)}</b><ul class="lt-gn">${q.alts.map((t, k) => { const nt = String(q.n[k] || '').trim(); return `<li class="${k === r ? 'ok' : ''}"><b>${LETRA[k]}</b> ${k === r ? '✔' : '✘'} ${nt ? esc(nt) : esc(corta(t, 120))}</li>`; }).join('')}</ul></div>`);
+    partes.push(msg(`<b>${um(OUTRAS, h >>> 5)}</b><ul class="lt-gn">${q.alts.map((t, k) => { const nt = String(q.n[k] || '').trim(); return `<li class="${k === r ? 'ok' : ''}"><b>${LETRA[k]}</b> ${k === r ? '✔' : '✘'} ${nt ? esc(nt) : esc(corta(t, 120))}</li>`; }).join('')}</ul>`));
   }
-  // 6) bizu
-  const biz = lista(q.b);
-  if (!biz.length && e && (x || prof)) biz.push(e);
-  if (biz.length) partes.push(`<div class="lt-gs lt-gbiz"><b>📌 Bizu para a prova:</b>${ul(biz)}</div>`);
-  // RLM e Física: resolução passo a passo
+  // 6) fecho
+  if (e && (x || prof)) partes.push(msg(`<b>${um(FECHO, h >>> 7)}</b> ${esc(e)}`, 'fecho'));
+  // RLM: a explicação vira resolução passo a passo, com tabela-verdade pronta quando couber
   let pp = ''; if (q.rlm) { try { pp = passoAPasso(q); } catch { pp = ''; } }
-  if (q.rlm && !pp && (x || e)) partes.splice(1, 0, `<p class="lt-gx">${esc(x || e)}</p>`);
-  if (q.fis) { try { pp = resolucaoFisica(q); } catch { pp = ''; } if (!pp && (x || e)) partes.splice(1, 0, `<p class="lt-gx">${esc(x || e)}</p>`); }
-  // 7) gabarito final
-  const gabTxt = me ? `letra ${LETRA[r]}` : (q.c ? 'CERTO' : 'ERRADO');
-  partes.push(`<p class="lt-gfim">Gabarito: <b>${gabTxt}</b>.${e && biz[0] !== e ? ` <small>📖 ${esc(corta(e, 160))}</small>` : ''}</p>`);
-  return `<div class="lt-gab lt-gab2">${partes.join('')}${pp}</div>`;
+  if (q.rlm && !pp && (x || e)) partes.splice(1, 0, msg(esc(x || e)));
+  // Física: resolução em etapas (dados, fórmula, conta, resultado), reveladas uma a uma
+  if (q.fis) { try { pp = resolucaoFisica(q); } catch { pp = ''; } if (!pp && (x || e)) partes.splice(1, 0, msg(esc(x || e))); }
+  return `<b>${ok ? '✅ Você acertou!' : '❌ Não foi dessa vez.'}</b> Gabarito: ${gab}.
+    <div class="lt-gab lt-chat"><div class="lt-av">👨‍🏫 <b>Professor</b></div>${partes.join('')}${pp}</div>`;
 }
 
 // ---------- uma questão interativa (usada dentro do texto) ----------
