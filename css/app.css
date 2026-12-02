@@ -1907,3 +1907,18 @@ td.rq-t { white-space: nowrap; } td.rq-t .btn { margin-left: 8px; }
 .lt-fig svg{width:100%;height:auto;display:block;color:var(--txt,#1d1d1f);background:rgba(127,127,127,.06);border-radius:12px;padding:6px}
 .lt-fig figcaption{font-size:.82rem;opacity:.8;margin-top:6px}
 .lt-msg.fig .lt-bal{max-width:100%}
+
+/* Gabarito no formato professor (veredito, vamos entender, bizu) */
+.lt-gab2 { display: flex; flex-direction: column; gap: 8px; line-height: 1.55; font-size: 14.5px; }
+.lt-ver { font-size: 16px; padding: 6px 10px; border-radius: 8px; }
+.lt-ver.c { background: color-mix(in srgb, #2E9E5B 14%, transparent); }
+.lt-ver.e { background: color-mix(in srgb, #D64545 14%, transparent); }
+.lt-ver span { font-size: 13px; color: var(--txt2); margin-left: 6px; }
+.lt-gx { margin: 0; }
+.lt-gsua { padding: 6px 10px; border-radius: 8px; background: color-mix(in srgb, var(--vermelho, #D64545) 9%, transparent); }
+.lt-gs > b { display: block; margin-bottom: 4px; }
+.lt-gl { margin: 0; padding-left: 20px; }
+.lt-gl li { margin: 3px 0; }
+.lt-gbiz { padding: 8px 10px; border-radius: 8px; background: color-mix(in srgb, var(--ouro, #C9A227) 13%, transparent); }
+.lt-gfim { margin: 0; font-weight: 600; }
+.lt-gfim small { font-weight: 400; color: var(--txt2); display: block; margin-top: 2px; }
