@@ -1907,3 +1907,32 @@ td.rq-t { white-space: nowrap; } td.rq-t .btn { margin-left: 8px; }
 .lt-fig svg{width:100%;height:auto;display:block;color:var(--txt,#1d1d1f);background:rgba(127,127,127,.06);border-radius:12px;padding:6px}
 .lt-fig figcaption{font-size:.82rem;opacity:.8;margin-top:6px}
 .lt-msg.fig .lt-bal{max-width:100%}
+
+/* Gabarito no formato professor (veredito, vamos entender, bizu) */
+.lt-gab2 { display: flex; flex-direction: column; gap: 8px; line-height: 1.55; font-size: 14.5px; }
+.lt-ver { font-size: 16px; padding: 6px 10px; border-radius: 8px; }
+.lt-ver.c { background: color-mix(in srgb, #2E9E5B 14%, transparent); }
+.lt-ver.e { background: color-mix(in srgb, #D64545 14%, transparent); }
+.lt-ver span { font-size: 13px; color: var(--txt2); margin-left: 6px; }
+.lt-gx { margin: 0; }
+.lt-gsua { padding: 6px 10px; border-radius: 8px; background: color-mix(in srgb, var(--vermelho, #D64545) 9%, transparent); }
+.lt-gs > b { display: block; margin-bottom: 4px; }
+.lt-gl { margin: 0; padding-left: 20px; }
+.lt-gl li { margin: 3px 0; }
+.lt-gbiz { padding: 8px 10px; border-radius: 8px; background: color-mix(in srgb, var(--ouro, #C9A227) 13%, transparent); }
+.lt-gfim { margin: 0; font-weight: 600; }
+.lt-gfim small { font-weight: 400; color: var(--txt2); display: block; margin-top: 2px; }
+/* Resultado da questão: verde quando acerta, vermelho quando erra (lote 72) */
+.lt-q.ok, .qb-q.ok { border: 2px solid #2E9E5B !important; background: color-mix(in srgb, #2E9E5B 10%, var(--card)) !important; }
+.lt-q.erro, .qb-q.erro { border: 2px solid #D64545 !important; background: color-mix(in srgb, #D64545 9%, var(--card)) !important; }
+.lt-res { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px; padding: 10px 12px; border-radius: 10px; color: #fff; font-size: 16px; }
+.lt-res.ok { background: #2E9E5B; } .lt-res.erro { background: #D64545; }
+.lt-res span { font-size: 13.5px; font-weight: 600; background: rgba(255,255,255,.2); padding: 2px 8px; border-radius: 99px; }
+.lt-ver.c { color: #1f7a45; } .lt-ver.e { color: #b23131; }
+[data-theme="dark"] .lt-ver.c { color: #7fdca2; } [data-theme="dark"] .lt-ver.e { color: #f19a9a; }
+.lt-gpq p { margin-top: 2px; }
+.lt-gpeg { padding: 6px 10px; border-radius: 8px; background: color-mix(in srgb, #E67E22 12%, transparent); }
+.lt-q .btn.lt-certa, .lt-alt.lt-certa { background: #2E9E5B !important; color: #fff !important; border-color: #2E9E5B !important; }
+.lt-q .btn.lt-errada, .lt-alt.lt-errada { background: #D64545 !important; color: #fff !important; border-color: #D64545 !important; }
+.lt-alt.lt-certa b, .lt-alt.lt-errada b { color: #fff; }
+.lt-q .btn.lt-certa:disabled, .lt-q .btn.lt-errada:disabled, .lt-alt.lt-certa:disabled, .lt-alt.lt-errada:disabled { opacity: 1; }
