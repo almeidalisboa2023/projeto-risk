@@ -8,6 +8,7 @@ import { toast } from './ui.js';
 import { chaveQ } from './leitura/chave.js';
 import { passoAPasso } from './rlm-tutor.js';
 import { resolucaoFisica } from './fisica-tutor.js';
+import { figura } from './desenhos.js';
 
 export const LETRA = 'ABCDE';
 const hash = (s) => parseInt(chaveQ(String(s)), 36) || 0;
@@ -112,6 +113,8 @@ export function htmlGabarito(q, ok, marcada) {
     const intro = !me && !q.c ? um(ERRADO_PORQUE, h >>> 3) : um(POR_QUE, h >>> 3);
     partes.push(msg(`${prof ? '' : `<b>${intro}</b> `}${esc(base)}`));
   }
+  // 2b) desenho explicativo (campo "d": id do desenho em desenhos.js)
+  if (q.d) { const f = figura(q.d, q.dl); if (f) partes.push(msg(`<b>🖍 Veja no desenho:</b>${f}`, 'fig')); }
   // 3) quem errou uma múltipla escolha: por que a marcada não serve
   const m = marcada === undefined || marcada === null || marcada === '' ? -1 : Number(marcada);
   if (me && !ok && m >= 0 && m < q.alts.length && m !== r) {

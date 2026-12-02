@@ -1901,3 +1901,9 @@ td.rq-t { white-space: nowrap; } td.rq-t .btn { margin-left: 8px; }
 .est-rodape { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; }
 .est-baixar { background: var(--m-ouro) !important; color: #111 !important; cursor: pointer; font: 700 14px var(--sans); }
 .est-baixar:disabled { opacity: .5; cursor: default; }
+
+/* Desenhos explicativos (texto e gabarito) */
+.lt-fig{margin:14px auto;max-width:460px;text-align:center}
+.lt-fig svg{width:100%;height:auto;display:block;color:var(--txt,#1d1d1f);background:rgba(127,127,127,.06);border-radius:12px;padding:6px}
+.lt-fig figcaption{font-size:.82rem;opacity:.8;margin-top:6px}
+.lt-msg.fig .lt-bal{max-width:100%}
