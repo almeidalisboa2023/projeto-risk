@@ -165,7 +165,8 @@ export function htmlQuestao(q, ctx, n = '') {
   const op = q.alts
     ? `<div class="lt-alts">${q.alts.map((t, k) => `<div class="lt-altw"><button type="button" class="lt-risca" title="Riscar a alternativa ${LETRA[k]}" aria-label="Riscar a alternativa ${LETRA[k]}">✏️</button><button class="lt-alt" data-r="${k}"><b>${LETRA[k]}</b> <span class="lt-alt-t">${esc(t)}</span></button></div>`).join('')}</div>`
     : `<div class="row"><button class="btn sec mini" data-r="1">Certo</button><button class="btn sec mini" data-r="0">Errado</button></div>`;
-  return `<p>${n ? `<span class="mono">${n}.</span> ` : ''}${q.alts ? '<span class="lt-tipo">múltipla escolha</span> ' : ''}${seloHistorico(ctx, q)}${q.longa ? '' : ''}${esc(q.p)}</p>${op}<div class="lt-q-res"></div>`;
+  const tx = q.tx ? `<details class="lt-tx"><summary>📄 Ler o texto-base da questão</summary>${String(q.tx).split('¶').map((t) => `<p>${esc(t.trim())}</p>`).join('')}</details>` : '';
+  return `${tx}<p>${n ? `<span class="mono">${n}.</span> ` : ''}${q.alts ? '<span class="lt-tipo">múltipla escolha</span> ' : ''}${seloHistorico(ctx, q)}${q.o ? `<span class="lt-orig">📋 ${esc(q.o)}</span> ` : ''}${esc(q.p)}</p>${op}<div class="lt-q-res"></div>`;
 }
 export function responder(box, q, r) {
   const ok = q.alts ? Number(r) === q.r : (r === '1') === q.c;
@@ -186,7 +187,7 @@ export function htmlFlash(cartoes, titulo = '🃏 Flashcards: clique no cartão 
 const VIRA_C = ['Certo! E olha o porquê:', 'Tá certo. Repara:', 'Certinho. A lógica é esta:'];
 const VIRA_E = ['Errado! O pulo do gato:', 'Errado. Onde está a casca de banana:', 'Errado, e a banca adora isso:'];
 export function cartoesAuto(quiz, max = 8) {
-  return quiz.filter((q) => !q.alts && String(q.p || '').length < 240 && (q.x || q.e || q.prof)).slice(0, 60)
+  return quiz.filter((q) => !q.alts && !q.tx && String(q.p || '').length < 240 && (q.x || q.e || q.prof)).slice(0, 60)
     .sort((a, b) => hash(a.p) - hash(b.p)).slice(0, max)
     .map((q) => {
       const h = hash(q.p), fala = String(q.prof || q.x || q.e || '').trim();

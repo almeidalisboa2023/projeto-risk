@@ -1945,3 +1945,8 @@ td.rq-t { white-space: nowrap; } td.rq-t .btn { margin-left: 8px; }
 .lt-altw.riscada .lt-alt-t { text-decoration: line-through; text-decoration-thickness: 2px; opacity: .5; }
 .lt-altw.riscada .lt-alt > b { opacity: .5; }
 .lt-qtema .lt-risca { background: rgba(255,255,255,.06); border-color: var(--t-borda); }
+/* Questões reais do Cebraspe: selo de origem e texto-base recolhível */
+.lt-orig{display:inline-block;font-size:.72rem;font-weight:600;padding:2px 8px;border-radius:999px;background:#EEF2FF;color:#3730A3;margin:0 4px 4px 0;vertical-align:middle}
+.lt-tx{border:1px solid var(--borda,#ddd);border-radius:10px;padding:8px 12px;margin:0 0 10px;background:rgba(0,0,0,.02)}
+.lt-tx summary{cursor:pointer;font-weight:600;font-size:.9rem}
+.lt-tx p{font-size:.92rem;line-height:1.55;margin:.5em 0;text-indent:1.2em}
