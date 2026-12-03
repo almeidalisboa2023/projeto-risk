@@ -5,7 +5,7 @@ import { leiSecaHTML, toast, modal, barra } from '../ui.js';
 import { resolverSequencia } from '../quiz.js';
 import { adicionarBloco, editarBloco, gerarSemana, incluirSemana } from './montar-semana.js';
 import { corrigirAtrasos, atrasados } from './replanejar.js';
-import { revisoesEspacadas, dataTarefa } from '../revisoes.js';
+import { revisoesEspacadas, dataTarefa, planoRevisoes, organizarRevisoes } from '../revisoes.js';
 import * as crono from '../crono.js';
 import { acharLeitura } from '../leitura/index.js';
 import { topicosValidos } from '../state.js';
@@ -66,6 +66,7 @@ export async function render(el, q) {
       <span class="muted">Semana: ${semFeitos}/${daSemana.length}</span>${semanaSel !== semAtual ? '<button class="linkbtn" id="esta">Voltar para esta semana</button>' : ''}</div>
     ${!daSemana.length ? `<div class="cal-vazio"><b>A semana ${semanaSel} ainda não tem blocos.</b><span class="muted">${semanas.length ? `Semanas montadas: ${semanas[0]} a ${semanas[semanas.length - 1]}.` : 'Monte seu primeiro calendário.'}</span><button class="btn mini" data-i="1">Incluir esta semana</button></div>` : ''}
     ${(() => { const mx = blocosMistos(); return mx.length ? `<div class="cal-aviso"><span><b>${mx.length} bloco(s) têm várias matérias juntas.</b> O app pode dividir em um bloco por matéria.</span><button class="btn sec mini" id="sepTodos">Separar agora</button></div>` : ''; })()}
+    ${(() => { const pr = planoRevisoes(); const n = pr.mover.length + pr.tirar.length; return n || pr.simulados.length ? `<div class="cal-aviso"><span>${n ? `<b>${n} revisão(ões) fora da regra</b> (no meio da semana ou mais de 2 no ${pr.alvo.toLowerCase()}).` : `<b>${pr.simulados.length} semana(s) sem simulado.</b>`} Regra: até 2 revisões no ${pr.alvo.toLowerCase()} + simulado.</span><button class="btn sec mini" id="orgRev">Organizar agora</button></div>` : ''; })()}
     <div id="blocos"></div>
     <div class="cal-rodape"><button class="linkbtn" id="add">+ Adicionar matéria neste dia</button><button class="linkbtn" id="semana">Ver semana inteira</button><button class="linkbtn" id="incluir">Incluir semana</button>${daSemana.length ? '<button class="linkbtn" data-g="1">Completar semana automaticamente</button>' : ''}</div>
   </div>`;
@@ -81,6 +82,7 @@ export async function render(el, q) {
   const irPara = (s) => { if (s) { semanaSel = s; diaSel = 0; } render(el); };
   el.querySelectorAll('[data-g]').forEach((b) => (b.onclick = () => gerarSemana(semanaSel, irPara)));
   el.querySelector('#incluir').onclick = () => incluirSemana(semanaSel, irPara);
+  const orgR = el.querySelector('#orgRev'); if (orgR) orgR.onclick = () => organizarRevisoes(() => render(el));
   const sepT = el.querySelector('#sepTodos');
   if (sepT) sepT.onclick = async () => { sepT.disabled = true; sepT.textContent = 'Separando…'; try { const n = await separarTodos(blocosMistos()); toast(`${n} bloco(s) separados: agora cada matéria tem o seu bloco.`); } catch (e) { toast(e.message, 'erro'); } render(el); };
   el.querySelectorAll('[data-i]').forEach((b) => (b.onclick = () => incluirSemana(semanaSel, irPara, true)));
@@ -98,12 +100,13 @@ export async function render(el, q) {
     const cl = t.checklist || {};
     const itens = tipo === 'Teoria' ? [['teoria', 'Teoria do assunto']]
       : tipo === 'Revisão' ? [['leitura', 'Leitura dirigida / lei seca']]
+      : tipo === 'Simulado' ? [['q', 'Fiz o simulado no tempo'], ['erros', 'Revisei os erros e anotei os assuntos fracos']]
       : [['q', 'Resolvi as questões'], ['erros', 'Revisei os erros']];
     const caiu = tp && temPublica.has(norm(tp.materia) + '|' + norm(tp.topico));
     const atrasado = !t.concluido && iso(dataTarefa(t)) < iso(h);
     const rodando = crono.atual()?.id === t.id;
     const ehRev = /^revis/i.test(t.origem || '') || tipo !== 'Teoria';
-    const lt = acharLeitura(tp?.materia || t.materia, (tp?.topico || '') + ' ' + (t.topico || ''));
+    const lt = tipo === 'Simulado' ? null : acharLeitura(tp?.materia || t.materia, (tp?.topico || '') + ' ' + (t.topico || ''));
     const cor = lt?.mat?.cor || '#8a8f98';
     const parte = (t.topico.match(/\(parte [^)]+\)/) || [''])[0];
     const titulo = tipo === 'Teoria' ? nome + (parte && !nome.includes(parte) ? ' ' + parte : '') : t.topico;
@@ -121,7 +124,7 @@ export async function render(el, q) {
           ${tp ? `<div class="cb-lei"><div class="row" style="margin-bottom:6px"><span class="pill dash">Banca: ${caiu ? 'já caiu' : 'não caiu'}</span>${appHoje(tp.id) ? `<span class="pill">${appHoje(tp.id)} questões hoje</span>` : ''}</div>${leiSecaHTML(tp)}</div>` : ''}
         </details>
       </div>
-      <div class="cb-acoes">${lt ? `<a class="btn mini" href="${lt.link}">Ler</a>` : ''}${lt ? `<a class="btn sec mini cb-qst" href="#/questoes?m=${encodeURIComponent(lt.mat.id)}${lt.a ? '&a=' + encodeURIComponent(lt.a.id) : ''}${tp ? '&t=' + encodeURIComponent(tp.id) : ''}" title="Abre o banco de questões já filtrado neste assunto">🎯 Fazer questões desse assunto</a>` : ''}<button class="btn sec mini ${rodando ? 'cb-rodando' : ''}" data-a="crono">${rodando ? '■ Parar' : '▶ Cronômetro'}</button></div>
+      <div class="cb-acoes">${tipo === 'Simulado' ? '<a class="btn mini" href="#/simulados" title="Abre os simulados do seu curso">📝 Abrir simulados</a><a class="btn sec mini" href="#/questoes" title="Ou monte uma bateria com questões de todas as matérias">🎯 Questões mistas</a>' : ''}${lt ? `<a class="btn mini" href="${lt.link}">Ler</a>` : ''}${lt ? `<a class="btn sec mini cb-qst" href="#/questoes?m=${encodeURIComponent(lt.mat.id)}${lt.a ? '&a=' + encodeURIComponent(lt.a.id) : ''}${tp ? '&t=' + encodeURIComponent(tp.id) : ''}" title="Abre o banco de questões já filtrado neste assunto">🎯 Fazer questões desse assunto</a>` : ''}<button class="btn sec mini ${rodando ? 'cb-rodando' : ''}" data-a="crono">${rodando ? '■ Parar' : '▶ Cronômetro'}</button></div>
     </article>`;
   });
   box.innerHTML = html;
@@ -142,7 +145,7 @@ export async function render(el, q) {
         if (a === 'terminei') {
           const finalizou = !tp.concluido;
           await atualizarTopico(tp.id, { concluido: finalizou });
-          if (finalizou) { const n = await revisoesEspacadas(tp); toast(n ? `Assunto finalizado! ${n} revisão(ões) agendada(s) no calendário (1, 7 e 30 dias).` : 'Assunto finalizado!'); } else toast('Assunto reaberto.');
+          if (finalizou) { const n = await revisoesEspacadas(tp); toast(n ? `Assunto finalizado! ${n} revisão(ões) agendada(s) para os próximos sábados (até 2 por sábado).` : 'Assunto finalizado!'); } else toast('Assunto reaberto.');
           render(el);
         }
         if (a === 'duvida') modal(`<h3>Anotar dúvida</h3><textarea id="dv">${esc(t.duvida || '')}</textarea><button class="btn" id="sv" style="margin-top:10px">Salvar</button>`, { onMount: (m, close) => (m.querySelector('#sv').onclick = async () => { await atualizarTarefa(t.id, { duvida: m.querySelector('#dv').value || null }); close(); render(el); }) });

@@ -20,7 +20,7 @@ export async function render(el) {
       <div class="campo"><label>E-mail</label><input value="${esc(S.user.email)}" disabled style="width:100%"></div>
       <div class="row"><div class="campo"><label>Língua estrangeira</label><select id="lingua"><option value="espanhol" ${p.lingua === 'espanhol' ? 'selected' : ''}>Espanhol</option><option value="ingles" ${p.lingua === 'ingles' ? 'selected' : ''}>Inglês</option></select></div>
         <div class="campo"><label>Meta diária de questões</label><input type="number" id="metaq" min="1" value="${p.meta_questoes || 30}" style="width:120px"></div></div>
-      <label class="check"><input type="checkbox" id="revauto" ${p.revisao_auto !== false ? 'checked' : ''}> Ao finalizar um assunto, agendar revisões automáticas (amanhã, em 7 e em 30 dias)</label>
+      <label class="check"><input type="checkbox" id="revauto" ${p.revisao_auto !== false ? 'checked' : ''}> Ao finalizar um assunto, agendar revisões automáticas (cerca de 1, 7 e 30 dias depois), sempre no sábado, no máximo 2 por sábado</label>
       <button class="btn" id="salvar">Salvar</button>
       <hr style="border:0;border-top:1px solid var(--borda);margin:18px 0">
       <div class="campo"><label>Nova senha</label><input type="password" id="senha" minlength="6"></div><button class="btn sec" id="trocar">Trocar senha</button></div>

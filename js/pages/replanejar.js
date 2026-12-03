@@ -3,7 +3,7 @@ import { S } from '../state.js';
 import { db } from '../backend.js';
 import { esc, hoje, iso, addDias, ddmm, DIAS, DIAS_CURTO, idxDia, segundaDa } from '../util.js';
 import { modal, toast } from '../ui.js';
-import { blocosPorDia, dataTarefa, posicaoDe } from '../revisoes.js';
+import { blocosPorDia, dataTarefa, posicaoDe, ehRevisao, diaRevisao, MAX_REV_DIA } from '../revisoes.js';
 
 export function atrasados() {
   const h = iso(hoje());
@@ -73,6 +73,15 @@ function planejar({ alc, met, cap, dias }) {
     const k = chave(dataTarefa(t)); ocup.set(k, (ocup.get(k) || 0) + 1); maxOrd.set(k, Math.max(maxOrd.get(k) ?? -1, t.ordem ?? 0));
   }
   const movs = [];
+  // revisões atrasadas: só vão para o dia de revisão (sábado), no máximo 2 por dia
+  const revOcup = new Map(); for (const t of S.tarefas) if (!mover.has(t.id) && ehRevisao(t)) { const k = chave(dataTarefa(t)); revOcup.set(k, (revOcup.get(k) || 0) + 1); }
+  const filaRev = fila.filter((t) => ehRevisao(t)); fila.splice(0, fila.length, ...fila.filter((t) => !ehRevisao(t)));
+  for (const t of filaRev) {
+    let r = new Date(h); while (idxDia(r) !== diaRevisao()) r = addDias(r, 1);
+    let g = 0; while (g++ < 60 && (posicaoDe(r).semana < 1 || (revOcup.get(chave(r)) || 0) >= MAX_REV_DIA)) r = addDias(r, 7);
+    const k = chave(r); revOcup.set(k, (revOcup.get(k) || 0) + 1); const ordem = (maxOrd.get(k) ?? -1) + 1; maxOrd.set(k, ordem); ocup.set(k, (ocup.get(k) || 0) + 1);
+    movs.push({ t, de: dataTarefa(t), para: new Date(r), ordem, depois: r > fim });
+  }
   let d = new Date(h), guarda = 0;
   for (const t of fila) {
     while (guarda++ < 2000) {

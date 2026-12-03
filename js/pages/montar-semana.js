@@ -3,6 +3,7 @@ import { S, topicosValidos } from '../state.js';
 import { db } from '../backend.js';
 import { esc, DIAS, DIAS_CURTO, addDias, ddmm, norm, tipoBloco, inicioSemana } from '../util.js';
 import { modal, toast } from '../ui.js';
+import { MAX_REV_DIA, MIN_SIMULADO, TOPICO_SIMULADO, ehRevisao, ehSimulado } from '../revisoes.js';
 
 const TIPOS = { Teoria: '', 'Revisão': 'Revisão: ', 'Questões': 'Revisão + questões: ' };
 const semPrefixo = (t) => String(t || '').replace(/^(revis[aã]o \+ quest[oõ]es|revis[aã]o e quest[oõ]es|revis[aã]o)\s*:\s*/i, '');
@@ -163,11 +164,11 @@ export function montarPlano(semana, cfg) {
   const taxa = (id) => (tx[id] ? tx[id][1] / tx[id][0] : 0);
   const rev = {};
   for (const m of materias()) rev[m] = validos.filter((t) => t.materia === m && !fila[m].includes(t)).sort((a, b) => taxa(a.id) - taxa(b.id));
-  const tem = (m) => fila[m]?.length || rev[m]?.length;
+  const tem = (m) => fila[m]?.length; // sem assunto novo, a matéria não entra: revisão fica só no sábado
   const ultimoUso = {}; // rodízio: matéria usada há mais tempo vai primeiro
   for (const t of S.tarefas) { const m = S.topicos.find((x) => x.id === t.topico_id)?.materia || t.materia; ultimoUso[m] = Math.max(ultimoUso[m] ?? -1, t.semana * 10 + DIAS.indexOf(t.dia)); }
   const plano = [];
-  const usar = (m, dia, semanaN, diaIdx) => { const nova = fila[m].shift(); const tp = nova || rev[m].shift(); if (!tp) return false; plano.push({ dia, materia: m, topico: (nova ? '' : 'Revisão + questões: ') + tp.topico, topico_id: tp.id, ordem: 0 }); ultimoUso[m] = semanaN * 10 + diaIdx; return true; };
+  const usar = (m, dia, semanaN, diaIdx) => { const nova = fila[m].shift(); const tp = nova; if (!tp) return false; plano.push({ dia, materia: m, topico: (nova ? '' : 'Revisão + questões: ') + tp.topico, topico_id: tp.id, ordem: 0 }); ultimoUso[m] = semanaN * 10 + diaIdx; return true; };
 
   for (const di of cfg.dias.filter((d) => d < 5 || !cfg.revisao || d !== 5).sort()) {
     const dia = DIAS[di];
@@ -183,7 +184,7 @@ export function montarPlano(semana, cfg) {
     }
   }
   if (cfg.revisao) {
-    let vagas = cfg.blocos - S.tarefas.filter((t) => t.semana === semana && t.dia === 'Sábado').length;
+    let vagas = MAX_REV_DIA - S.tarefas.filter((t) => t.semana === semana && t.dia === 'Sábado' && ehRevisao(t)).length;
     const vistos = new Set();
     for (const s of [semana - 1, semana - 4]) for (const t of S.tarefas.filter((x) => x.semana === s && x.topico_id && tipoBloco(x.topico) === 'Teoria')) {
       if (vagas <= 0 || vistos.has(t.topico_id)) continue;
@@ -191,6 +192,9 @@ export function montarPlano(semana, cfg) {
       vistos.add(tp.id); vagas--;
       plano.push({ dia: 'Sábado', materia: tp.materia, topico: 'Revisão + questões: ' + tp.topico, topico_id: tp.id, ordem: 0 });
     }
+    // revisões com menor acerto completam as 2 vagas, se a semana anterior teve pouca teoria
+    for (const m of Object.keys(rev)) for (const tp of rev[m]) { if (vagas <= 0) break; if (vistos.has(tp.id) || !taxa(tp.id) && !tx[tp.id]) continue; vistos.add(tp.id); vagas--; plano.push({ dia: 'Sábado', materia: tp.materia, topico: 'Revisão + questões: ' + tp.topico, topico_id: tp.id, ordem: 0 }); }
+    if (!S.tarefas.some((t) => t.semana === semana && ehSimulado(t))) plano.push({ dia: 'Sábado', materia: 'Simulado', topico: TOPICO_SIMULADO, topico_id: null, previsto: MIN_SIMULADO, origem: 'simulado', ordem: 0 });
   }
   const cont = {};
   for (const p of plano) { const k = p.dia; cont[k] = cont[k] ?? proxOrdem(semana, k); p.ordem = cont[k]++; }

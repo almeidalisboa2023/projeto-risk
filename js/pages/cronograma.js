@@ -9,6 +9,7 @@ import { meuCurso, minhaBanca, cursoInfo, CURSOS, filtrarMaterias } from '../cur
 import { visiveis, comConteudos, comEdicoes } from '../leitura/index.js';
 import { modal } from '../ui.js';
 import { TEMAS, temaAtual } from '../temas.js';
+import { MAX_REV_DIA, MIN_SIMULADO, TOPICO_SIMULADO } from '../revisoes.js';
 
 const NIVEL = { dif: { nome: 'Tenho dificuldade', peso: 1.6 }, normal: { nome: 'Normal', peso: 1 }, dom: { nome: 'Já domino', peso: 0.6 } };
 const MAX_SEMANAS = 104;
@@ -80,13 +81,15 @@ export function gerarPlano(cfg, mats, { edInicio, jaVistos = new Map(), tarefasA
     if (dias.includes(di)) {
       const semana = semanaDe(edInicio, d), dia = DIAS[di];
       const add = (x, rev) => blocos.push({ semana, dia, data: iso(d), materia: x.materia, mid: x.mid, topicoBase: x.topico, topico: (rev ? 'Revisão + questões: ' : '') + x.topico + (!rev && x.parte ? ` (parte ${x.parte})` : ''), previsto: minutos, origem: rev ? 'revisao' : 'cronograma', ordem: blocos.filter((b) => b.semana === semana && b.dia === dia).length });
+      const simulado = () => blocos.push({ semana, dia, data: iso(d), materia: 'Simulado', mid: null, topicoBase: '', topico: TOPICO_SIMULADO, previsto: MIN_SIMULADO, origem: 'simulado', ordem: blocos.filter((b) => b.semana === semana && b.dia === dia).length });
       if (di === cfg.revDia && !terminouTeoria) {
         // dia de revisão: assuntos estudados nos últimos 7 dias e os de 4 semanas atrás (revisão espaçada)
         const lim1 = iso(addDias(d, -7)), lim2 = iso(addDias(d, -35)), lim3 = iso(addDias(d, -21));
         const rec = estudados.filter((e) => e.data >= lim1 && e.data < iso(d)).reverse();
         const ant = estudados.filter((e) => e.data >= lim2 && e.data < lim3);
         const vistos = new Set();
-        for (const e of [...rec, ...ant]) { if (vistos.size >= cfg.porDia) break; const k = e.materia + '|' + e.topico; if (vistos.has(k)) continue; vistos.add(k); add(e, true); }
+        for (const e of [...rec, ...ant]) { if (vistos.size >= MAX_REV_DIA) break; const k = e.materia + '|' + e.topico; if (vistos.has(k)) continue; vistos.add(k); add(e, true); }
+        simulado();
       } else if (!terminouTeoria) {
         const hojeM = new Set();
         for (let s = 0; s < cfg.porDia; s++) {
@@ -95,8 +98,12 @@ export function gerarPlano(cfg, mats, { edInicio, jaVistos = new Map(), tarefasA
           const x = fila[c.id].shift(); hojeM.add(c.id); passo[c.id] += 1 / peso[c.id];
           add(x, false); estudados.push({ data: iso(d), mid: x.mid, materia: x.materia, topico: x.topico });
         }
-      } else {
+      } else if (cfg.revDia < 0) {
         for (let s = 0; s < cfg.porDia; s++) { const x = proxRev(); if (x) add(x, true); }
+      } else if (di === cfg.revDia) {
+        // reta final: revisão só no dia de revisão (até 2) + simulado; os outros dias ficam livres
+        for (let s = 0; s < MAX_REV_DIA; s++) { const x = proxRev(); if (x) add(x, true); }
+        simulado();
       }
     }
     d = addDias(d, 1);
@@ -134,7 +141,7 @@ export function assistente(el, { voltar } = {}) {
         <div class="cr-seg">${Object.entries(NIVEL).map(([k, n]) => `<button class="${cfg.nivel[m.id] === k ? 'on' : ''} n-${k}" data-mat="${m.id}" data-niv="${k}">${n.nome}</button>`).join('')}</div>
         <button class="cr-star ${cfg.prio.includes(m.id) ? 'on' : ''}" data-star="${m.id}" title="Ver com mais frequência">⭐</button></div>`).join('')}</div>`;
     if (passo === 3) return `<h2>Revisão</h2>
-      <p class="muted">Revisar é o que fixa o conteúdo. No dia de revisão, o app coloca <b>revisão + questões</b> dos assuntos estudados na semana e dos de 4 semanas antes (revisão espaçada).</p>
+      <p class="muted">Revisar é o que fixa o conteúdo. No dia de revisão, o app coloca até <b>2 revisões + questões</b> (assuntos da semana e de 4 semanas antes, em revisão espaçada) e um <b>simulado de 2 horas</b>. No meio da semana não entra revisão.</p>
       <div class="campo"><label>Dia de revisão</label><div class="cr-chips">${[[5, 'Sábado'], [6, 'Domingo'], [-1, 'Sem dia fixo de revisão']].map(([v, n]) => `<button class="cr-chip ${cfg.revDia === v ? 'on' : ''}" data-rev="${v}">${n}</button>`).join('')}</div></div>
       <label class="check"><input type="checkbox" id="crReta" ${cfg.retaFinal ? 'checked' : ''}> Terminando o edital antes da prova, seguir com <b>revisão + questões</b> de todos os assuntos até o dia da prova (reta final)</label>`;
     // resumo
