@@ -20,4 +20,5 @@ import constituicao_supremo from './constituicao-supremo.js';
 import resolucoes_ctb from './resolucoes-ctb.js';
 import etica_cidadania from './etica-cidadania.js';
 import lei_organica_pcmg from './lei-organica-pcmg.js';
-export const NOVAS = [civil, processo_civil, trabalho, previdenciario, financeiro, ambiental_urbanistico, prf_multimodal, extravagante, redacao, informatica, direitos_humanos, medicina_legal, criminologia, fisica, geopolitica, lingua_estrangeira, redacao_interativa, constituicao_supremo, resolucoes_ctb, etica_cidadania, lei_organica_pcmg];
+import literatura from './literatura.js';
+export const NOVAS = [civil, processo_civil, trabalho, previdenciario, financeiro, ambiental_urbanistico, prf_multimodal, extravagante, redacao, informatica, direitos_humanos, medicina_legal, criminologia, fisica, geopolitica, lingua_estrangeira, redacao_interativa, constituicao_supremo, resolucoes_ctb, etica_cidadania, lei_organica_pcmg, literatura];

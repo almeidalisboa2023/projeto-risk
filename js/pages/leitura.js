@@ -117,7 +117,8 @@ function doMeuEdital() {
 
 function quadro(el) {
   const L = lidos(), meu = doMeuEdital();
-  const ordem = [...visiveis()].sort((a, b) => (meu.has(b.id) ? 1 : 0) - (meu.has(a.id) ? 1 : 0));
+  // Conteúdo programático em ordem alfabética (os tópicos de cada matéria seguem a ordem de estudo)
+  const ordem = [...visiveis()].sort((a, b) => a.nome.localeCompare(b.nome, 'pt-BR', { sensitivity: 'base' }));
   const ultimaBusca = ler('risk-busca-lt', '');
   el.innerHTML = `${faixaCurso()}<div class="mono up">Conteúdo programático</div><h1>Escolha a matéria</h1>
   <p class="muted" style="margin-top:-6px">Textos completos, com quadros, exemplos, pegadinhas e questões no fim de cada tópico. ${isAdmin() ? 'Como administrador, você vê todas as matérias.' : 'Aqui aparecem as matérias do seu edital.'}</p>
