@@ -163,7 +163,7 @@ if (typeof document !== 'undefined' && !window.__ltRisca) {
 // ---------- uma questão interativa (usada dentro do texto) ----------
 export function htmlQuestao(q, ctx, n = '') {
   const op = q.alts
-    ? `<div class="lt-alts">${q.alts.map((t, k) => `<div class="lt-altw"><button class="lt-alt" data-r="${k}"><b>${LETRA[k]}</b> <span class="lt-alt-t">${esc(t)}</span></button><button type="button" class="lt-risca" title="Riscar a alternativa ${LETRA[k]}" aria-label="Riscar a alternativa ${LETRA[k]}">✏️</button></div>`).join('')}</div>`
+    ? `<div class="lt-alts">${q.alts.map((t, k) => `<div class="lt-altw"><button type="button" class="lt-risca" title="Riscar a alternativa ${LETRA[k]}" aria-label="Riscar a alternativa ${LETRA[k]}">✏️</button><button class="lt-alt" data-r="${k}"><b>${LETRA[k]}</b> <span class="lt-alt-t">${esc(t)}</span></button></div>`).join('')}</div>`
     : `<div class="row"><button class="btn sec mini" data-r="1">Certo</button><button class="btn sec mini" data-r="0">Errado</button></div>`;
   return `<p>${n ? `<span class="mono">${n}.</span> ` : ''}${q.alts ? '<span class="lt-tipo">múltipla escolha</span> ' : ''}${seloHistorico(ctx, q)}${q.longa ? '' : ''}${esc(q.p)}</p>${op}<div class="lt-q-res"></div>`;
 }
