@@ -1950,3 +1950,7 @@ td.rq-t { white-space: nowrap; } td.rq-t .btn { margin-left: 8px; }
 .lt-tx{border:1px solid var(--borda,#ddd);border-radius:10px;padding:8px 12px;margin:0 0 10px;background:rgba(0,0,0,.02)}
 .lt-tx summary{cursor:pointer;font-weight:600;font-size:.9rem}
 .lt-tx p{font-size:.92rem;line-height:1.55;margin:.5em 0;text-indent:1.2em}
+/* Resultado da questão nos temas escuros/claros do leitor: o fundo vem do tema (antes ficava claro com texto claro) */
+.lt-qtema .lt-q.ok { background: color-mix(in srgb, #2E9E5B 22%, var(--t-bg)) !important; color: var(--t-txt) !important; }
+.lt-qtema .lt-q.erro { background: color-mix(in srgb, #D64545 22%, var(--t-bg)) !important; color: var(--t-txt) !important; }
+.lt-qtema .lt-q.ok .lt-q-res, .lt-qtema .lt-q.erro .lt-q-res { color: var(--t-txt); }
