@@ -484,8 +484,8 @@ table.tab td, table.tab th { border-bottom: 1px solid var(--borda); padding: 8px
 .lt-quiz h3 { margin: 0 0 6px; }
 .lt-q { padding: 12px; border-radius: 10px; background: var(--card); margin-top: 10px; border: 1px solid var(--borda); transition: border-color .2s; }
 .lt-q p { margin: 0 0 8px; line-height: 1.5; }
-.lt-q.ok { border-color: var(--verde); background: rgba(46,125,79,.08); }
-.lt-q.erro { border-color: var(--vermelho); background: rgba(192,57,43,.08); }
+.lt-q.ok { border-color: var(--verde); background: rgba(46,125,79,.08); color: inherit; }
+.lt-q.erro { border-color: var(--vermelho); background: rgba(192,57,43,.08); color: inherit; }
 .lt-q-res { font-size: 14px; margin-top: 8px; line-height: 1.5; }
 .lt-q .btn.lt-marcado { outline: 2px solid var(--ouro); }
 
