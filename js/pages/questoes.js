@@ -16,8 +16,29 @@ try { const g = JSON.parse(sessionStorage.getItem('risk-qb')); if (g?.F) F = { .
 const guardarQb = () => { try { sessionStorage.setItem('risk-qb', JSON.stringify({ F, sessao })); } catch {} };
 // Origem de questão de prova real: "Banca · Concurso ANO · Cargo · item N". O número do item não é mostrado.
 const ORIG_RISK = '__risk';
-const partesOrigem = (o) => String(o || '').replace(/\s*[·\-–]\s*(item|questão|questao)\s*\d+\s*$/i, '').split(' · ').map((x) => x.trim()).filter(Boolean);
-const nomeBanca = (v) => (v === ORIG_RISK ? 'R.I.S.K. (questões autorais)' : v);
+const nomeBanca = (v) => (v === ORIG_RISK ? 'R.I.S.K Inéditas' : v);
+const sa = (t) => String(t).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+// Bancas que o app reconhece sozinho pela origem da questão (basta a banca aparecer em qualquer parte do texto de origem).
+const BANCAS = [
+  ['Cebraspe', ['cebraspe', 'cespe', 'cespe/unb', 'cespe-unb']], ['FGV', ['fgv', 'fundacao getulio vargas']], ['FCC', ['fcc', 'fundacao carlos chagas']],
+  ['Vunesp', ['vunesp']], ['IBFC', ['ibfc']], ['Quadrix', ['quadrix']], ['Instituto AOCP', ['aocp', 'instituto aocp']], ['Cesgranrio', ['cesgranrio']],
+  ['IDECAN', ['idecan']], ['Consulplan', ['consulplan']], ['Fundatec', ['fundatec']], ['IADES', ['iades']], ['Instituto Mais', ['instituto mais']],
+  ['FUMARC', ['fumarc']], ['Itame', ['itame']], ['Selecon', ['selecon']], ['FAURGS', ['faurgs']], ['UFPR', ['ufpr', 'nc-ufpr']], ['Legalle', ['legalle']],
+  ['Instituto Access', ['access', 'instituto access']], ['IBADE', ['ibade']], ['Objetiva', ['objetiva']], ['Instituto Consulpam', ['consulpam']],
+  ['CONSULTEC', ['consultec']], ['Gestão Concurso', ['gestao concursos', 'gestao concurso']], ['Mérito', ['merito']], ['Avança SP', ['avanca sp']],
+  ['Exército / Marinha / Aeronáutica', ['eceme', 'esa', 'marinha', 'aeronautica']],
+].map(([nome, al]) => [nome, al.map((a) => new RegExp('(^|[^a-z0-9])' + a.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '([^a-z0-9]|$)'))]);
+// Origem: "Banca · Concurso ANO · Cargo · item N". O número do item não é mostrado nem usado.
+function origem(o) {
+  const lim = String(o || '').replace(/\s*[·\-–]\s*(item|questão|questao)\s*\d+\s*$/i, '').trim();
+  if (!lim) return { banca: ORIG_RISK, conc: '' };
+  const partes = lim.split(/\s*[·|]\s*/).filter(Boolean), n = sa(lim);
+  const ach = BANCAS.find(([, rs]) => rs.some((r) => r.test(n)));
+  if (!ach) return { banca: partes[0], conc: partes.slice(1).join(' · ') };
+  const [nome, rs] = ach;
+  const resto = partes.map((x) => { let t = x; if (rs.some((r) => r.test(sa(x)))) { t = x.replace(/\(([^)]*)\)/g, (m0, g) => (rs.some((r) => r.test(sa(g))) ? '' : m0)); if (rs.some((r) => r.test(sa(t)))) { const w = sa(t).replace(/[^a-z0-9]/g, '').length <= 24 ? '' : t; t = w; } } return t.replace(/\s+/g, ' ').trim(); }).filter(Boolean);
+  return { banca: nome, conc: resto.join(' · ') };
+}
 const num = (n) => Number(n).toLocaleString('pt-BR');
 
 // Junta as questões de todas as matérias (todos os alunos veem todas, não só as do edital)
@@ -32,8 +53,8 @@ function montarBanco() {
         if (!q0?.p) continue;
         const id = `${m.id}/${a.id}/${chaveQ(q0.p)}`;
         if (vistos.has(id)) continue; vistos.add(id);
-        const po = partesOrigem(q0.o);
-        lista.push({ id, mat: m, a, q: embaralhar(q0), txt: '', banca: po[0] || ORIG_RISK, conc: po.slice(1).join(' · ') });
+        const po = origem(q0.o);
+        lista.push({ id, mat: m, a, q: embaralhar(q0), txt: '', banca: po.banca, conc: po.conc });
         n++;
       }
       if (a._q != null) n = Math.max(n, a._q); // matéria ainda não baixada: número de questões vem do resumo
@@ -94,7 +115,8 @@ export async function render(el, query) {
   const daCal = tp && F.m;
   const doRec = BANCO.lista.filter((it) => (!F.m || it.mat.id === F.m) && (!F.a || it.a.id === F.a));
   const contar = (arr) => { const c = new Map(); arr.forEach((v) => c.set(v, (c.get(v) || 0) + 1)); return [...c.entries()].sort((x, y) => (x[0] === ORIG_RISK) - (y[0] === ORIG_RISK) || x[0].localeCompare(y[0], 'pt-BR')); };
-  const bancas = contar(doRec.map((it) => it.banca));
+  const achadas = new Map(contar(doRec.map((it) => it.banca)));
+  const bancas = [[ORIG_RISK, achadas.get(ORIG_RISK) || 0], ...BANCAS.map(([n]) => [n, achadas.get(n) || 0]), ...[...achadas.entries()].filter(([b]) => b !== ORIG_RISK && !BANCAS.some(([n]) => n === b))];
   const concs = F.banca ? contar(doRec.filter((it) => it.banca === F.banca && it.conc).map((it) => it.conc)) : [];
   el.innerHTML = `
   <div class="qb">
@@ -107,7 +129,7 @@ export async function render(el, query) {
     <div class="qb-filtros">
       <div class="qb-f"><label>Matéria</label><select id="fM"><option value="">Todas as matérias</option>${BANCO.meta.map((m) => `<option value="${m.id}" ${m.id === F.m ? 'selected' : ''}>${esc(m.nome)} (${num(m.n)})</option>`).join('')}</select></div>
       <div class="qb-f"><label>Assunto</label><select id="fA" ${F.m ? '' : 'disabled'}><option value="">${F.m ? 'Todos os assuntos' : 'Escolha a matéria primeiro'}</option>${(BANCO.meta.find((m) => m.id === F.m)?.assuntos || []).map((a) => `<option value="${a.id}" ${a.id === F.a ? 'selected' : ''}>${esc(a.titulo)} (${num(a.n)})</option>`).join('')}</select></div>
-      <div class="qb-f"><label>Banca</label><select id="fBanca"><option value="">Todas as bancas</option>${bancas.map(([b, n]) => `<option value="${esc(b)}" ${b === F.banca ? 'selected' : ''}>${esc(nomeBanca(b))} (${num(n)})</option>`).join('')}</select></div>
+      <div class="qb-f"><label>Banca</label><select id="fBanca"><option value="">Todas as bancas</option>${bancas.map(([b, n]) => `<option value="${esc(b)}" ${b === F.banca ? 'selected' : ''} ${n || b === F.banca ? '' : 'disabled'}>${esc(nomeBanca(b))} (${num(n)})</option>`).join('')}</select></div>
       <div class="qb-f"><label>Concurso</label><select id="fConc" ${concs.length ? '' : 'disabled'}><option value="">${F.banca ? (concs.length ? 'Todos os concursos' : 'Sem concurso informado') : 'Escolha a banca primeiro'}</option>${concs.map(([c, n]) => `<option value="${esc(c)}" ${c === F.conc ? 'selected' : ''}>${esc(c)} (${num(n)})</option>`).join('')}</select></div>
       <div class="qb-f qb-fmodo"><label>Modo</label><div class="qb-seg" id="fModo">${[['', 'Todos'], ['ce', 'Certo ou errado'], ['me', 'Múltipla escolha']].map(([v, n]) => `<button data-v="${v}" class="${F.modo === v ? 'ativo' : ''}">${n}</button>`).join('')}</div></div>
       <div class="qb-f"><label>Situação</label><select id="fS">${[['', 'Todas'], ['novas', 'Nunca respondi'], ['erradas', 'Errei da última vez'], ['certas', 'Acertei da última vez']].map(([v, n]) => `<option value="${v}" ${F.status === v ? 'selected' : ''}>${n}</option>`).join('')}</select></div>
