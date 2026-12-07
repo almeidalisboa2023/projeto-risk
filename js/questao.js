@@ -165,7 +165,8 @@ export function htmlQuestao(q, ctx, n = '') {
   const op = q.alts
     ? `<div class="lt-alts">${q.alts.map((t, k) => `<div class="lt-altw"><button type="button" class="lt-risca" title="Riscar a alternativa ${LETRA[k]}" aria-label="Riscar a alternativa ${LETRA[k]}">✏️</button><button class="lt-alt" data-r="${k}"><b>${LETRA[k]}</b> <span class="lt-alt-t">${esc(t)}</span></button></div>`).join('')}</div>`
     : `<div class="row"><button class="btn sec mini" data-r="1">Certo</button><button class="btn sec mini" data-r="0">Errado</button></div>`;
-  const tx = q.tx ? `<details class="lt-tx"><summary>📄 Ler o texto-base da questão</summary>${String(q.tx).split('¶').map((t) => `<p>${esc(t.trim())}</p>`).join('')}</details>` : '';
+  const txP = (t) => { const m = String(t).trim().match(/^!\[([^\]]*)\]\((\/img\/[\w\/.-]+)\)$/); return m ? `<p class="lt-tx-img"><img src="${m[2]}" alt="${esc(m[1])}" loading="lazy" style="max-width:100%;height:auto;border-radius:8px"></p>` : `<p>${esc(String(t).trim())}</p>`; };
+  const tx = q.tx ? `<details class="lt-tx" open><summary>📄 Texto-base da questão</summary>${String(q.tx).split('¶').map(txP).join('')}</details>` : '';
   return `${tx}<p>${n ? `<span class="mono">${n}.</span> ` : ''}${q.alts ? '<span class="lt-tipo">múltipla escolha</span> ' : ''}${seloHistorico(ctx, q)}${q.o ? `<span class="lt-orig">📋 ${esc(String(q.o).replace(/\s*[·\-–]\s*(item|questão|questao)\s*\d+\s*$/i, ''))}</span> ` : ''}${esc(q.p)}</p>${op}<div class="lt-q-res"></div>`;
 }
 export function responder(box, q, r) {
