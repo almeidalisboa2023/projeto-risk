@@ -72,6 +72,28 @@ export const CURSOS = [
       m('trabalho'), m('previdenciario'), m('financeiro'), m('ambiental-urbanistico'), m('belovale'), m('redacao-interativa'),
     ],
   },
+  {
+    id: 'tjsc-tecnico', tema: 'juridico', nome: 'TJ-SC · Técnico Judiciário Auxiliar', curto: 'TJ-SC Técnico', banca: 'fgv',
+    edital: 'Baseado na prova de 28/06/2026 (Edital nº 10/2026, FGV): 80 questões de múltipla escolha (A a E), com Legislação do TJSC, Direito e Informática.',
+    materias: [
+      m('portugues'), m('pjsc'), m('administrativo'), m('etica-cidadania'), m('constitucional'), m('informatica'), m('direitos-humanos'),
+      m('financeiro'), m('civil'), m('processo-civil'), m('penal'), m('processo-penal'),
+    ],
+  },
+  {
+    id: 'tjsc-analista', tema: 'juridico', nome: 'TJ-SC · Analista Administrativo', curto: 'TJ-SC Analista', banca: 'fgv',
+    edital: 'Baseado na prova de 28/06/2026 (Edital nº 10/2026, FGV): 80 questões de múltipla escolha (A a E), com Administração, Gestão de Pessoas e de Materiais, Orçamento e Legislação do TJSC.',
+    materias: [
+      m('portugues'), m('pjsc'), m('etica-cidadania'), m('administrativo'), m('constitucional'), m('administracao'), m('financeiro'), m('informatica'), m('direitos-humanos'),
+    ],
+  },
+  {
+    id: 'mpes-administrador', tema: 'juridico', nome: 'MPE-ES · Agente Técnico (Administrador)', curto: 'MPES Administrador', banca: 'fgv',
+    edital: 'Baseado na prova de 02/08/2026 (Edital nº 01/2026, FGV): 60 questões objetivas e 2 discursivas, com Legislação Institucional do MPES, Administração e Direito.',
+    materias: [
+      m('portugues'), m('rlm'), m('mpes'), m('administracao'), m('administrativo'), m('constitucional'), m('financeiro'), m('etica-cidadania'), m('informatica'),
+    ],
+  },
 ];
 export const cursoInfo = (id) => CURSOS.find((c) => c.id === id) || null;
 
