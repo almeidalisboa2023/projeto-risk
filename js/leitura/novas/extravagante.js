@@ -3789,6 +3789,23 @@ export default {
 "e": "Lei 9.099, art. 77."
 }
 ]
+},
+{
+"id": "lei-15358",
+"titulo": "Lei 15.358/2026: Marco Legal do Combate ao Crime Organizado",
+"arts": "Lei 15.358/2026",
+"chaves": [
+"lei 15358",
+"marco legal crime organizado",
+"facção criminosa",
+"domínio social estruturado",
+"organização criminosa ultraviolenta",
+"milícia privada",
+"ação civil de perdimento",
+"lei raul jungmann"
+],
+"html": "<p>Marco Legal do Combate ao Crime Organizado no Brasil (Lei 15.358, de 24.3.2026, Lei Raul Jungmann): crimes de domínio social estruturado (art. 2º) e favorecimento (art. 3º), hediondez (art. 4º), normas processuais, medidas assecuratórias, intervenção judicial, ação civil de perdimento, bancos de dados e alterações em CP, LEP, CPP, Lei de Drogas, Estatuto do Desarmamento e Lei 13.756.</p>",
+"quiz": []
 }
 ],
 "lei": "https://www.planalto.gov.br/ccivil_03/leis/l8072.htm"
