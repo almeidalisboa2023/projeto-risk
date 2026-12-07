@@ -1,7 +1,7 @@
 // PROJETO R.I.S.K. — app instalável e rápido no celular.
 // Estratégia: busca sempre a versão nova na internet; a cópia do aparelho só entra sem internet ou se a rede demorar.
 // A cada lote novo, a VERSAO muda: o celular baixa o sw.js novo, apaga as cópias antigas e passa a usar só as novas.
-const VERSAO = 'risk-v94';
+const VERSAO = 'risk-v96';
 const BASICO = ['./', 'index.html', 'css/app.css', 'js/app.js', 'js/abertura.js', 'img/logo-3d-bulbo.webp', 'img/logo-3d.webp', 'img/icon-192.png'];
 self.addEventListener('install', (e) => {
   self.skipWaiting();
