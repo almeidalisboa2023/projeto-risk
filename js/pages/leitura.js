@@ -344,13 +344,7 @@ export function blocoQuiz(a) {
   const tid = temaAtual(), T = TEMAS[tid] || {};
   const cab = tid !== 'padrao' && S.edital ? `<div class="tema-topo"><span class="tema-selo">${T.selo || ''} ${esc(S.edital.concurso)}</span><div><div class="tema-tit">Treino de questões · <span>${esc(T.titulo || '')}</span></div><div class="tema-sub">${esc(a.titulo || '')}</div></div></div>` : '<h3>🎯 Teste seu conhecimento</h3>';
   return `<div class="lt-quiz ${tid !== 'padrao' ? 'tema-wrap tema-' + tid + ' lt-qtema' : ''}">${cab}
-        <div class="lt-desemp" id="ltDesemp" aria-live="polite">
-          <div class="ld-anel"><svg viewBox="0 0 44 44"><circle cx="22" cy="22" r="18" class="ld-fundo"/><circle cx="22" cy="22" r="18" class="ld-arco" id="ldArco" stroke-dasharray="0 113"/></svg><b id="ldPct">—</b></div>
-          <div class="ld-n"><b id="ldResp">0</b><small>respondidas</small></div>
-          <div class="ld-n ok"><b id="ldOk">0</b><small>acertos</small></div>
-          <div class="ld-n bad"><b id="ldErr">0</b><small>erros</small></div>
-          <div class="ld-barra"><i id="ldBar" style="width:0%"></i></div>
-        </div>
+        <div class="lt-qgrid"><div class="lt-qmain">
         <p class="muted" style="margin-top:0">${nCE} de Certo ou Errado${nME ? ` e ${nME} de múltipla escolha` : ''}. <span id="ltPlacar"></span></p>
         <div class="row lt-qbar">${nME && nCE ? `<select id="ltTipo"><option value="">Todos os tipos</option><option value="ce">Só Certo/Errado</option><option value="me">Só múltipla escolha</option></select>` : ''}
           <select id="ltHist"><option value="">Todas as questões</option><option value="novas">Só as que nunca respondi</option><option value="erradas">Só as que errei</option><option value="semacerto">Esconder as que já acertei</option></select>
@@ -359,7 +353,18 @@ export function blocoQuiz(a) {
         <div id="ltLista"></div>
         <div class="row" style="margin-top:12px"><button class="btn sec mini" id="ltAnt2">‹ Anteriores</button><button class="btn sec mini" id="ltProx2">Próximas ›</button><span class="sp"></span>
           <span class="muted" style="font-size:13px" id="ltSalvar"></span></div>
-        <p class="muted" style="font-size:13px;margin-bottom:0">Cada resposta entra sozinha nas suas questões do dia, nos pontos fracos e nas revisões.</p></div>`;
+        <p class="muted" style="font-size:13px;margin-bottom:0">Cada resposta entra sozinha nas suas questões do dia, nos pontos fracos e nas revisões.</p></div>
+        <aside class="lt-desemp" id="ltDesemp" aria-live="polite">
+          <button type="button" class="ld-topo" id="ldTog" aria-expanded="false" aria-controls="ldCorpo"><span class="ld-tt">Seu desempenho</span><span class="ld-mini"><b id="ldPctM">—</b><i id="ldOkM">0 ✓</i><i id="ldErrM">0 ✗</i></span><span class="ld-seta" aria-hidden="true">▾</span></button>
+          <div class="ld-corpo" id="ldCorpo">
+            <div class="ld-geral"><div class="ld-anel"><svg viewBox="0 0 44 44"><circle cx="22" cy="22" r="18" class="ld-fundo"/><circle cx="22" cy="22" r="18" class="ld-arco" id="ldArco" stroke-dasharray="0 113"/></svg><b id="ldPct">—</b></div>
+              <div class="ld-n"><b id="ldResp">0</b><small>respondidas</small></div></div>
+            <div class="ld-par"><div class="ld-n ok"><b id="ldOk">0</b><small>acertos</small></div><div class="ld-n bad"><b id="ldErr">0</b><small>erros</small></div></div>
+            <div class="ld-res"><small>Resumo por matéria</small><div class="ld-lin"><span id="ldMatN">Matéria</span><em id="ldMatP">—</em></div><div class="ld-barra"><i id="ldMatB" style="width:0%"></i></div></div>
+            <div class="ld-res"><small>Resumo por assunto</small><div class="ld-lin"><span id="ldAssN">Assunto</span><em id="ldAssP">—</em></div><div class="ld-barra"><i id="ldAssB" style="width:0%"></i></div></div>
+            <div class="ld-bizu" id="ldBizu" hidden><small>Bizu da prova</small><p id="ldBizuT"></p></div>
+          </div>
+        </aside></div></div>`;
 }
 
 // Contexto das questões de um tópico (para histórico e contagem)
@@ -464,20 +469,38 @@ export function quiz(el, mat, a, ctx0) {
     $('#ltPlacar').textContent = resp.size ? `Placar: ${c}/${resp.size} (${Math.round((100 * c) / resp.size)}%)` : '';
     const n = resp.size, pc = n ? Math.round((100 * c) / n) : 0, d = el.querySelector('#ltDesemp');
     if (d) {
-      d.querySelector('#ldResp').textContent = n; d.querySelector('#ldOk').textContent = c; d.querySelector('#ldErr').textContent = n - c;
-      d.querySelector('#ldPct').textContent = n ? pc + '%' : '—';
+      const T = (q, v) => { const x = d.querySelector(q); if (x) x.textContent = v; };
+      T('#ldResp', n); T('#ldOk', c); T('#ldErr', n - c); T('#ldPct', n ? pc + '%' : '—');
+      T('#ldPctM', n ? pc + '%' : '—'); T('#ldOkM', c + ' ✓'); T('#ldErrM', (n - c) + ' ✗');
       d.querySelector('#ldArco').setAttribute('stroke-dasharray', `${(113 * pc) / 100} 113`);
-      d.querySelector('#ldBar').style.width = (a.quiz.length ? Math.round((100 * n) / a.quiz.length) : 0) + '%';
       d.classList.toggle('bom', n > 0 && pc >= 70); d.classList.toggle('ruim', n > 0 && pc < 60);
+      resumos(d);
+      const ult = [...resp.keys()].pop(), qb = a.quiz[ult];
+      bizu(d, qb);
     }
   };
-  // Painel de desempenho flutuante: fica visível enquanto a lista de questões estiver na tela
-  { const d = el.querySelector('#ltDesemp'), lst = el.querySelector('#ltLista');
-    if (d && lst && 'IntersectionObserver' in window) {
-      const io = new IntersectionObserver((es) => { const vis = es.some((e) => e.isIntersecting); d.classList.toggle('flutua', vis && lst.getBoundingClientRect().top < 120); }, { threshold: [0, 0.01, 0.5, 1] });
-      io.observe(lst);
-      const rola = () => { if (!d.isConnected) { removeEventListener('scroll', rola); return; } const r = lst.getBoundingClientRect(); d.classList.toggle('flutua', r.top < 100 && r.bottom > 160 && !lst.closest('[hidden]')); };
-      addEventListener('scroll', rola, { passive: true });
+  // resumo por matéria e por assunto: dados reais do histórico do aluno (última resposta de cada questão)
+  const matHist = new Map(); let matCarregada = false;
+  const pct = (m, pref) => { let t = 0, ok = 0; for (const [k, v] of m) { if (pref && !k.startsWith(pref)) continue; t++; if (v.acertou) ok++; } return t ? { p: Math.round((100 * ok) / t), t } : null; };
+  const resumos = (d) => {
+    const mer = new Map(matHist); for (const [k, v] of ctx.hist || []) mer.set(k, v);
+    const M = pct(mer, ctx.mat.id + '/'), A = pct(ctx.hist || new Map(), '');
+    const pone = (id, r) => { d.querySelector('#ld' + id + 'P').textContent = r ? r.p + '%' : '—'; d.querySelector('#ld' + id + 'B').style.width = (r ? r.p : 0) + '%'; d.querySelector('#ld' + id + 'P').title = r ? r.t + ' questões respondidas' : 'Sem respostas ainda'; };
+    pone('Mat', M); pone('Ass', A);
+    d.querySelector('#ldMatN').textContent = ctx.mat.nome || 'Matéria'; d.querySelector('#ldAssN').textContent = ctx.a.titulo || 'Assunto';
+  };
+  const bizu = (d, q) => {
+    const lista = (v) => (Array.isArray(v) ? v : String(v || '').split('||')).map((t) => String(t).trim()).filter(Boolean);
+    let t = q ? (lista(q.b)[0] || '') : '';
+    if (!t) { const q2 = a.quiz.find((x) => lista(x.b).length); t = q2 ? lista(q2.b)[0] : ''; }
+    const b = d.querySelector('#ldBizu'); if (!t) { b.hidden = true; return; }
+    b.hidden = false; d.querySelector('#ldBizuT').textContent = t.length > 190 ? t.slice(0, 187) + '…' : t;
+  };
+  { const d0 = el.querySelector('#ltDesemp');
+    if (d0) {
+      const tog = d0.querySelector('#ldTog'); tog.onclick = () => { const on = d0.classList.toggle('aberto'); tog.setAttribute('aria-expanded', on ? 'true' : 'false'); };
+      if (S.user && !MODO_DEMO) db.selectAll('respostas_leitura', { user_id: 'eq.' + S.user.id, chave: `like.${ctx.mat.id}/*` }).then((rows) => { for (const r of rows) matHist.set(r.chave, r); matCarregada = true; resumos(d0); }).catch(() => { resumos(d0); });
+      resumos(d0); bizu(d0, null);
     } }
   ctx.aoContar = (n) => { const st = $('#ltSalvar'); if (st) st.textContent = `✓ ${n} ${n === 1 ? 'resposta contada' : 'respostas contadas'} nas questões de hoje`; };
   const desenhar = () => {

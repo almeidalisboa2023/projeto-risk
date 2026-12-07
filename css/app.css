@@ -2055,3 +2055,43 @@ td.rq-t { white-space: nowrap; } td.rq-t .btn { margin-left: 8px; }
 .lt-q .lt-res.ok { border-color: var(--qx-ok); } .lt-q .lt-res.erro { border-color: var(--qx-er); }
 .lt-q .lt-gsua { border: 0; border-left: 3px solid var(--qx-er); border-radius: 0; background: transparent; padding: 4px 0 4px 12px; }
 .lt-q .lt-alt { border-width: 1px; }
+
+/* v106: painel de desempenho lateral, fixo na rolagem (sem sobrepor as questões) */
+.lt-quiz { container-type: inline-size; }
+.lt-quiz.tema-wrap { overflow: visible; }
+.lt-quiz .lt-qgrid { display: grid; grid-template-columns: minmax(0, 1fr) 260px; gap: 18px; align-items: start; }
+.lt-quiz .lt-qmain { min-width: 0; }
+.lt-quiz .lt-desemp { grid-row: 1; grid-column: 2; position: sticky; top: 14px; z-index: 5; display: block; align-self: start; margin: 0; padding: 0; border-radius: 16px; background: #0B1B3A; color: #EAF1FF; border: 1px solid #243A66; box-shadow: none; max-height: calc(100vh - 28px); overflow-y: auto; }
+.lt-quiz .ld-topo { display: none; }
+.lt-quiz .ld-corpo { display: flex; flex-direction: column; gap: 14px; padding: 16px; border-left: 3px solid #F7C531; border-radius: 16px; }
+.lt-quiz .ld-geral { display: flex; align-items: center; gap: 14px; }
+.lt-quiz .ld-anel { position: relative; width: 74px; height: 74px; flex: 0 0 74px; }
+.lt-quiz .ld-anel svg { width: 74px; height: 74px; transform: rotate(-90deg); }
+.lt-quiz .ld-anel circle { fill: none; stroke-width: 4.5; }
+.lt-quiz .ld-fundo { stroke: rgba(255,255,255,.12); }
+.lt-quiz .ld-arco { stroke: #F7C531; stroke-linecap: round; transition: stroke-dasharray .35s; }
+.lt-quiz .lt-desemp.bom .ld-arco { stroke: #2FBF71; } .lt-quiz .lt-desemp.ruim .ld-arco { stroke: #E55A5A; }
+.lt-quiz .ld-anel b { position: absolute; inset: 0; display: grid; place-items: center; font: 800 17px var(--sans); color: #fff; }
+.lt-quiz .ld-n { text-align: left; } .lt-quiz .ld-n b { display: block; font: 800 24px/1.1 var(--sans); color: #fff; } .lt-quiz .ld-n small { font-size: 11px; letter-spacing: .08em; text-transform: uppercase; color: #9FB1D3; }
+.lt-quiz .ld-par { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; padding: 12px 0; border-top: 1px solid #243A66; border-bottom: 1px solid #243A66; }
+.lt-quiz .ld-n.ok b { color: #2FBF71; } .lt-quiz .ld-n.bad b { color: #FF7A7A; }
+.lt-quiz .ld-res small, .lt-quiz .ld-bizu small { display: block; font-size: 11px; letter-spacing: .08em; text-transform: uppercase; color: #9FB1D3; margin-bottom: 4px; }
+.lt-quiz .ld-lin { display: flex; justify-content: space-between; gap: 10px; font-size: 14px; color: #EAF1FF; line-height: 1.3; }
+.lt-quiz .ld-lin span { min-width: 0; overflow-wrap: anywhere; } .lt-quiz .ld-lin em { font-style: normal; font-weight: 800; color: #F7C531; }
+.lt-quiz .ld-barra { grid-column: auto; height: 5px; margin-top: 6px; border-radius: 99px; background: rgba(255,255,255,.12); overflow: hidden; }
+.lt-quiz .ld-barra i { display: block; height: 100%; background: #2FBF71; transition: width .3s; }
+.lt-quiz .ld-bizu { padding: 10px 0 0 12px; border-left: 3px solid #F7C531; }
+.lt-quiz .ld-bizu p { margin: 0; font-size: 13.5px; line-height: 1.5; color: #DDE7FB; }
+.lt-quiz .ld-bizu[hidden] { display: none; }
+.lt-quiz .lt-desemp.flutua { position: sticky; }
+@container (max-width: 780px) {
+  .lt-quiz .lt-qgrid { grid-template-columns: minmax(0, 1fr); }
+  .lt-quiz .lt-desemp { grid-column: 1; grid-row: 1; top: 0; border-radius: 0 0 14px 14px; margin: 0 -2px 12px; max-height: calc(100vh - 20px); }
+  .lt-quiz .ld-topo { display: flex; align-items: center; gap: 10px; width: 100%; padding: 10px 14px; background: transparent; border: 0; color: #EAF1FF; font: inherit; font-size: 14px; cursor: pointer; text-align: left; }
+  .lt-quiz .ld-tt { font-weight: 700; flex: 1; }
+  .lt-quiz .ld-mini { display: inline-flex; gap: 10px; align-items: center; font-size: 13px; } .lt-quiz .ld-mini b { color: #F7C531; } .lt-quiz .ld-mini i { font-style: normal; color: #C9D6F0; }
+  .lt-quiz .ld-seta { transition: transform .2s; } .lt-quiz .lt-desemp.aberto .ld-seta { transform: rotate(180deg); }
+  .lt-quiz .ld-corpo { display: none; border-left: 0; border-top: 1px solid #243A66; border-radius: 0; padding: 12px 14px 14px; }
+  .lt-quiz .lt-desemp.aberto .ld-corpo { display: flex; }
+  .lt-quiz .ld-anel, .lt-quiz .ld-anel svg { width: 60px; height: 60px; flex-basis: 60px; }
+}
