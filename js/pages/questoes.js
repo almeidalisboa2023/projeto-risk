@@ -8,11 +8,16 @@ import { PROF_IDS } from '../leitura/prof/meta.js';
 import { embaralhar, intercalar, htmlQuestao, responder, registrar } from '../questao.js';
 
 const POR_PAG = 10;
-let F = { m: '', a: '', modo: '', status: '', busca: '', ordem: 'mix', pag: 0 };
+const F0 = { m: '', a: '', banca: '', conc: '', modo: '', status: '', busca: '', ordem: 'mix', pag: 0 };
+let F = { ...F0 };
 let BANCO = null, HIST = null, sessao = { feitas: 0, ok: 0 };
 // Filtros, página e placar da sessão sobrevivem se o celular recarregar o app em segundo plano
 try { const g = JSON.parse(sessionStorage.getItem('risk-qb')); if (g?.F) F = { ...F, ...g.F }; if (g?.sessao) sessao = g.sessao; } catch {}
 const guardarQb = () => { try { sessionStorage.setItem('risk-qb', JSON.stringify({ F, sessao })); } catch {} };
+// Origem de questão de prova real: "Banca · Concurso ANO · Cargo · item N". O número do item não é mostrado.
+const ORIG_RISK = '__risk';
+const partesOrigem = (o) => String(o || '').replace(/\s*[·\-–]\s*(item|questão|questao)\s*\d+\s*$/i, '').split(' · ').map((x) => x.trim()).filter(Boolean);
+const nomeBanca = (v) => (v === ORIG_RISK ? 'R.I.S.K. (questões autorais)' : v);
 const num = (n) => Number(n).toLocaleString('pt-BR');
 
 // Junta as questões de todas as matérias (todos os alunos veem todas, não só as do edital)
@@ -27,7 +32,8 @@ function montarBanco() {
         if (!q0?.p) continue;
         const id = `${m.id}/${a.id}/${chaveQ(q0.p)}`;
         if (vistos.has(id)) continue; vistos.add(id);
-        lista.push({ id, mat: m, a, q: embaralhar(q0), txt: '' });
+        const po = partesOrigem(q0.o);
+        lista.push({ id, mat: m, a, q: embaralhar(q0), txt: '', banca: po[0] || ORIG_RISK, conc: po.slice(1).join(' · ') });
         n++;
       }
       if (a._q != null) n = Math.max(n, a._q); // matéria ainda não baixada: número de questões vem do resumo
@@ -64,7 +70,7 @@ export async function render(el, query) {
   const tId = query?.get('t') || query?.get('topico');
   const tp = tId ? (S.topicos || []).find((t) => t.id === tId) : null;
   // Entrando pelo menu depois de vir do calendário: começa sem o filtro daquele assunto
-  if (!query?.get('m') && !tp && topicoFixo) { F = { m: '', a: '', modo: '', status: '', busca: '', ordem: 'mix', pag: 0 }; topicoFixo = null; }
+  if (!query?.get('m') && !tp && topicoFixo) { F = { ...F0 }; topicoFixo = null; }
   if (query?.get('m') || tp) {
     let m = query.get('m') || '', a = query.get('a') || '';
     if (!m && tp) { const r = acharLeitura(tp.materia, tp.topico); if (r) { m = r.mat.id; a = r.a?.id || ''; } }
@@ -86,21 +92,27 @@ export async function render(el, query) {
   const parcial = PROF_IDS.some((id) => !materiaCarregada(id));
   const tot = parcial ? BANCO.meta.reduce((x, m) => x + m.n, 0) : BANCO.lista.length, nME = BANCO.lista.filter((x) => x.q.alts).length;
   const daCal = tp && F.m;
+  const doRec = BANCO.lista.filter((it) => (!F.m || it.mat.id === F.m) && (!F.a || it.a.id === F.a));
+  const contar = (arr) => { const c = new Map(); arr.forEach((v) => c.set(v, (c.get(v) || 0) + 1)); return [...c.entries()].sort((x, y) => (x[0] === ORIG_RISK) - (y[0] === ORIG_RISK) || x[0].localeCompare(y[0], 'pt-BR')); };
+  const bancas = contar(doRec.map((it) => it.banca));
+  const concs = F.banca ? contar(doRec.filter((it) => it.banca === F.banca && it.conc).map((it) => it.conc)) : [];
   el.innerHTML = `
   <div class="qb">
     <div class="qb-hero">
       <div class="qb-hero-txt"><div class="mono up">Banco de questões</div><h1>Questões</h1>
-        <p class="muted">Todas as questões do R.I.S.K. em um só lugar, de todas as matérias. Filtre por matéria, assunto e modo; cada resposta vem com o gabarito comentado e entra no seu histórico.</p></div>
+        <p class="muted">Todas as questões do R.I.S.K. em um só lugar, de todas as matérias. Filtre por matéria, assunto, banca e modo; cada resposta vem com o gabarito comentado e entra no seu histórico.</p></div>
       <div class="qb-total" title="Total de questões no banco"><b>${parcial ? '≈ ' : ''}${num(tot)}</b><span>questões no banco</span><small>${parcial ? 'Escolha a matéria (ou Todas) para carregar as questões' : `${num(tot - nME)} Certo/Errado · ${num(nME)} múltipla escolha`}</small></div>
     </div>
     ${daCal ? `<div class="qb-cal"><span>📅</span><div><small>Do seu calendário</small><b>${esc(tp.topico)}</b></div><span class="sp"></span><a class="btn sec mini" href="#/calendario">← Voltar ao calendário</a></div>` : ''}
     <div class="qb-filtros">
       <div class="qb-f"><label>Matéria</label><select id="fM"><option value="">Todas as matérias</option>${BANCO.meta.map((m) => `<option value="${m.id}" ${m.id === F.m ? 'selected' : ''}>${esc(m.nome)} (${num(m.n)})</option>`).join('')}</select></div>
       <div class="qb-f"><label>Assunto</label><select id="fA" ${F.m ? '' : 'disabled'}><option value="">${F.m ? 'Todos os assuntos' : 'Escolha a matéria primeiro'}</option>${(BANCO.meta.find((m) => m.id === F.m)?.assuntos || []).map((a) => `<option value="${a.id}" ${a.id === F.a ? 'selected' : ''}>${esc(a.titulo)} (${num(a.n)})</option>`).join('')}</select></div>
+      <div class="qb-f"><label>Banca</label><select id="fBanca"><option value="">Todas as bancas</option>${bancas.map(([b, n]) => `<option value="${esc(b)}" ${b === F.banca ? 'selected' : ''}>${esc(nomeBanca(b))} (${num(n)})</option>`).join('')}</select></div>
+      <div class="qb-f"><label>Concurso</label><select id="fConc" ${concs.length ? '' : 'disabled'}><option value="">${F.banca ? (concs.length ? 'Todos os concursos' : 'Sem concurso informado') : 'Escolha a banca primeiro'}</option>${concs.map(([c, n]) => `<option value="${esc(c)}" ${c === F.conc ? 'selected' : ''}>${esc(c)} (${num(n)})</option>`).join('')}</select></div>
       <div class="qb-f qb-fmodo"><label>Modo</label><div class="qb-seg" id="fModo">${[['', 'Todos'], ['ce', 'Certo ou errado'], ['me', 'Múltipla escolha']].map(([v, n]) => `<button data-v="${v}" class="${F.modo === v ? 'ativo' : ''}">${n}</button>`).join('')}</div></div>
       <div class="qb-f"><label>Situação</label><select id="fS">${[['', 'Todas'], ['novas', 'Nunca respondi'], ['erradas', 'Errei da última vez'], ['certas', 'Acertei da última vez']].map(([v, n]) => `<option value="${v}" ${F.status === v ? 'selected' : ''}>${n}</option>`).join('')}</select></div>
       <div class="qb-f qb-busca"><label>Buscar no enunciado</label><input id="fB" value="${esc(F.busca)}" placeholder="Ex.: crase, contrapositiva, flagrante"></div>
-      <button class="linkbtn qb-limpa" id="fLimpa">Limpar filtros</button>
+      <button class="btn sec mini qb-limpa" id="fLimpa" type="button">🧹 Limpar filtros</button>
     </div>
     <div id="qbRlm"></div>
     <div class="qb-barra">
@@ -114,20 +126,24 @@ export async function render(el, query) {
   </div>`;
 
   const $ = (s) => el.querySelector(s);
-  $('#fM').onchange = (e) => { F.m = e.target.value; F.a = ''; F.pag = 0; topicoFixo = null; history.replaceState(null, '', '#/questoes'); render(el, null); };
+  $('#fM').onchange = (e) => { F.m = e.target.value; F.a = ''; F.banca = ''; F.conc = ''; F.pag = 0; topicoFixo = null; history.replaceState(null, '', '#/questoes'); render(el, null); };
+  $('#fBanca').onchange = (e) => { F.banca = e.target.value; F.conc = ''; F.pag = 0; render(el, null); };
+  $('#fConc').onchange = (e) => { F.conc = e.target.value; F.pag = 0; lista(el); };
   $('#fA').onchange = (e) => { F.a = e.target.value; F.pag = 0; lista(el); };
   $('#fS').onchange = (e) => { F.status = e.target.value; F.pag = 0; lista(el); };
   let tb; $('#fB').oninput = (e) => { clearTimeout(tb); tb = setTimeout(() => { F.busca = e.target.value.trim(); F.pag = 0; lista(el); }, 250); };
   el.querySelectorAll('#fModo button').forEach((b) => (b.onclick = () => { F.modo = b.dataset.v; F.pag = 0; el.querySelectorAll('#fModo button').forEach((x) => x.classList.toggle('ativo', x === b)); lista(el); }));
   el.querySelectorAll('#fOrd button').forEach((b) => (b.onclick = () => { F.ordem = b.dataset.v; F.semente = Math.random(); F.pag = 0; el.querySelectorAll('#fOrd button').forEach((x) => x.classList.toggle('ativo', x === b)); lista(el); }));
-  $('#fLimpa').onclick = () => { F = { m: '', a: '', modo: '', status: '', busca: '', ordem: 'mix', pag: 0 }; topicoFixo = null; history.replaceState(null, '', '#/questoes'); render(el, null); };
+  const limpar = () => { F = { ...F0 }; topicoFixo = null; history.replaceState(null, '', '#/questoes'); render(el, null); };
+  $('#fLimpa').onclick = limpar;
+  window.__qbLimpar = limpar;
   lista(el);
 }
 
 const semAcento = (t) => String(t).normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
 function filtrar() {
   const b = F.busca ? semAcento(F.busca) : '';
-  let L = BANCO.lista.filter((it) => (!F.m || it.mat.id === F.m) && (!F.a || it.a.id === F.a)
+  let L = BANCO.lista.filter((it) => (!F.m || it.mat.id === F.m) && (!F.a || it.a.id === F.a) && (!F.banca || it.banca === F.banca) && (!F.conc || it.conc === F.conc)
     && (!F.modo || (F.modo === 'me') === !!it.q.alts)
     && (!F.status || (() => { const h = HIST.get(it.id); return F.status === 'novas' ? !h : F.status === 'erradas' ? h && !h.acertou : h && h.acertou; })())
     && (!b || semAcento(it.q.p).includes(b)));
@@ -148,7 +164,8 @@ function lista(el) {
   box.innerHTML = pedaco.length ? pedaco.map((it, k) => `<article class="qb-q lt-q" data-k="${k}" style="--c:${it.mat.cor}">
       <header class="qb-qcab"><span class="qb-num">${num(F.pag * POR_PAG + k + 1)}</span><span class="qb-mat"><i style="background:${it.mat.cor}"></i>${esc(it.mat.nome)}</span><span class="qb-ass" title="${esc(it.a.titulo)}">${esc(it.a.titulo)}</span><span class="sp"></span><span class="qb-modo">${it.q.alts ? 'Múltipla escolha' : 'Certo ou errado'}</span></header>
       <div class="qb-corpo">${htmlQuestao(it.q, ctxDe(it))}</div></article>`).join('')
-    : `<div class="qb-vazio"><b>Nenhuma questão com esses filtros.</b><p class="muted">Troque o modo, a situação ou limpe a busca.</p></div>`;
+    : `<div class="qb-vazio"><b>Nenhuma questão com esses filtros.</b><p class="muted">Troque a banca, o modo ou a situação, ou limpe os filtros.</p><button class="btn sec mini" type="button" id="qbVazioLimpa">🧹 Limpar filtros</button></div>`;
+  box.querySelector('#qbVazioLimpa')?.addEventListener('click', () => window.__qbLimpar?.());
   box.querySelectorAll('.qb-q').forEach((d) => {
     const it = pedaco[+d.dataset.k], ctx = ctxDe(it);
     d.querySelectorAll('[data-r]').forEach((b) => (b.onclick = () => {

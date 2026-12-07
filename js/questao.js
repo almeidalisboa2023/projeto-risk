@@ -166,7 +166,7 @@ export function htmlQuestao(q, ctx, n = '') {
     ? `<div class="lt-alts">${q.alts.map((t, k) => `<div class="lt-altw"><button type="button" class="lt-risca" title="Riscar a alternativa ${LETRA[k]}" aria-label="Riscar a alternativa ${LETRA[k]}">✏️</button><button class="lt-alt" data-r="${k}"><b>${LETRA[k]}</b> <span class="lt-alt-t">${esc(t)}</span></button></div>`).join('')}</div>`
     : `<div class="row"><button class="btn sec mini" data-r="1">Certo</button><button class="btn sec mini" data-r="0">Errado</button></div>`;
   const tx = q.tx ? `<details class="lt-tx"><summary>📄 Ler o texto-base da questão</summary>${String(q.tx).split('¶').map((t) => `<p>${esc(t.trim())}</p>`).join('')}</details>` : '';
-  return `${tx}<p>${n ? `<span class="mono">${n}.</span> ` : ''}${q.alts ? '<span class="lt-tipo">múltipla escolha</span> ' : ''}${seloHistorico(ctx, q)}${q.o ? `<span class="lt-orig">📋 ${esc(q.o)}</span> ` : ''}${esc(q.p)}</p>${op}<div class="lt-q-res"></div>`;
+  return `${tx}<p>${n ? `<span class="mono">${n}.</span> ` : ''}${q.alts ? '<span class="lt-tipo">múltipla escolha</span> ' : ''}${seloHistorico(ctx, q)}${q.o ? `<span class="lt-orig">📋 ${esc(String(q.o).replace(/\s*[·\-–]\s*(item|questão|questao)\s*\d+\s*$/i, ''))}</span> ` : ''}${esc(q.p)}</p>${op}<div class="lt-q-res"></div>`;
 }
 export function responder(box, q, r) {
   const ok = q.alts ? Number(r) === q.r : (r === '1') === q.c;
