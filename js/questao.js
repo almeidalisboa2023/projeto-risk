@@ -52,8 +52,9 @@ export async function carregarHistorico(ctx) {
 export function seloHistorico(ctx, q) {
   const h = ctx.hist?.get(chaveDe(ctx, q)); if (!h) return '';
   const d = h.atualizado_em ? new Date(h.atualizado_em).toLocaleDateString('pt-BR') : '';
-  return h.acertou ? `<span class="lt-hist ok" title="${h.acertos || 1} de ${h.tentativas || 1} acertos">✅ Acertou anteriormente${d ? ' · ' + d : ''}</span>`
-    : `<span class="lt-hist erro" title="${h.acertos || 0} de ${h.tentativas || 1} acertos">❌ Errou anteriormente${d ? ' · ' + d : ''}</span>`;
+  const dt = d ? `<span class="qx-data" title="Última resposta">📅 ${d}</span>` : '';
+  return h.acertou ? `<span class="lt-hist ok" title="${h.acertos || 1} de ${h.tentativas || 1} acertos">✔ Acertou</span>${dt}`
+    : `<span class="lt-hist erro" title="${h.acertos || 0} de ${h.tentativas || 1} acertos">✖ Errou</span>${dt}`;
 }
 
 // Conta a resposta: grava o histórico da questão e junta as respostas para as "questões de hoje"
@@ -105,10 +106,9 @@ export function htmlGabarito(q, ok, marcada) {
   const partes = [];
   // 0) faixa do resultado: verde se acertou, vermelha se errou
   const gabTxt0 = me ? `letra ${LETRA[r]}` : (q.c ? 'CERTO' : 'ERRADO');
-  partes.push(`<div class="lt-res ${ok ? 'ok' : 'erro'}"><b>${ok ? '✅ Você acertou!' : '❌ Você errou!'}</b><span>Gabarito: ${gabTxt0}</span></div>`);
+  partes.push(`<div class="lt-res ${ok ? 'ok' : 'erro'}"><i class="qx-ic" aria-hidden="true">${ok ? '✓' : '✕'}</i><b>${ok ? 'Você acertou!' : 'Você errou!'}</b><span>Gabarito: <em>${gabTxt0}</em></span></div>`);
   // 1) veredito do item
   const ver = me ? `LETRA ${LETRA[r]}!` : (q.c ? '✅ CERTO!' : '❌ ERRADO!');
-  partes.push(`<div class="lt-ver ${me || q.c ? 'c' : 'e'}"><b>${ver}</b></div>`);
   if (me) partes.push(`<p class="lt-gx">A resposta é a letra <b>${LETRA[r]}</b>: “${esc(corta(q.alts[r], 260))}”.</p>`);
   // 2) explicação curta: fala do professor + explicação (sem repetir)
   let base = q.rlm || q.fis ? '' : x || (!prof ? e : '');
@@ -116,14 +116,14 @@ export function htmlGabarito(q, ok, marcada) {
   const temRica = lista(q.v).length > 0;
   if (!temRica && (prof || base)) {
     const txt = [prof, base].filter(Boolean).map((t) => esc(t)).join(' ');
-    partes.push(`<div class="lt-gs lt-gpq"><b>👨‍🏫 Por quê?</b><p class="lt-gx">${txt}</p></div>`);
+    partes.push(`<div class="lt-gs lt-gpq"><i class="qx-ico">?</i><div><b>Por quê?</b><p class="lt-gx">${txt}</p></div></div>`);
   } else {
     if (prof) partes.push(`<p class="lt-gx">${esc(prof)}</p>`);
     if (base) partes.push(`<p class="lt-gx">${esc(base)}</p>`);
   }
   // 3) vamos entender
   const ent = lista(q.v);
-  if (ent.length) partes.push(`<div class="lt-gs"><b>👨‍🏫 Vamos entender:</b>${ul(ent)}</div>`);
+  if (ent.length) partes.push(`<div class="lt-gs lt-gpq"><i class="qx-ico">?</i><div><b>Vamos entender</b>${ul(ent)}</div></div>`);
   if (pg) partes.push(`<p class="lt-gx lt-gpeg">⚠️ <b>Pegadinha:</b> ${esc(pg)}</p>`);
   // 4) desenho
   if (q.d) { const f = figura(q.d, q.dl); if (f) partes.push(`<div class="lt-gs"><b>🖍 Veja no desenho:</b>${f}</div>`); }
@@ -139,7 +139,7 @@ export function htmlGabarito(q, ok, marcada) {
   // 6) bizu
   const biz = lista(q.b);
   if (!biz.length && e && (x || prof)) biz.push(e);
-  if (biz.length) partes.push(`<div class="lt-gs lt-gbiz"><b>📌 Bizu para a prova:</b>${ul(biz)}</div>`);
+  if (biz.length) partes.push(`<div class="lt-gs lt-gbiz"><i class="qx-ico">💡</i><div><b>Bizu para a prova:</b>${ul(biz)}</div></div>`);
   // RLM e Física: resolução passo a passo
   let pp = ''; if (q.rlm) { try { pp = passoAPasso(q); } catch { pp = ''; } }
   if (q.rlm && !pp && (x || e)) partes.splice(1, 0, `<p class="lt-gx">${esc(x || e)}</p>`);
@@ -167,7 +167,10 @@ export function htmlQuestao(q, ctx, n = '') {
     : `<div class="row"><button class="btn sec mini" data-r="1">Certo</button><button class="btn sec mini" data-r="0">Errado</button></div>`;
   const txP = (t) => { const m = String(t).trim().match(/^!\[([^\]]*)\]\((\/img\/[\w\/.-]+)\)$/); return m ? `<p class="lt-tx-img"><img src="${m[2]}" alt="${esc(m[1])}" loading="lazy" style="max-width:100%;height:auto;border-radius:8px"></p>` : `<p>${esc(String(t).trim())}</p>`; };
   const tx = q.tx ? `<details class="lt-tx" open><summary>📄 Texto-base da questão</summary>${String(q.tx).split('¶').map(txP).join('')}</details>` : '';
-  return `${tx}<p>${n ? `<span class="mono">${n}.</span> ` : ''}${q.alts ? '<span class="lt-tipo">múltipla escolha</span> ' : ''}${seloHistorico(ctx, q)}${q.o ? `<span class="lt-orig">📋 ${esc(String(q.o).replace(/\s*[·\-–]\s*(item|questão|questao)\s*\d+\s*$/i, ''))}</span> ` : ''}${esc(q.p)}</p>${op}<div class="lt-q-res"></div>`;
+  const orig = q.o ? `<span class="lt-orig">${esc(String(q.o).replace(/\s*[·\-–]\s*(item|questão|questao)\s*\d+\s*$/i, ''))}</span>` : '';
+  const tipo = `<span class="lt-tipo">${q.alts ? 'Múltipla Escolha' : 'Certo ou Errado'}</span>`;
+  const cab = `<div class="qx-h">${n ? `<span class="qx-n">Questão <b class="mono">${n}</b></span>` : ''}${tipo}${orig}${seloHistorico(ctx, q)}</div>`;
+  return `${tx}${cab}<p class="qx-e">${esc(q.p)}</p>${op}<div class="lt-q-res"></div>`;
 }
 export function responder(box, q, r) {
   const ok = q.alts ? Number(r) === q.r : (r === '1') === q.c;

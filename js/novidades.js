@@ -2,6 +2,7 @@
 // Cada item: data (AAAA-MM-DD), título, texto, matéria (id; o aluno só vê se a matéria estiver no curso dele), assuntos (ids; opcional:
 // o aluno só vê se o edital do curso dele cobrar algum desses assuntos), cursos (ids; opcional) e tipo.
 export const NOVIDADES = [
+  { data: '2026-12-07', tipo: 'melhoria', titulo: 'Novo visual das questões e do gabarito', texto: 'Questões com cabeçalho (número, tipo e origem), alternativas em linhas com letra destacada e gabarito em cartões: faixa de acerto/erro, Por quê? e Bizu para a prova. Funciona nos modos claro e escuro.' },
   { data: '2026-12-07', tipo: 'melhoria', titulo: 'Questões da FGV: textos-base completos, imagens e charges', texto: 'Os textos-base das provas (TJ-SC e MPE-ES) agora aparecem na íntegra, abertos junto da questão, com as imagens, cartazes e tirinhas do caderno.' },
   { data: '2026-12-07', materia: 'extravagante', assuntos: ['lei-15358'], tipo: 'conteudo', titulo: 'Lei 15.358/2026 (Marco Legal do Combate ao Crime Organizado): casos práticos', texto: '130 questões em casos e histórias (certo/errado e múltipla escolha), sem decoreba de artigo e parágrafo, e texto de estudo com a letra da lei em trechos comentados.' },
   { data: '2026-12-07', materia: 'extravagante', assuntos: ['hediondos'], tipo: 'questoes', titulo: 'Crimes Hediondos (Lei 8.072/1990): casos práticos', texto: '65 questões em casos e histórias sobre o rol de hediondos e o regime severo, e texto novo com a letra da lei e um resumo do rol.' },
