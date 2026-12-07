@@ -2084,7 +2084,7 @@ td.rq-t { white-space: nowrap; } td.rq-t .btn { margin-left: 8px; }
 .lt-quiz .ld-bizu p { margin: 0; font-size: 13.5px; line-height: 1.5; color: #DDE7FB; }
 .lt-quiz .ld-bizu[hidden] { display: none; }
 .lt-quiz .lt-desemp.flutua { position: sticky; }
-@container (max-width: 780px) {
+@container (max-width: 640px) {
   .lt-quiz .lt-qgrid { grid-template-columns: minmax(0, 1fr); }
   .lt-quiz .lt-desemp { grid-column: 1; grid-row: 1; top: 0; border-radius: 0 0 14px 14px; margin: 0 -2px 12px; max-height: calc(100vh - 20px); }
   .lt-quiz .ld-topo { display: flex; align-items: center; gap: 10px; width: 100%; padding: 10px 14px; background: transparent; border: 0; color: #EAF1FF; font: inherit; font-size: 14px; cursor: pointer; text-align: left; }
@@ -2095,3 +2095,6 @@ td.rq-t { white-space: nowrap; } td.rq-t .btn { margin-left: 8px; }
   .lt-quiz .lt-desemp.aberto .ld-corpo { display: flex; }
   .lt-quiz .ld-anel, .lt-quiz .ld-anel svg { width: 60px; height: 60px; flex-basis: 60px; }
 }
+/* v106b: na aba de questões o índice de capítulos sai da frente para dar largura ao painel lateral */
+.lt-wrap:has([data-pane="qst"]:not([hidden])) { grid-template-columns: minmax(0, 1fr); }
+.lt-wrap:has([data-pane="qst"]:not([hidden])) > .lt-indice { display: none; }
