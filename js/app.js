@@ -17,6 +17,7 @@ const PAGINAS = {
   horas: ['Horas de estudo', '⏱', () => import('./pages/horas.js')],
   registrar: ['Registrar questões', '✎', () => import('./pages/registrar.js')],
   questoes: ['Questões', '🎯', () => import('./pages/questoes.js')],
+  sargento: ['Sargento R.I.S.K.', '🎖', () => import('./pages/sargento.js')],
   'tabela-verdade': ['Tabela-verdade', '🧩', () => import('./pages/tabela-verdade.js')],
   leitura: ['Conteúdo programático', '📖', () => import('./pages/leitura.js')],
   redacao: ['Treino de redação', '✍️', () => import('./pages/redacao-treino.js')],
