@@ -27,7 +27,7 @@ export async function render(el) {
     <div class="card"><h3>Blocos por dia</h3><p class="muted" style="font-size:13px">Quantos blocos de estudo você faz por dia. Usado ao montar a semana automaticamente e ao corrigir atrasos.</p>
       <div class="row"><input type="number" id="nbl" min="1" max="8" value="${blocos.length}" style="width:100px"><button class="btn" id="salvaBl">Salvar</button></div></div>
   </div>
-  <div class="card" style="margin-top:16px"><h3>Tema do calendário</h3>
+  <div class="card" style="margin-top:16px"><h3>Tema do cronograma</h3>
     <p class="muted" style="font-size:14px;margin-top:0">O tema é definido automaticamente pelo seu edital${S.edital ? ` (<b>${esc(S.edital.concurso)}</b>: ${esc(TEMAS[temaDoEdital(S.edital)].nome)})` : ''}. Só o administrador pode trocar o tema; você pode preferir o tema padrão.</p>
     <label class="check"><input type="radio" name="tp" value="0" ${!p.tema_padrao ? 'checked' : ''}> Usar o tema do meu edital${S.edital ? ` (${esc(TEMAS[temaDoEdital(S.edital)].nome)})` : ''}</label>
     <label class="check"><input type="radio" name="tp" value="1" ${p.tema_padrao ? 'checked' : ''}> Usar o tema padrão R.I.S.K.</label></div>

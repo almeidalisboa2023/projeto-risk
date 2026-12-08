@@ -143,8 +143,8 @@ export async function render(el) {
     const ord = [...mats].filter(([, x]) => x[0] >= 5).map(([k, x]) => [k, pct(x[1], x[0])]).sort((p, q) => q[1] - p[1]);
     const atr = ts.filter((t) => !t.concluido && iso(dataTarefa(t)) < iso(h)).length;
     const min = minEntre(ini, addDias(ini, 6));
-    const dica = !ts.length ? 'Semana sem blocos montados. Use "+ Incluir semana" no Calendário.'
-      : atr ? `Você tem ${atr} bloco(s) atrasado(s) nesta semana. Use "Corrigir atrasos" no Calendário.`
+    const dica = !ts.length ? 'Semana sem blocos montados. Use "+ Incluir semana" no Cronograma.'
+      : atr ? `Você tem ${atr} bloco(s) atrasado(s) nesta semana. Use "Corrigir atrasos" no Cronograma.`
       : ord.length && ord[ord.length - 1][1] < 70 ? `Reforce ${ord[ord.length - 1][0]} (${ord[ord.length - 1][1]}% de acerto).`
       : fe === ts.length ? 'Semana cumprida. Excelente!' : 'Siga o plano dos próximos dias.';
     box.innerHTML = `<div class="grid" style="grid-template-columns:repeat(2,1fr);gap:10px">

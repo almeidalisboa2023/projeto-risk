@@ -20,7 +20,7 @@ export async function render(el, q) {
   if (curso && q?.get('montar')) return assistente(el, { voltar: () => { location.hash = '#/calendario'; } });
   if ((curso || S.profile?.role === 'admin') && q?.get('reiniciar')) return reiniciar(el, { voltar: () => { location.hash = '#/calendario'; } });
   if (!ed || (curso && !S.tarefas.length)) {
-    el.innerHTML = curso ? `<div class="mono up">Calendário de estudos</div><h1>Seu calendário está vazio</h1>${convite(curso)}`
+    el.innerHTML = curso ? `<div class="mono up">Cronograma de estudos</div><h1>Seu cronograma está vazio</h1>${convite(curso)}`
       : '<div class="card"><h2>Sem edital</h2><p>Peça ao administrador para importar seu edital ou crie um na aba Edital.</p></div>';
     return;
   }
@@ -191,7 +191,7 @@ function renderMes(el, abrirDia, voltar) {
   const doMes = [...porDia].filter(([k]) => k.slice(0, 7) === iso(primeiro).slice(0, 7)).flatMap(([, v]) => v);
   const fe = doMes.filter((t) => t.concluido).length;
   el.innerHTML = `<div class="row" style="margin-bottom:6px"><div class="cal-seg"><button id="vsem">Semana</button><button class="on">Mês</button></div><span class="sp"></span>
-      <button class="btn ${atrasados().length ? 'vermelho' : 'sec'} mini" id="atr">${atrasados().length ? `Corrigir atrasos (${atrasados().length})` : 'Reorganizar calendário'}</button></div>
+      <button class="btn ${atrasados().length ? 'vermelho' : 'sec'} mini" id="atr">${atrasados().length ? `Corrigir atrasos (${atrasados().length})` : 'Reorganizar cronograma'}</button></div>
     <div class="mono up">Visão do mês</div><h1>${esc(nomeMes)}</h1>
     <div class="card"><div class="row" style="margin-bottom:12px"><b>${fe} de ${doMes.length} blocos feitos no mês</b><span class="sp"></span>
       <button class="btn sec mini" id="mant">‹</button><button class="btn sec mini" id="mhoje">Mês atual</button><button class="btn sec mini" id="mprox">›</button></div>

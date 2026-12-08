@@ -99,7 +99,7 @@ export async function render(el) {
     <div class="card"><h3>Cronômetro</h3>
       ${c ? `<div class="hero" style="padding:18px"><div class="mono up">Estudando</div><h2 style="margin:4px 0">${esc(c.materia)}</h2><div class="sim-tempo" id="hT" style="font-size:2rem">${crono.fmt(crono.decorrido(c))}</div>${c.pausado ? '<div class="muted" style="margin-top:4px">Pausado</div>' : ''}<div class="row" style="margin-top:10px;gap:6px;flex-wrap:wrap"><button class="btn" id="hParar">■ Parar e salvar</button><button class="btn sec" id="hPausa">${c.pausado ? '▶ Continuar' : '❚❚ Pausar'}</button><button class="btn sec" id="hZera">↺ Zerar</button></div></div>`
         : `<div class="campo"><label>Matéria</label><input id="hMat" list="dlmat" placeholder="Escolha ou digite" style="width:100%"></div><button class="btn" id="hIni">▶ Iniciar cronômetro</button>
-          <p class="muted" style="font-size:13px">Também dá para iniciar direto em cada bloco do Calendário. O tempo vem para esta página quando você para.</p>`}</div>
+          <p class="muted" style="font-size:13px">Também dá para iniciar direto em cada bloco do Cronograma. O tempo vem para esta página quando você para.</p>`}</div>
     <div class="card"><h3>Adicionar horas manualmente</h3>
       <div class="campo"><label>Matéria</label><input id="mMat" list="dlmat" placeholder="Ex.: Direito Constitucional" style="width:100%"></div>
       <div class="row"><div class="campo"><label>Horas estudadas</label><input id="mH" placeholder="Ex.: 2h30, 1,5 ou 45min" style="width:170px"></div>

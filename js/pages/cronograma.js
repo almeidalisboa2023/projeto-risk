@@ -320,7 +320,7 @@ export function reiniciar(el, { voltar } = {}) {
     const r = gerarPlano(cfg, sel, { edInicio: iso(segundaDa(parseISO(cfg.inicio) || hoje())) });
     const fim = r.fimTeoria ? parseISO(r.fimTeoria) : null;
     el.innerHTML = `<div class="rc">
-      <div class="rc-cab"><div><div class="mono up">Calendário de estudos</div><h1>Reiniciar cronograma</h1>
+      <div class="rc-cab"><div><div class="mono up">Cronograma de estudos</div><h1>Reiniciar cronograma</h1>
         <p class="muted">Escolha como quer estudar a partir de agora. O app refaz o calendário inteiro com essas opções; você pode reiniciar de novo sempre que quiser.</p></div></div>
       <div class="rc-grade">
         <section class="card rc-sec"><h3><span>1</span>Datas</h3>

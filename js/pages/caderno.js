@@ -6,6 +6,7 @@ import { esc, norm } from '../util.js';
 import { toast, modal } from '../ui.js';
 import { CURSOS, cursoInfo, meuCurso, materiasDoCurso } from '../cursos.js';
 import { MATERIAS_TODAS } from '../leitura/index.js';
+import { ler, gravar as gravarLS, novoId } from '../caderno-store.js';
 
 const TIPOS = {
   erro: { nome: 'Erro recorrente', ico: '❌', desc: 'Conteúdo que errei e preciso reforçar' },
@@ -19,10 +20,7 @@ const CAMPOS = [
   ['banca', 'Como a banca pode cobrar', 'Forma provável de abordagem em prova'],
 ];
 
-const chave = () => `risk-caderno-${S.user?.id || 'local'}`;
-const ler = () => { try { const v = JSON.parse(localStorage.getItem(chave()) || '[]'); return Array.isArray(v) ? v : []; } catch { return []; } };
-const gravar = (l) => { try { localStorage.setItem(chave(), JSON.stringify(l)); return true; } catch { toast('Não foi possível salvar neste aparelho (armazenamento cheio).', 'err'); return false; } };
-const novoId = () => `${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`;
+const gravar = (l) => { const ok = gravarLS(l); if (!ok) toast('Não foi possível salvar neste aparelho (armazenamento cheio).', 'err'); return ok; };
 const nomeMat = (id) => MATERIAS_TODAS.find((m) => m.id === id)?.nome || id || 'Sem matéria';
 const icoMat = (id) => MATERIAS_TODAS.find((m) => m.id === id)?.ico || '📘';
 
@@ -55,7 +53,7 @@ export async function render(el) {
   el.innerHTML = `<div class="cd-wrap">
     <div class="card cd-topo">
       <div><div class="mono up">Revisão estratégica</div><h2 style="margin:4px 0 4px">📕 Caderno de erros</h2>
-        <p class="muted" style="margin:0">Registre o que errou em poucas linhas, marque o que já revisou e filtre por cargo, matéria e tipo.</p></div>
+        <p class="muted" style="margin:0">As questões que você erra entram aqui sozinhas, com a explicação e os pontos de atenção. Você também pode registrar o que quiser, marcar o que já revisou e filtrar por cargo, matéria e tipo.</p></div>
       <div class="cd-acoes"><button class="btn" id="cdNovo">+ Novo registro</button>
         <button class="btn sec mini" id="cdExp" title="Baixar um arquivo de backup">Exportar</button>
         <button class="btn sec mini" id="cdImp" title="Restaurar ou juntar registros de um arquivo">Importar</button>
@@ -93,11 +91,44 @@ export async function render(el) {
     if (f.tipo && r.tipo !== f.tipo) return false;
     if (f.st === 'a' && r.rev) return false;
     if (f.st === 'r' && !r.rev) return false;
-    if (f.q) { const alvo = norm([r.assunto, r.saber, r.peg, r.juris, r.banca, r.fonte, nomeMat(r.mat)].join(' ')); if (!f.q.split(' ').every((p) => alvo.includes(p))) return false; }
+    if (f.q) { const alvo = norm([r.assunto, r.saber, r.peg, r.juris, r.banca, r.fonte, r.q?.p, r.x, r.pgq, nomeMat(r.mat)].join(' ')); if (!f.q.split(' ').every((p) => alvo.includes(p))) return false; }
     return true;
   };
 
+  const L5 = 'ABCDE';
+  function cartaoAuto(r) {
+    const q = r.q || {}, me = Array.isArray(q.alts);
+    const link = r.assuntoId ? `#/leitura?a=${encodeURIComponent(r.mat)}/${encodeURIComponent(r.assuntoId)}` : '';
+    const cargos = (r.cargos || []).map((id) => `<span class="cd-cg">${esc(cursoInfo(id)?.curto || id)}</span>`).join('');
+    let resp = '';
+    if (me) {
+      resp = `<ul class="cd-alts">${q.alts.map((t, k) => `<li class="${k === q.r ? 'ok' : ''} ${k === r.marcada && k !== q.r ? 'no' : ''}"><b>${L5[k]}</b> ${esc(t)}${k === q.r ? ' <em>gabarito</em>' : ''}${k === r.marcada && k !== q.r ? ' <em>sua resposta</em>' : ''}</li>`).join('')}</ul>`;
+    } else {
+      const g = q.c ? 'CERTO' : 'ERRADO';
+      resp = `<p class="cd-vs">${r.marcadaCE === null || r.marcadaCE === undefined ? '' : `Você marcou <b class="no">${r.marcadaCE ? 'CERTO' : 'ERRADO'}</b> · `}Gabarito: <b class="ok">${g}</b></p>`;
+    }
+    const notaMarcada = me && r.marcada !== null && r.marcada !== undefined && r.marcada !== q.r && r.n?.[r.marcada] ? `<div class="cd-bl cd-peg"><div class="cd-bt">Por que a sua resposta estava errada</div>${fmt(r.n[r.marcada])}</div>` : '';
+    const notaCerta = me && r.n?.[q.r] && r.n[q.r] !== r.x ? `<div class="cd-bl"><div class="cd-bt">Por que o gabarito está certo</div>${fmt(r.n[q.r])}</div>` : '';
+    const temExp = r.x || r.v?.length || r.pgq || r.b?.length;
+    return `<article class="cd-reg auto t-erro ${r.rev ? 'rev' : ''}" data-id="${esc(r.id)}">
+      <header><span class="cd-tipo t-erro">❌ Questão errada</span><span class="cd-cg">errou ${r.erros || 1}×</span>${r.ultAcerto ? '<span class="cd-cg cd-acertou">✔ acertou depois</span>' : ''}${cargos}<span class="cd-sp"></span>
+        <label class="cd-ck"><input type="checkbox" data-a="rev" ${r.rev ? 'checked' : ''}> Revisado${r.revN ? ` · ${r.revN}×` : ''}</label></header>
+      <h4>${esc(r.assunto || 'Questão')}</h4>
+      <div class="cd-enun">${q.tx ? `<p class="cd-tx">${esc(q.tx)}</p>` : ''}<p>${esc(q.p)}</p></div>
+      ${resp}
+      ${temExp ? '' : '<div class="cd-bl"><div class="cd-bt">Sem comentário detalhado</div><p>Esta questão ainda não tem explicação completa. Releia o tópico e anote o ponto que você não dominava.</p></div>'}
+      ${r.x ? `<div class="cd-bl cd-explica"><div class="cd-bt">Entenda a questão</div>${fmt(r.x)}</div>` : ''}
+      ${r.v?.length ? `<div class="cd-bl"><div class="cd-bt">Vamos entender</div><ul>${r.v.map((t) => `<li>${esc(t)}</li>`).join('')}</ul></div>` : ''}
+      ${r.pgq ? `<div class="cd-bl cd-peg"><div class="cd-bt">Atenção à pegadinha</div>${fmt(r.pgq)}</div>` : ''}
+      ${notaMarcada}${notaCerta}
+      ${r.b?.length ? `<div class="cd-bl cd-bizu"><div class="cd-bt">Para não errar mais</div><ul>${r.b.map((t) => `<li>${esc(t)}</li>`).join('')}</ul></div>` : ''}
+      ${r.f ? `<div class="cd-fonte">Fonte: ${esc(r.f)}</div>` : ''}
+      <footer>${link ? `<a class="btn sec mini" href="${link}">Reler o tópico</a>` : ''}<button class="btn sec mini" data-a="del">Excluir</button></footer>
+    </article>`;
+  }
+
   function cartao(r) {
+    if (r.auto) return cartaoAuto(r);
     const t = TIPOS[r.tipo] || TIPOS.erro;
     const blocos = CAMPOS.map(([k, tit]) => r[k] ? `<div class="cd-bl cd-${k}"><div class="cd-bt">${esc(tit)}</div>${fmt(r[k])}</div>` : '').join('');
     const cargos = (r.cargos || []).map((id) => `<span class="cd-cg">${esc(cursoInfo(id)?.curto || id)}</span>`).join('');
@@ -122,7 +153,7 @@ export async function render(el) {
     const ver = lista.filter(passa);
     const area = q$('#cdLista');
     if (!lista.length) {
-      area.innerHTML = `<div class="card cd-vazio"><h3 style="margin:0 0 6px">Seu caderno está vazio</h3><p class="muted" style="margin:0 0 12px">Errou uma questão? Registre aqui o essencial: o que precisava saber, a pegadinha e, se houver, a jurisprudência. Poucas linhas bastam.</p><button class="btn" id="cdNovo2">+ Primeiro registro</button></div>`;
+      area.innerHTML = `<div class="card cd-vazio"><h3 style="margin:0 0 6px">Seu caderno está vazio</h3><p class="muted" style="margin:0 0 12px">As questões que você errar nas aulas, no banco de questões e nos treinos aparecem aqui automaticamente, com a explicação. Você também pode registrar o seu próprio resumo.</p><button class="btn" id="cdNovo2">+ Primeiro registro</button></div>`;
       q$('#cdNovo2').onclick = () => editar(); return;
     }
     if (!ver.length) { area.innerHTML = `<div class="card muted">Nenhum registro com esses filtros.</div>`; return; }
@@ -217,11 +248,12 @@ export async function render(el) {
     try {
       const j = JSON.parse(await arq.text());
       const regs = (Array.isArray(j) ? j : j.registros) || [];
-      const ok = regs.filter((r) => r && typeof r === 'object' && (r.assunto || r.saber || r.peg || r.juris));
+      const ok = regs.filter((r) => r && typeof r === 'object' && (r.assunto || r.saber || r.peg || r.juris || (r.auto && r.q)));
       if (!ok.length) return toast('Arquivo sem registros válidos.', 'err');
       const ids = new Set(lista.map((r) => r.id)); let n = 0;
       for (const r of ok) {
         if (r.id && ids.has(r.id)) continue;
+        if (r.auto && typeof r.id === 'string' && r.q && typeof r.q.p === 'string') { lista.push({ ...r, id: r.id, mat: String(r.mat || ''), assunto: String(r.assunto || ''), cargos: Array.isArray(r.cargos) ? r.cargos.map(String) : [], rev: !!r.rev }); n++; continue; }
         lista.push({ id: r.id || novoId(), criado: r.criado || Date.now(), rev: !!r.rev, revN: r.revN || 0, tipo: TIPOS[r.tipo] ? r.tipo : 'erro', mat: String(r.mat || ''), assunto: String(r.assunto || ''), cargos: Array.isArray(r.cargos) ? r.cargos.map(String) : [], saber: String(r.saber || ''), peg: String(r.peg || ''), juris: String(r.juris || ''), banca: String(r.banca || ''), fonte: String(r.fonte || '') });
         n++;
       }

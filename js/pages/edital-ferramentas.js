@@ -72,7 +72,7 @@ export function finalizarCronograma(ed, depois) {
             const copia = S.topicos.map((t, i) => ({ user_id: S.user.id, edital_id: novo.id, materia: t.materia, topico: t.topico, ordem: t.ordem ?? i, fora_do_edital: t.fora_do_edital, lingua: t.lingua, concluido: false }));
             for (let i = 0; i < copia.length; i += 300) await db.insert('topicos', copia.slice(i, i + 300));
             await db.update('profiles', { id: 'eq.' + S.user.id }, { edital_atual: novo.id });
-            toast('Cronograma finalizado. Novo ciclo criado: monte as semanas em Calendário → + Incluir semana.');
+            toast('Cronograma finalizado. Novo ciclo criado: monte as semanas em Cronograma → + Incluir semana.');
             close(); await carregarTudo(); depois && depois();
           } else {
             await db.update('profiles', { id: 'eq.' + S.user.id }, { edital_atual: null });

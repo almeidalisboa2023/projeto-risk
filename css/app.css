@@ -2146,3 +2146,15 @@ td.rq-t { white-space: nowrap; } td.rq-t .btn { margin-left: 8px; }
 .cd-chip.on { background: var(--btn); color: var(--btn-txt); border-color: var(--btn); }
 .cd-bt-row { display: flex; gap: 8px; justify-content: flex-end; }
 @media (max-width: 760px) { .cd-filtros { grid-template-columns: 1fr 1fr; } .cd-filtros input { grid-column: 1 / -1; } .cd-tipos { grid-template-columns: 1fr; } .cd-grid { grid-template-columns: 1fr; } }
+.cd-reg.auto { border-left-color: #C0392B; }
+.cd-enun { background: var(--pill); border-radius: 8px; padding: 9px 11px; font-size: 14px; line-height: 1.45; }
+.cd-enun p { margin: 0; } .cd-enun .cd-tx { margin-bottom: 6px; color: var(--txt2); font-size: 13px; }
+.cd-alts { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; font-size: 14px; }
+.cd-alts li { border: 1px solid var(--borda); border-radius: 8px; padding: 6px 9px; }
+.cd-alts li.ok { border-color: var(--verde); background: color-mix(in srgb, var(--verde) 12%, transparent); }
+.cd-alts li.no { border-color: var(--vermelho); background: color-mix(in srgb, var(--vermelho) 10%, transparent); }
+.cd-alts em { font-size: 11px; font-style: normal; font-weight: 700; margin-left: 4px; }
+.cd-vs { margin: 0; font-size: 14px; } .cd-vs .ok { color: var(--verde); } .cd-vs .no { color: var(--vermelho); }
+.cd-acertou { color: var(--verde); border-color: var(--verde); }
+.cd-explica { background: color-mix(in srgb, var(--verde) 9%, transparent); }
+.cd-bizu { background: color-mix(in srgb, var(--ouro2, #F2C230) 16%, transparent); }

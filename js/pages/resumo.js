@@ -34,7 +34,7 @@ export async function render(el, query) {
   const id = query.get('id');
   if (id) return ver(el, id);
   el.innerHTML = `<div class="mono up">Material de estudo</div><h1>Meus resumos</h1>
-    <p class="muted">Gere um resumo em qualquer bloco do Calendário com o botão <b>📄 Gerar resumo do conteúdo</b>.</p><div id="lr">${loading()}</div>`;
+    <p class="muted">Gere um resumo em qualquer bloco do Cronograma com o botão <b>📄 Gerar resumo do conteúdo</b>.</p><div id="lr">${loading()}</div>`;
   let rs = [];
   try { rs = await db.select('resumos', { user_id: 'eq.' + S.user.id, select: 'id,materia,topico,concurso,created_at', order: 'created_at.desc', limit: 300 }); }
   catch { el.querySelector('#lr').innerHTML = '<div class="card"><p class="muted">Para usar os resumos, rode a atualização do banco (atualizacao-04.sql) no Supabase.</p></div>'; return; }

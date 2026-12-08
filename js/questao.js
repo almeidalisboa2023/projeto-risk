@@ -1,6 +1,7 @@
 // Peças comuns das questões da leitura, das apostilas e dos simulados:
 // histórico por aluno ("acertou/errou anteriormente"), contagem nas questões do dia, gabarito com fala de professor,
 // alternativas embaralhadas (para o gabarito não ficar previsível) e flashcards.
+import { registrarAuto } from './caderno-store.js';
 import { S } from './state.js';
 import { db } from './backend.js';
 import { esc, iso, hoje } from './util.js';
@@ -64,6 +65,7 @@ export function seloHistorico(ctx, q) {
 const filas = new Map();
 export function registrar(ctx, q, ok) {
   if (!S.user) return;
+  registrarAuto(ctx, q, ok, ULT && ULT.q === q ? ULT.r : null, chaveDe(ctx, q));
   const k = chaveDe(ctx, q), ant = ctx.hist?.get(k);
   const reg = { id: S.user.id + ':' + k, user_id: S.user.id, chave: k, acertou: ok, tentativas: (ant?.tentativas || 0) + 1, acertos: (ant?.acertos || 0) + (ok ? 1 : 0), atualizado_em: new Date().toISOString() };
   ctx.hist?.set(k, reg);
@@ -175,7 +177,9 @@ export function htmlQuestao(q, ctx, n = '') {
   const cab = `<div class="qx-h">${n ? `<span class="qx-n">Questão <b class="mono">${n}</b></span>` : ''}${idq}${orig}${seloHistorico(ctx, q)}</div>`;
   return `${cab}${tx}<p class="qx-e">${esc(q.p)}</p>${op}<div class="lt-q-res"></div>`;
 }
+let ULT = null; // última alternativa marcada (o caderno de erros guarda o que o aluno respondeu)
 export function responder(box, q, r) {
+  ULT = { q, r };
   const ok = q.alts ? Number(r) === q.r : (r === '1') === q.c;
   const certa = q.alts ? String(q.r) : (q.c ? '1' : '0');
   box.querySelectorAll('[data-r]').forEach((y) => { y.disabled = true; const m = y.dataset.r === String(r); y.classList.toggle('lt-marcado', m); if (y.dataset.r === certa) y.classList.add('lt-certa'); else if (m) y.classList.add('lt-errada'); });
