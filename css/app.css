@@ -2098,3 +2098,51 @@ td.rq-t { white-space: nowrap; } td.rq-t .btn { margin-left: 8px; }
 /* v106b: na aba de questões o índice de capítulos sai da frente para dar largura ao painel lateral */
 .lt-wrap:has([data-pane="qst"]:not([hidden])) { grid-template-columns: minmax(0, 1fr); }
 .lt-wrap:has([data-pane="qst"]:not([hidden])) > .lt-indice { display: none; }
+
+/* ===== Caderno de erros ===== */
+.cd-wrap { max-width: 1100px; margin: 0 auto; display: grid; gap: 14px; }
+.cd-topo { display: flex; gap: 14px; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; }
+.cd-acoes { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+.cd-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 10px; }
+.cd-stats .card { padding: 12px 14px; display: grid; gap: 2px; }
+.cd-stats b { font-size: 24px; line-height: 1; }
+.cd-stats span { font-size: 12px; color: var(--txt2); }
+.cd-filtros { display: grid; grid-template-columns: 2fr repeat(4, 1fr); gap: 8px; padding: 12px; }
+.cd-filtros input, .cd-filtros select { width: 100%; min-width: 0; }
+.cd-mat h3 { margin: 6px 0 10px; display: flex; gap: 8px; align-items: baseline; flex-wrap: wrap; }
+.cd-mat h3 small { font-size: 12px; font-weight: 500; color: var(--txt2); }
+.cd-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 12px; align-items: start; }
+.cd-reg { --tc: #C0392B; background: var(--card); border: 1px solid var(--borda); border-left: 5px solid var(--tc); border-radius: 12px; padding: 12px 14px; display: grid; gap: 8px; }
+.cd-reg.t-pegadinha { --tc: #D98E04; }
+.cd-reg.t-juris { --tc: #2F6FDE; }
+.cd-reg.rev { opacity: .72; }
+.cd-reg header { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
+.cd-sp { flex: 1; }
+.cd-tipo { font-size: 12px; font-weight: 700; color: var(--tc); background: color-mix(in srgb, var(--tc) 14%, transparent); border-radius: 999px; padding: 3px 10px; }
+.cd-cg { font-size: 11px; font-weight: 600; color: var(--txt2); border: 1px solid var(--borda); border-radius: 999px; padding: 2px 8px; }
+.cd-ck { font-size: 12px; display: inline-flex; gap: 5px; align-items: center; cursor: pointer; white-space: nowrap; }
+.cd-reg h4 { margin: 0; font-size: 16px; }
+.cd-bl { border-radius: 8px; padding: 8px 10px; background: var(--pill); font-size: 14px; line-height: 1.45; }
+.cd-bl p { margin: 0 0 4px; } .cd-bl p:last-child { margin: 0; }
+.cd-bl ul { margin: 2px 0 0; padding-left: 18px; }
+.cd-bt { font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: .04em; color: var(--txt2); margin-bottom: 3px; }
+.cd-peg { background: color-mix(in srgb, #D98E04 14%, transparent); }
+.cd-juris { background: color-mix(in srgb, #2F6FDE 12%, transparent); }
+.cd-fonte { font-size: 12px; color: var(--txt2); }
+.cd-reg footer { display: flex; gap: 6px; }
+.cd-nota { font-size: 12px; margin: 0; }
+.cd-form { display: grid; gap: 10px; }
+.cd-form label { display: grid; gap: 4px; font-size: 13px; font-weight: 600; }
+.cd-form label small, .cd-lb small { font-weight: 400; color: var(--txt2); }
+.cd-form input:not([type=radio]), .cd-form select, .cd-form textarea { width: 100%; font: 400 14px var(--sans); }
+.cd-form textarea { resize: vertical; }
+.cd-lb { font-size: 13px; font-weight: 600; margin-bottom: 5px; }
+.cd-tipos { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.cd-tp { border: 1px solid var(--borda); border-radius: 10px; padding: 8px 10px; cursor: pointer; display: flex !important; gap: 8px !important; align-items: flex-start; font-weight: 400 !important; }
+.cd-tp:has(input:checked) { border-color: var(--btn); box-shadow: 0 0 0 2px color-mix(in srgb, var(--btn) 30%, transparent); }
+.cd-tp span { display: grid; gap: 2px; } .cd-tp small { font-size: 11px; color: var(--txt2); }
+.cd-chips { display: flex; gap: 6px; flex-wrap: wrap; }
+.cd-chip { border: 1px solid var(--borda); background: var(--card); color: var(--txt); border-radius: 999px; padding: 5px 12px; font: 600 12px var(--sans); cursor: pointer; }
+.cd-chip.on { background: var(--btn); color: var(--btn-txt); border-color: var(--btn); }
+.cd-bt-row { display: flex; gap: 8px; justify-content: flex-end; }
+@media (max-width: 760px) { .cd-filtros { grid-template-columns: 1fr 1fr; } .cd-filtros input { grid-column: 1 / -1; } .cd-tipos { grid-template-columns: 1fr; } .cd-grid { grid-template-columns: 1fr; } }
