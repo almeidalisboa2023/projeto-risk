@@ -9,6 +9,7 @@ import { toast, modal } from '../ui.js';
 import { visiveis, materiasDe, acharLeitura, chaveQ, carregarMateria, materiaCarregada } from '../leitura/index.js';
 import { meuCurso, minhaBanca } from '../cursos.js';
 import { TEMAS, temaAtual } from '../temas.js';
+import { registrarAuto } from '../caderno-store.js';
 import { LETRA, embaralhar, intercalar, carregarHistorico, seloHistorico, registrar, htmlGabarito, htmlQuestao, responder, htmlFlash, cartoesAuto, ligarFlash, chaveDe, contarFlash } from '../questao.js';
 
 // Padrão da banca do aluno: com banca de 4 alternativas (A a D), a múltipla escolha perde uma alternativa errada
@@ -503,27 +504,43 @@ export function quiz(el, mat, a, ctx0) {
       resumos(d0); bizu(d0, null);
     } }
   ctx.aoContar = (n) => { const st = $('#ltSalvar'); if (st) st.textContent = `✓ ${n} ${n === 1 ? 'resposta contada' : 'respostas contadas'} nas questões de hoje`; };
+  const ADD = new Set(); // questões mandadas ao caderno de erros nesta visita
+  const estQ = (i) => { const r = resp.get(i); if (r) return r.ok ? 'ok' : 'erro'; const h = ctx.hist?.get(chaveDe(ctx, a.quiz[i])); return h ? (h.acertou ? 'ok' : 'erro') : 'nao'; };
+  // Gabarito em bolinhas (4 colunas x 20 linhas por página) + uma questão por vez. pag = posição da questão selecionada.
   const desenhar = () => {
-    const lista = filtrada(), tot = Math.max(1, Math.ceil(lista.length / POR_PAG));
-    pag = Math.min(pag, tot - 1);
-    const pedaco = lista.slice(pag * POR_PAG, pag * POR_PAG + POR_PAG);
-    $('#ltLista').innerHTML = pedaco.map((i, k) => `<div class="lt-q" data-q="${i}">${htmlQuestao(a.quiz[i], ctx, pag * POR_PAG + k + 1)}</div>`).join('') || '<p class="muted">Nenhuma questão com esse filtro.</p>';
-    $('#ltPag').textContent = lista.length ? `${pag * POR_PAG + 1}–${Math.min(lista.length, (pag + 1) * POR_PAG)} de ${lista.length}` : '';
-    ['#ltAnt', '#ltAnt2'].forEach((s) => ($(s).disabled = pag === 0));
-    ['#ltProx', '#ltProx2'].forEach((s) => ($(s).disabled = pag >= tot - 1));
-    el.querySelectorAll('#ltLista .lt-q').forEach((box) => {
-      const i = Number(box.dataset.q);
-      if (resp.has(i)) responder(box, a.quiz[i], resp.get(i).r);
-      box.querySelectorAll('[data-r]').forEach((b) => (b.onclick = () => {
-        if (resp.has(i)) return;
-        const ok = responder(box, a.quiz[i], b.dataset.r);
-        resp.set(i, { r: b.dataset.r, ok }); placar(); registrar(ctx, a.quiz[i], ok);
-        box.querySelector('.lt-q-res').insertAdjacentHTML('beforeend', '<div><button class="linkbtn" data-de-novo>Responder de novo</button></div>');
-        box.querySelector('[data-de-novo]').onclick = () => { resp.delete(i); desenhar(); placar(); };
-      }));
-    });
+    const lista = filtrada(), N = lista.length, box0 = $('#ltLista');
+    $('#ltPag').textContent = N ? `Questão ${Math.min(pag, N - 1) + 1} de ${N}` : '';
+    if (!N) { box0.innerHTML = '<p class="muted">Nenhuma questão com esse filtro.</p>'; ['#ltAnt', '#ltAnt2', '#ltProx', '#ltProx2'].forEach((s) => ($(s).disabled = true)); return; }
+    pag = Math.max(0, Math.min(pag, N - 1));
+    const sel = pag, i = lista[sel], q = a.quiz[i], G = 80, g0 = Math.floor(sel / G) * G, g1 = Math.min(N, g0 + G), add = ADD.has(i);
+    ['#ltAnt', '#ltAnt2'].forEach((x) => ($(x).disabled = sel === 0));
+    ['#ltProx', '#ltProx2'].forEach((x) => ($(x).disabled = sel >= N - 1));
+    const bolas = []; for (let k = g0; k < g1; k++) bolas.push(`<button type="button" class="qb-bola ${estQ(lista[k])}${k === sel ? ' sel' : ''}" data-k="${k}" aria-label="Questão ${k + 1}">${k + 1}</button>`);
+    box0.innerHTML = `<div class="qb-prova duo"><aside class="qb-gab">
+      <div class="qb-gab-top"><span class="qb-gab-t">◎ Questões</span><span class="qb-gab-n">${sel + 1} / ${N}</span></div>
+      <div class="qb-bolas">${bolas.join('')}</div>
+      ${N > G ? `<div class="qb-gab-pg"><button type="button" data-g="${g0 - G}" ${g0 ? '' : 'disabled'}>‹</button><span>${g0 + 1}–${g1}</span><button type="button" data-g="${g0 + G}" ${g1 < N ? '' : 'disabled'}>›</button></div>` : ''}
+      <div class="qb-leg"><span><i class="ok"></i>Acerto</span><span><i class="erro"></i>Erro</span><span><i class="nao"></i>Não respondida</span></div>
+      <button type="button" class="qb-add" id="ltAdd">${add ? '✓ No caderno de erros' : '🔖 Adicionar ao Caderno de erros'}</button>
+    </aside><section class="qb-main lt-q" data-q="${i}">
+      <header class="qb-mcab"><div><div class="qb-mt">Questão <b>${sel + 1}</b></div><div class="qb-ms">${esc(ctx.mat.nome || '')} <i>|</i> ${esc(a.titulo || '')}</div></div><button type="button" class="qb-mark ${add ? 'on' : ''}" id="ltMark" title="Adicionar ao Caderno de erros" aria-label="Adicionar ao Caderno de erros">🔖</button></header>
+      <div class="qb-corpo">${htmlQuestao(q, ctx)}</div></section></div>`;
+    box0.querySelectorAll('.qb-bola').forEach((b) => (b.onclick = () => { pag = +b.dataset.k; desenhar(); }));
+    box0.querySelectorAll('[data-g]').forEach((b) => (b.onclick = () => { pag = +b.dataset.g; desenhar(); }));
+    const mandar = () => { if (ADD.has(i)) return; registrarAuto(ctx, q, false, resp.get(i)?.r ?? null, chaveDe(ctx, q)); ADD.add(i); desenhar(); };
+    box0.querySelector('#ltAdd').onclick = mandar; box0.querySelector('#ltMark').onclick = mandar;
+    const box = box0.querySelector('.lt-q');
+    const refazBola = () => { const bl = box0.querySelector('.qb-bola.sel'); if (bl) { bl.classList.remove('nao', 'ok', 'erro'); bl.classList.add(estQ(i)); } };
+    if (resp.has(i)) responder(box, q, resp.get(i).r);
+    box.querySelectorAll('[data-r]').forEach((b) => (b.onclick = () => {
+      if (resp.has(i)) return;
+      const ok = responder(box, q, b.dataset.r);
+      resp.set(i, { r: b.dataset.r, ok }); placar(); registrar(ctx, q, ok); refazBola();
+      box.querySelector('.lt-q-res').insertAdjacentHTML('beforeend', '<div><button class="linkbtn" data-de-novo>Responder de novo</button></div>');
+      box.querySelector('[data-de-novo]').onclick = () => { resp.delete(i); desenhar(); placar(); };
+    }));
   };
-  const ir = (d) => { pag += d; desenhar(); $('.lt-quiz').scrollIntoView({ behavior: 'smooth', block: 'start' }); };
+  const ir = (d) => { pag += d; desenhar(); };
   $('#ltAnt').onclick = $('#ltAnt2').onclick = () => ir(-1);
   $('#ltProx').onclick = $('#ltProx2').onclick = () => ir(1);
   if ($('#ltTipo')) {

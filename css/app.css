@@ -2208,3 +2208,12 @@ td.rq-t { white-space: nowrap; } td.rq-t .btn { margin-left: 8px; }
 @media (max-width: 720px) { .qb-prova { grid-template-columns: 1fr; } .qb-gab, .qb-main, .qb-st { grid-column: 1; grid-row: auto; position: static; } .qb-bolas { grid-template-columns: repeat(10, 1fr); } .qb-bola { width: 28px; height: 28px; font-size: 11px; } }
 .qb-bola { width: 31px; height: 31px; } .qb-bolas { gap: 5px 6px; }
 .qb-hero-txt > p.muted { display: none; } .qb-hero { padding-top: 14px; padding-bottom: 14px; }
+.qb-prova.duo { grid-template-columns: 240px minmax(0, 1fr); }
+@media (max-width: 720px) { .qb-prova.duo { grid-template-columns: 1fr; } }
+.lt-quiz .qb-main .lt-q-res { text-align: left; }
+.lt-quiz .lt-qgrid:has(.qb-prova.duo) { grid-template-columns: minmax(0, 1fr); }
+.lt-quiz .lt-qgrid:has(.qb-prova.duo) .lt-desemp { grid-column: 1; grid-row: 2; position: static; }
+.lt-quiz .qb-prova.duo { grid-template-columns: 220px minmax(0, 1fr); }
+.lt-quiz .qb-prova.duo .qb-gab { position: static; }
+@container (max-width: 560px) { .lt-quiz .qb-prova.duo { grid-template-columns: 1fr; } }
+.qb-main .qx-h .qx-id { display: none; }
