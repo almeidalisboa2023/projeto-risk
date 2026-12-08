@@ -5,7 +5,8 @@ import { db } from '../backend.js';
 import { esc } from '../util.js';
 import { MATERIAS_TODAS, comConteudos, comEdicoes, acharLeitura, chaveQ, carregarMateria, materiaCarregada } from '../leitura/index.js';
 import { PROF_IDS } from '../leitura/prof/meta.js';
-import { embaralhar, intercalar, htmlQuestao, responder, registrar } from '../questao.js';
+import { embaralhar, intercalar, htmlQuestao, responder, registrar, chaveDe } from '../questao.js';
+import { registrarAuto } from '../caderno-store.js';
 
 const POR_PAG = 10;
 const F0 = { m: '', a: '', banca: '', conc: '', modo: '', status: '', busca: '', ordem: 'mix', pag: 0 };
@@ -139,7 +140,6 @@ export async function render(el, query) {
     <div id="qbRlm"></div>
     <div class="qb-barra">
       <div><b id="qbN">0</b> <span class="muted">questões encontradas</span></div>
-      <div class="qb-sess" title="Nesta visita"><span>Nesta sessão:</span><b id="sF">${sessao.feitas}</b> respondidas · <b class="g" id="sO">${sessao.ok}</b> certas · <b class="r" id="sE">${sessao.feitas - sessao.ok}</b> erradas<i class="qb-sbar" title="Porcentagem de acertos"><i id="sBar" style="width:${sessao.feitas ? Math.round((100 * sessao.ok) / sessao.feitas) : 0}%"></i><em id="sPct">${sessao.feitas ? Math.round((100 * sessao.ok) / sessao.feitas) : 0}%</em></i></div>
       <span class="sp"></span>
       <div class="qb-seg mini" id="fOrd"><button data-v="mix" class="${F.ordem === 'mix' ? 'ativo' : ''}" title="Certo e Errado intercalados">Intercaladas</button><button data-v="rand" class="${F.ordem === 'rand' ? 'ativo' : ''}">🔀 Embaralhar</button></div>
     </div>
@@ -174,36 +174,68 @@ function filtrar() {
   return L;
 }
 
+const POR_GAB = 80; // 4 colunas x 20 linhas
+const RESP = new Map(); // id -> { r, ok }: respostas desta sessão (para reabrir a questão já corrigida)
+const ADDS = new Set(); // questões que o aluno mandou para o caderno de erros
+const estadoDe = (it) => { const a = RESP.get(it.id); if (a) return a.ok ? 'ok' : 'erro'; const h = HIST?.get(it.id); return h ? (h.acertou ? 'ok' : 'erro') : 'nao'; };
+
+function painelStats(el) {
+  const f = sessao.feitas, ok = sessao.ok, pct = f ? Math.round((100 * ok) / f) : 0, $ = (s) => el.querySelector(s);
+  const anel = $('#sRing'); if (anel) anel.style.setProperty('--p', pct + '%');
+  const set = (s, v) => { const x = $(s); if (x) x.textContent = v; };
+  set('#sPct', pct + '%'); set('#sF', f); set('#sO', ok); set('#sE', f - ok);
+  const mats = Object.entries(sessao.mat || {});
+  const box = $('#sMat'); if (box) box.innerHTML = mats.length ? mats.map(([n, v]) => { const p = Math.round((100 * v.ok) / v.f); return `<div class="qb-sm"><span>${esc(n)}</span><b>${p}%</b><i><em style="width:${p}%"></em></i></div>`; }).join('') : '<p class="muted">Responda para ver o desempenho.</p>';
+}
+
 function lista(el) {
   guardarQb();
-  const L = filtrar(), pags = Math.max(1, Math.ceil(L.length / POR_PAG));
-  F.pag = Math.min(F.pag, pags - 1);
-  el.querySelector('#qbN').textContent = num(L.length);
-  // RLM: atalho para o quadro de tabela-verdade
-  el.querySelector('#qbRlm').innerHTML = F.m === 'rlm' ? `<a class="qb-tv" href="#/tabela-verdade"><span>🧩</span><div><b>Quadro interativo de tabela-verdade</b><small>Monte a tabela célula por célula e veja em verde o que acertou e em vermelho o que errou, com o porquê. Um desafio novo por dia.</small></div><span class="qb-tv-ir">Treinar →</span></a>` : '';
-  const pedaco = L.slice(F.pag * POR_PAG, (F.pag + 1) * POR_PAG);
-  const box = el.querySelector('#qbLista');
-  box.innerHTML = pedaco.length ? pedaco.map((it, k) => `<article class="qb-q lt-q" data-k="${k}" style="--c:${it.mat.cor}">
-      <header class="qb-qcab"><span class="qb-num">${num(F.pag * POR_PAG + k + 1)}</span><span class="qb-mat"><i style="background:${it.mat.cor}"></i>${esc(it.mat.nome)}</span><span class="qb-ass" title="${esc(it.a.titulo)}">${esc(it.a.titulo)}</span><span class="sp"></span><span class="qb-modo">${it.q.alts ? 'Múltipla escolha' : 'Certo ou errado'}</span></header>
-      <div class="qb-corpo">${htmlQuestao(it.q, ctxDe(it))}</div></article>`).join('')
-    : `<div class="qb-vazio"><b>Nenhuma questão com esses filtros.</b><p class="muted">Troque a banca, o modo ou a situação, ou limpe os filtros.</p><button class="btn sec mini" type="button" id="qbVazioLimpa">🧹 Limpar filtros</button></div>`;
-  box.querySelector('#qbVazioLimpa')?.addEventListener('click', () => window.__qbLimpar?.());
-  box.querySelectorAll('.qb-q').forEach((d) => {
-    const it = pedaco[+d.dataset.k], ctx = ctxDe(it);
-    d.querySelectorAll('[data-r]').forEach((b) => (b.onclick = () => {
-      if (d.dataset.feito) return; d.dataset.feito = 1;
-      const ok = responder(d, it.q, b.dataset.r);
-      registrar(ctx, it.q, ok);
-      sessao.feitas++; if (ok) sessao.ok++; guardarQb();
-      el.querySelector('#sF').textContent = sessao.feitas; el.querySelector('#sO').textContent = sessao.ok; el.querySelector('#sE').textContent = sessao.feitas - sessao.ok;
-      const pct = Math.round((100 * sessao.ok) / sessao.feitas) + '%'; el.querySelector('#sBar').style.width = pct; el.querySelector('#sPct').textContent = pct;
-    }));
-  });
-  // Paginação numerada
-  const pg = el.querySelector('#qbPags');
-  if (pags <= 1) { pg.innerHTML = ''; return; }
-  const nums = new Set([0, pags - 1, F.pag - 1, F.pag, F.pag + 1].filter((x) => x >= 0 && x < pags));
-  const ord = [...nums].sort((x, y) => x - y);
-  pg.innerHTML = `<button data-p="${F.pag - 1}" ${F.pag ? '' : 'disabled'}>‹ Anterior</button>${ord.map((p, i) => `${i && p - ord[i - 1] > 1 ? '<span>…</span>' : ''}<button data-p="${p}" class="${p === F.pag ? 'ativo' : ''}">${p + 1}</button>`).join('')}<button data-p="${F.pag + 1}" ${F.pag < pags - 1 ? '' : 'disabled'}>Próxima ›</button>`;
-  pg.querySelectorAll('[data-p]').forEach((b) => (b.onclick = () => { F.pag = +b.dataset.p; lista(el); el.querySelector('.qb-barra').scrollIntoView({ behavior: 'smooth', block: 'start' }); }));
+  const L = filtrar(), N = L.length, box = el.querySelector('#qbLista');
+  el.querySelector('#qbN').textContent = num(N);
+  el.querySelector('#qbRlm').innerHTML = F.m === 'rlm' ? `<a class="qb-tv" href="#/tabela-verdade"><span>🧩</span><div><b>Quadro interativo de tabela-verdade</b><small>Monte a tabela célula por célula e veja em verde o que acertou.</small></div><span class="qb-tv-ir">Abrir →</span></a>` : '';
+  el.querySelector('#qbPags').innerHTML = '';
+  if (!N) {
+    box.innerHTML = `<div class="qb-vazio"><b>Nenhuma questão com esses filtros.</b><p class="muted">Troque a banca, o modo ou a situação, ou limpe os filtros.</p><button class="btn sec mini" type="button" id="qbVazioLimpa">🧹 Limpar filtros</button></div>`;
+    box.querySelector('#qbVazioLimpa')?.addEventListener('click', () => window.__qbLimpar?.());
+    return;
+  }
+  F.pag = Math.max(0, Math.min(F.pag || 0, N - 1)); // F.pag = posição da questão selecionada
+  const sel = F.pag, it = L[sel], ctx = ctxDe(it), g0 = Math.floor(sel / POR_GAB) * POR_GAB, g1 = Math.min(N, g0 + POR_GAB);
+  const bolas = []; for (let i = g0; i < g1; i++) bolas.push(`<button type="button" class="qb-bola ${estadoDe(L[i])}${i === sel ? ' sel' : ''}" data-i="${i}" aria-label="Questão ${i + 1}" ${i === sel ? 'aria-current="true"' : ''}>${i + 1}</button>`);
+  const add = ADDS.has(it.id);
+  box.innerHTML = `<div class="qb-prova" style="--c:${it.mat.cor}">
+    <aside class="qb-gab">
+      <div class="qb-gab-top"><span class="qb-gab-t">◎ Questões</span><span class="qb-gab-n">${sel + 1} / ${num(N)}</span></div>
+      <div class="qb-bolas">${bolas.join('')}</div>
+      ${N > POR_GAB ? `<div class="qb-gab-pg"><button type="button" data-g="${g0 - POR_GAB}" ${g0 ? '' : 'disabled'} aria-label="Página anterior">‹</button><span>${g0 + 1}–${g1}</span><button type="button" data-g="${g0 + POR_GAB}" ${g1 < N ? '' : 'disabled'} aria-label="Próxima página">›</button></div>` : ''}
+      <div class="qb-leg"><span><i class="ok"></i>Acerto</span><span><i class="erro"></i>Erro</span><span><i class="nao"></i>Não respondida</span></div>
+      <button type="button" class="qb-add" id="qbAdd">${add ? '✓ No caderno de erros' : '🔖 Adicionar ao Caderno de erros'}</button>
+    </aside>
+    <section class="qb-main qb-q lt-q" data-k="0">
+      <header class="qb-mcab"><div><div class="qb-mt">Questão <b>${sel + 1}</b></div><div class="qb-ms">${esc(it.mat.nome)} <i>|</i> ${esc(it.a.titulo)}</div></div><button type="button" class="qb-mark ${add ? 'on' : ''}" id="qbMark" title="Adicionar ao Caderno de erros" aria-label="Adicionar ao Caderno de erros">🔖</button></header>
+      <div class="qb-corpo">${htmlQuestao(it.q, ctx)}</div>
+    </section>
+    <aside class="qb-st">
+      <div class="qb-st-top"><div class="qb-ring" id="sRing"><b id="sPct">0%</b></div><div class="qb-st-n"><b id="sF">0</b><span>RESPONDIDAS</span></div></div>
+      <div class="qb-st-ac"><div class="g"><b id="sO">0</b><span>ACERTOS</span></div><div class="r"><b id="sE">0</b><span>ERROS</span></div></div>
+      <div class="qb-st-m"><div class="qb-st-mt">DESEMPENHO POR MATÉRIA</div><div id="sMat"></div></div>
+    </aside>
+  </div>`;
+  painelStats(el);
+  box.querySelectorAll('.qb-bola').forEach((b) => (b.onclick = () => { F.pag = +b.dataset.i; lista(el); }));
+  box.querySelectorAll('[data-g]').forEach((b) => (b.onclick = () => { F.pag = +b.dataset.g; lista(el); }));
+  const mandar = () => { if (ADDS.has(it.id)) return; registrarAuto(ctx, it.q, false, RESP.get(it.id)?.r ?? null, chaveDe(ctx, it.q)); ADDS.add(it.id); lista(el); };
+  box.querySelector('#qbAdd').onclick = mandar; box.querySelector('#qbMark').onclick = mandar;
+  const d = box.querySelector('.qb-q');
+  const marcar = (r) => { const bola = box.querySelector('.qb-bola.sel'); if (bola) { bola.classList.remove('nao', 'ok', 'erro'); bola.classList.add(estadoDe(it)); } };
+  if (RESP.has(it.id)) { d.dataset.feito = 1; responder(d, it.q, RESP.get(it.id).r); }
+  d.querySelectorAll('[data-r]').forEach((b) => (b.onclick = () => {
+    if (d.dataset.feito) return; d.dataset.feito = 1;
+    const ok = responder(d, it.q, b.dataset.r);
+    registrar(ctx, it.q, ok);
+    RESP.set(it.id, { r: b.dataset.r, ok });
+    sessao.feitas++; if (ok) sessao.ok++;
+    sessao.mat ||= {}; const mm = (sessao.mat[it.mat.nome] ||= { f: 0, ok: 0 }); mm.f++; if (ok) mm.ok++;
+    guardarQb(); painelStats(el); marcar();
+  }));
 }
