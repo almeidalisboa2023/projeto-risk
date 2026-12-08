@@ -2217,3 +2217,11 @@ td.rq-t { white-space: nowrap; } td.rq-t .btn { margin-left: 8px; }
 .lt-quiz .qb-prova.duo .qb-gab { position: static; }
 @container (max-width: 560px) { .lt-quiz .qb-prova.duo { grid-template-columns: 1fr; } }
 .qb-main .qx-h .qx-id { display: none; }
+
+.qb-lista { display: grid; gap: 14px; min-width: 0; }
+.qb-lista .qb-main.foco { border-color: #F5C518; box-shadow: 0 0 0 1px #F5C518; }
+.qb-por { font-size: 13px; color: var(--txt2); display: inline-flex; align-items: center; gap: 6px; } .qb-por select { width: auto; padding: 4px 8px; }
+.qb-pgn { align-self: center; color: var(--txt2); font-size: 13px; }
+@media (max-width: 1100px) { .qb-lista { grid-column: 1; grid-row: 1; } }
+@media (max-width: 720px) { .qb-lista { grid-column: 1; grid-row: auto; } }
+.lt-quiz .qb-prova.duo .qb-lista .qb-main { overflow: visible; }
