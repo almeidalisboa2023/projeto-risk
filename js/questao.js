@@ -141,6 +141,9 @@ export function htmlGabarito(q, ok, marcada) {
   if (me && Array.isArray(q.n) && q.n.some((t) => String(t || '').trim())) {
     partes.push(`<div class="lt-gs"><b>${um(OUTRAS, h >>> 5)}</b><ul class="lt-gn">${q.alts.map((t, k) => { const nt = String(q.n[k] || '').trim(); return `<li class="${k === r ? 'ok' : ''}"><b>${LETRA[k]}</b> ${k === r ? '✔' : '✘'} ${nt ? esc(nt) : esc(corta(t, 120))}</li>`; }).join('')}</ul></div>`);
   }
+  // 5b) aplicação prática: caso concreto ou fictício (só aparece quando existe um exemplo útil)
+  const ex = String(q.ex || '').trim().replace(/^caso\s*:\s*/i, '');
+  if (ex) partes.push(`<div class="lt-gs lt-gap"><div><b>🧩 Aplicação prática</b><p class="lt-gx">${esc(ex)}</p></div></div>`);
   // 6) bizu
   const biz = lista(q.b);
   if (!biz.length && e && (x || prof)) biz.push(e);

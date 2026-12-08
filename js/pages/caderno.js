@@ -128,7 +128,7 @@ export async function render(el) {
       ${r.v?.length ? `<div class="cd-bl"><div class="cd-bt">Vamos entender</div><ul>${r.v.map((t) => `<li>${esc(t)}</li>`).join('')}</ul></div>` : ''}
       ${r.pgq ? `<div class="cd-bl cd-peg"><div class="cd-bt">Atenção à pegadinha</div>${fmt(r.pgq)}</div>` : ''}
       ${notaMarcada}${notaCerta}
-      ${r.ex ? `<div class="cd-bl cd-caso"><div class="cd-bt">📖 Caso para fixar</div>${fmt(r.ex)}</div>` : ''}
+      ${r.ex ? `<div class="cd-bl cd-caso"><div class="cd-bt">🧩 Aplicação prática</div>${fmt(r.ex)}</div>` : ''}
       ${blocoEstrategia(r)}
       ${r.b?.length ? `<div class="cd-bl cd-bizu"><div class="cd-bt">Para não errar mais</div><ul>${r.b.map((t) => `<li>${esc(t)}</li>`).join('')}</ul></div>` : ''}
       ${r.f ? `<div class="cd-fonte">Fonte: ${esc(r.f)}</div>` : ''}
