@@ -17,8 +17,11 @@ const hash = (s) => parseInt(chaveQ(String(s)), 36) || 0;
 // Cada aluno vê as alternativas numa ordem própria (fixa para ele), então a letra certa varia.
 // Questões com "todas/nenhuma das anteriores" ou referência a letras mantêm a ordem original.
 const PRESA = /anterior|acima|todas as alternativas|nenhuma das|\b(a|b|c|d|e) e (a|b|c|d|e)\b|alternativas? [a-e]\b/i;
+// Se o comentário cita a letra ("a alternativa D..."), a ordem original é mantida: a letra citada não pode divergir da mostrada.
+const LETRA_NO_GAB = /\b(alternativas?|letras?)\s+[A-E]\b/i;
+const citaLetra = (q) => [q.x, q.pg, q.e, ...(q.v || []), ...(q.b || []), ...(Array.isArray(q.n) ? q.n : [])].some((t) => typeof t === 'string' && LETRA_NO_GAB.test(t));
 export function embaralhar(q, semente = S.user?.id || '') {
-  if (!q.alts || q.alts.length < 3 || q.alts.some((t) => PRESA.test(t))) return q;
+  if (!q.alts || q.alts.length < 3 || q.alts.some((t) => PRESA.test(t)) || citaLetra(q)) return q;
   let h = hash(semente + '|' + q.p);
   const ord = q.alts.map((_, k) => k);
   for (let i = ord.length - 1; i > 0; i--) { h = (Math.imul(h, 1103515245) + 12345) >>> 0; const j = h % (i + 1); [ord[i], ord[j]] = [ord[j], ord[i]]; }
