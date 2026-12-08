@@ -7,7 +7,6 @@ import { toast, modal } from '../ui.js';
 import { CURSOS, cursoInfo, meuCurso, materiasDoCurso } from '../cursos.js';
 import { MATERIAS_TODAS } from '../leitura/index.js';
 import { ler, gravar as gravarLS, novoId } from '../caderno-store.js';
-import { estrategia, ehDireito } from '../caderno-estrategias.js';
 
 const TIPOS = {
   erro: { nome: 'Erro recorrente', ico: '❌', desc: 'Conteúdo que errei e preciso reforçar' },
@@ -98,11 +97,6 @@ export async function render(el) {
   };
 
   const L5 = 'ABCDE';
-  function blocoEstrategia(r) {
-    const e = estrategia(r.mat), dir = ehDireito(r.mat);
-    const meu = `<label class="cd-meu"><span>${dir ? '✍️ Escreva o seu caso (fictício ou real) com a regra desta questão' : '✍️ Escreva o seu exemplo ou resumo do erro'}</span><textarea data-a="meu" rows="3" placeholder="${dir ? 'Ex.: O servidor João fez X; por isso a regra Y se aplica e a consequência é Z.' : 'Escreva com suas palavras o que você precisa lembrar.'}">${esc(r.meu || '')}</textarea></label>`;
-    return `<details class="cd-estr"${r.ex ? '' : ' open'}><summary>🎯 ${esc(e.titulo)}</summary><ol>${e.passos.map((t) => `<li>${esc(t)}</li>`).join('')}</ol>${meu}</details>`;
-  }
   function cartaoAuto(r) {
     const q = r.q || {}, me = Array.isArray(q.alts);
     const link = r.assuntoId ? `#/leitura?a=${encodeURIComponent(r.mat)}/${encodeURIComponent(r.assuntoId)}` : '';
@@ -129,7 +123,6 @@ export async function render(el) {
       ${r.pgq ? `<div class="cd-bl cd-peg"><div class="cd-bt">Atenção à pegadinha</div>${fmt(r.pgq)}</div>` : ''}
       ${notaMarcada}${notaCerta}
       ${r.ex ? `<div class="cd-bl cd-caso"><div class="cd-bt">🧩 Aplicação prática</div>${fmt(r.ex)}</div>` : ''}
-      ${blocoEstrategia(r)}
       ${r.b?.length ? `<div class="cd-bl cd-bizu"><div class="cd-bt">Para não errar mais</div><ul>${r.b.map((t) => `<li>${esc(t)}</li>`).join('')}</ul></div>` : ''}
       ${r.f ? `<div class="cd-fonte">Fonte: ${esc(r.f)}</div>` : ''}
       <footer>${link ? `<a class="btn sec mini" href="${link}">Reler o tópico</a>` : ''}<button class="btn sec mini" data-a="del">Excluir</button></footer>
