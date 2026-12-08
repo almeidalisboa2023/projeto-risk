@@ -25,7 +25,7 @@ export function registrarAuto(ctx, q, ok, marcada, k) {
       mat: ctx.mat.id, assunto: ctx.a?.titulo || '', assuntoId: ctx.a?.id || '', cargos: c ? [c.id] : [],
       q: { p: tira(q.p), tx: tira(q.tx).slice(0, 1500), alts: me ? q.alts.map(tira) : null, r: me ? q.r : null, c: me ? null : !!q.c },
       marcada: m, marcadaCE: me ? null : m === 1,
-      x: tira(q.x || q.e || q.prof || ''), pgq: tira(q.pg || ''), v: lista(q.v), b: lista(q.b), f: tira(q.f || ''),
+      x: tira(q.x || q.e || q.prof || ''), ex: tira(q.ex || ''), meu: '', pgq: tira(q.pg || ''), v: lista(q.v), b: lista(q.b), f: tira(q.f || ''),
       n: Array.isArray(q.n) ? q.n.map(tira) : null, origem: tira(q.o || ''),
     };
     l.unshift(reg); gravar(l.slice(0, 1500));

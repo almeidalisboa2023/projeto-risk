@@ -7,6 +7,7 @@ import { toast, modal } from '../ui.js';
 import { CURSOS, cursoInfo, meuCurso, materiasDoCurso } from '../cursos.js';
 import { MATERIAS_TODAS } from '../leitura/index.js';
 import { ler, gravar as gravarLS, novoId } from '../caderno-store.js';
+import { estrategia, ehDireito } from '../caderno-estrategias.js';
 
 const TIPOS = {
   erro: { nome: 'Erro recorrente', ico: '❌', desc: 'Conteúdo que errei e preciso reforçar' },
@@ -15,6 +16,7 @@ const TIPOS = {
 };
 const CAMPOS = [
   ['saber', 'O que preciso saber', 'Síntese do conhecimento essencial (curta e objetiva)'],
+  ['caso', 'Caso concreto ou fictício', 'Conte uma cena curta: quem fez o quê e qual a consequência (ótimo para decorar Direito)'],
   ['peg', 'Atenção à pegadinha', 'O que costuma ser trocado nas alternativas: prazos, requisitos, exceções…'],
   ['juris', 'Jurisprudência', 'Entendimento do STF/STJ (só se você tiver certeza da fonte)'],
   ['banca', 'Como a banca pode cobrar', 'Forma provável de abordagem em prova'],
@@ -91,11 +93,16 @@ export async function render(el) {
     if (f.tipo && r.tipo !== f.tipo) return false;
     if (f.st === 'a' && r.rev) return false;
     if (f.st === 'r' && !r.rev) return false;
-    if (f.q) { const alvo = norm([r.assunto, r.saber, r.peg, r.juris, r.banca, r.fonte, r.q?.p, r.x, r.pgq, nomeMat(r.mat)].join(' ')); if (!f.q.split(' ').every((p) => alvo.includes(p))) return false; }
+    if (f.q) { const alvo = norm([r.assunto, r.saber, r.caso, r.peg, r.juris, r.banca, r.fonte, r.q?.p, r.x, r.pgq, nomeMat(r.mat)].join(' ')); if (!f.q.split(' ').every((p) => alvo.includes(p))) return false; }
     return true;
   };
 
   const L5 = 'ABCDE';
+  function blocoEstrategia(r) {
+    const e = estrategia(r.mat), dir = ehDireito(r.mat);
+    const meu = `<label class="cd-meu"><span>${dir ? '✍️ Escreva o seu caso (fictício ou real) com a regra desta questão' : '✍️ Escreva o seu exemplo ou resumo do erro'}</span><textarea data-a="meu" rows="3" placeholder="${dir ? 'Ex.: O servidor João fez X; por isso a regra Y se aplica e a consequência é Z.' : 'Escreva com suas palavras o que você precisa lembrar.'}">${esc(r.meu || '')}</textarea></label>`;
+    return `<details class="cd-estr"${r.ex ? '' : ' open'}><summary>🎯 ${esc(e.titulo)}</summary><ol>${e.passos.map((t) => `<li>${esc(t)}</li>`).join('')}</ol>${meu}</details>`;
+  }
   function cartaoAuto(r) {
     const q = r.q || {}, me = Array.isArray(q.alts);
     const link = r.assuntoId ? `#/leitura?a=${encodeURIComponent(r.mat)}/${encodeURIComponent(r.assuntoId)}` : '';
@@ -121,6 +128,8 @@ export async function render(el) {
       ${r.v?.length ? `<div class="cd-bl"><div class="cd-bt">Vamos entender</div><ul>${r.v.map((t) => `<li>${esc(t)}</li>`).join('')}</ul></div>` : ''}
       ${r.pgq ? `<div class="cd-bl cd-peg"><div class="cd-bt">Atenção à pegadinha</div>${fmt(r.pgq)}</div>` : ''}
       ${notaMarcada}${notaCerta}
+      ${r.ex ? `<div class="cd-bl cd-caso"><div class="cd-bt">📖 Caso para fixar</div>${fmt(r.ex)}</div>` : ''}
+      ${blocoEstrategia(r)}
       ${r.b?.length ? `<div class="cd-bl cd-bizu"><div class="cd-bt">Para não errar mais</div><ul>${r.b.map((t) => `<li>${esc(t)}</li>`).join('')}</ul></div>` : ''}
       ${r.f ? `<div class="cd-fonte">Fonte: ${esc(r.f)}</div>` : ''}
       <footer>${link ? `<a class="btn sec mini" href="${link}">Reler o tópico</a>` : ''}<button class="btn sec mini" data-a="del">Excluir</button></footer>
@@ -171,7 +180,7 @@ export async function render(el) {
 
   function editar(r) {
     const novo = !r;
-    const reg = r || { tipo: 'erro', cargos: meu ? [meu.id] : [], mat: f.mat || '', assunto: '', saber: '', peg: '', juris: '', banca: '', fonte: '' };
+    const reg = r || { tipo: 'erro', cargos: meu ? [meu.id] : [], mat: f.mat || '', assunto: '', saber: '', caso: '', peg: '', juris: '', banca: '', fonte: '' };
     const cargosSel = new Set(reg.cargos || []);
     const matsOpt = MATERIAS_TODAS.map((m) => `<option value="${m.id}">${m.ico} ${esc(m.nome)}</option>`).join('');
     const ehOutra = reg.mat && !MATERIAS_TODAS.some((m) => m.id === reg.mat);
@@ -199,11 +208,11 @@ export async function render(el) {
           const mat = sel.value === '__outra' ? v('#fMo') : sel.value;
           const dados = {
             tipo: m.querySelector('input[name=tp]:checked')?.value || 'erro', mat, assunto: v('#fA'),
-            cargos: [...cargosSel], saber: v('#f_saber'), peg: v('#f_peg'), juris: v('#f_juris'), banca: v('#f_banca'), fonte: v('#fF'),
+            cargos: [...cargosSel], saber: v('#f_saber'), caso: v('#f_caso'), peg: v('#f_peg'), juris: v('#f_juris'), banca: v('#f_banca'), fonte: v('#fF'),
           };
           if (!mat) return toast('Informe a matéria.', 'err');
           if (!dados.assunto) return toast('Informe o assunto.', 'err');
-          if (!dados.saber && !dados.peg && !dados.juris && !dados.banca) return toast('Preencha pelo menos um dos campos de conteúdo.', 'err');
+          if (!dados.saber && !dados.caso && !dados.peg && !dados.juris && !dados.banca) return toast('Preencha pelo menos um dos campos de conteúdo.', 'err');
           if (novo) lista.unshift({ id: novoId(), criado: Date.now(), rev: false, revN: 0, ...dados });
           else Object.assign(lista.find((x) => x.id === reg.id), dados);
           if (!gravar(lista)) return;
@@ -231,6 +240,10 @@ export async function render(el) {
     }
   });
   q$('#cdLista').addEventListener('change', (e) => {
+    if (e.target.dataset.a === 'meu') {
+      const id = e.target.closest('.cd-reg')?.dataset.id; const r = lista.find((x) => x.id === id); if (r) { r.meu = e.target.value.slice(0, 2000); gravar(lista); toast('Anotação salva.'); }
+      return;
+    }
     if (e.target.dataset.a !== 'rev') return;
     const id = e.target.closest('.cd-reg')?.dataset.id; const r = lista.find((x) => x.id === id); if (!r) return;
     r.rev = e.target.checked; if (r.rev) { r.revN = (r.revN || 0) + 1; r.revEm = Date.now(); }
@@ -254,7 +267,7 @@ export async function render(el) {
       for (const r of ok) {
         if (r.id && ids.has(r.id)) continue;
         if (r.auto && typeof r.id === 'string' && r.q && typeof r.q.p === 'string') { lista.push({ ...r, id: r.id, mat: String(r.mat || ''), assunto: String(r.assunto || ''), cargos: Array.isArray(r.cargos) ? r.cargos.map(String) : [], rev: !!r.rev }); n++; continue; }
-        lista.push({ id: r.id || novoId(), criado: r.criado || Date.now(), rev: !!r.rev, revN: r.revN || 0, tipo: TIPOS[r.tipo] ? r.tipo : 'erro', mat: String(r.mat || ''), assunto: String(r.assunto || ''), cargos: Array.isArray(r.cargos) ? r.cargos.map(String) : [], saber: String(r.saber || ''), peg: String(r.peg || ''), juris: String(r.juris || ''), banca: String(r.banca || ''), fonte: String(r.fonte || '') });
+        lista.push({ id: r.id || novoId(), criado: r.criado || Date.now(), rev: !!r.rev, revN: r.revN || 0, tipo: TIPOS[r.tipo] ? r.tipo : 'erro', mat: String(r.mat || ''), assunto: String(r.assunto || ''), cargos: Array.isArray(r.cargos) ? r.cargos.map(String) : [], saber: String(r.saber || ''), caso: String(r.caso || ''), peg: String(r.peg || ''), juris: String(r.juris || ''), banca: String(r.banca || ''), fonte: String(r.fonte || '') });
         n++;
       }
       gravar(lista); desenha(); toast(n ? `${n} registro${n > 1 ? 's' : ''} importado${n > 1 ? 's' : ''}.` : 'Esses registros já estavam no caderno.');

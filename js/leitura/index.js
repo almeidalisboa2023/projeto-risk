@@ -37,7 +37,7 @@ import { chaveQ } from './chave.js';
 export { chaveQ };
 const comGab = (m) => { const G = GAB[m.id]; if (!G) return m;
   return { ...m, assuntos: m.assuntos.map((a) => { const g = G[a.id]; if (!g) return a;
-    return { ...a, quiz: (a.quiz || []).map((q) => { const v = g[chaveQ(q.p)]; return v ? { ...q, x: v[0], pg: v[1] || '', n: v[2] || null, ...(v[3]?.length ? { v: v[3] } : {}), ...(v[4]?.length ? { b: v[4] } : {}), ...(v[5] ? { f: v[5] } : {}) } : q; }) }; }) };
+    return { ...a, quiz: (a.quiz || []).map((q) => { const v = g[chaveQ(q.p)]; return v ? { ...q, x: v[0], pg: v[1] || '', n: v[2] || null, ...(v[3]?.length ? { v: v[3] } : {}), ...(v[4]?.length ? { b: v[4] } : {}), ...(v[5] ? { f: v[5] } : {}), ...(v[6] ? { ex: v[6] } : {}) } : q; }) }; }) };
 };
 // Tópicos novos (gerados) somados às matérias escritas à mão, na ordem indicada
 const comNovos = (m) => { const x = TOPICOS_EXTRA[m.id]; if (!x) return m;
