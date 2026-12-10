@@ -352,7 +352,7 @@ export function blocoQuiz(a) {
           <button class="btn sec mini" id="ltMist">🔀 Embaralhar</button><span class="sp"></span><span class="muted" style="font-size:13px" id="ltPag"></span>
           <button class="btn sec mini" id="ltAnt">‹</button><button class="btn sec mini" id="ltProx">›</button></div>
         <div id="ltLista"></div>
-        <div class="row" style="margin-top:12px"><button class="btn sec mini" id="ltAnt2">‹ Anteriores</button><button class="btn sec mini" id="ltProx2">Próximas ›</button><span class="sp"></span>
+        <div class="row" style="margin-top:12px"><button class="btn sec lt-nav" id="ltAnt2">← Anterior</button><button class="btn lt-nav lt-nav-p" id="ltProx2">Próximas →</button><span class="sp"></span>
           <span class="muted" style="font-size:13px" id="ltSalvar"></span></div>
         <p class="muted" style="font-size:13px;margin-bottom:0">Cada resposta entra sozinha nas suas questões do dia, nos pontos fracos e nas revisões.</p></div>
         <aside class="lt-desemp" id="ltDesemp" aria-live="polite">
@@ -519,7 +519,7 @@ export function quiz(el, mat, a, ctx0) {
     const bolas = []; for (let k = ps; k < pe; k++) bolas.push(`<button type="button" class="qb-bola ${estQ(lista[k])}${k === sel ? ' sel' : ''}" data-k="${k}" aria-label="Questão ${k + 1}">${k + 1}</button>`);
     const cards = []; for (let k = ps; k < pe; k++) { const i = lista[k], add = ADD.has(i);
       cards.push(`<section class="qb-main lt-q${k === sel ? ' foco' : ''}" data-q="${i}" data-k="${k}">
-        <header class="qb-mcab"><div><div class="qb-mt">Questão <b>${k + 1}</b></div><div class="qb-ms">${esc(ctx.mat.nome || '')} <i>|</i> ${esc(a.titulo || '')}</div></div><button type="button" class="qb-mark ${add ? 'on' : ''}" data-add="${i}" title="Adicionar ao Caderno de erros" aria-label="Adicionar ao Caderno de erros">🔖</button></header>
+        <header class="qb-mcab"><div class="qb-mid"><span class="qb-ico" aria-hidden="true">☰</span><div class="qb-mt">Questão <b>${k + 1}</b> de ${N}</div></div><button type="button" class="qb-mark qb-markt ${add ? 'on' : ''}" data-add="${i}" aria-label="Adicionar ao Caderno de Erros">${add ? '✓ No Caderno de Erros' : '🔖 Adicionar ao Caderno de Erros'}</button></header>
         <div class="qb-corpo">${htmlQuestao(a.quiz[i], ctx)}</div></section>`); }
     box0.innerHTML = `<div class="qb-prova duo"><aside class="qb-gab">
       <div class="qb-gab-top"><span class="qb-gab-t">◎ Questões</span><span class="qb-gab-n">${sel + 1} / ${N}</span></div>
