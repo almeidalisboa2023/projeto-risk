@@ -343,8 +343,8 @@ function leitura(el, q, mat, idx) {
 export function blocoQuiz(a) {
   const nME = (a.quiz || []).filter((x) => x.alts).length, nCE = (a.quiz || []).length - nME;
   const tid = temaAtual(), T = TEMAS[tid] || {};
-  const cab = tid !== 'padrao' && S.edital ? `<div class="tema-topo"><span class="tema-selo">${T.selo || ''} ${esc(S.edital.concurso)}</span><div><div class="tema-tit">Treino de questões · <span>${esc(T.titulo || '')}</span></div><div class="tema-sub">${esc(a.titulo || '')}</div></div></div>` : '<h3>🎯 Teste seu conhecimento</h3>';
-  return `<div class="lt-quiz ${tid !== 'padrao' ? 'tema-wrap tema-' + tid + ' lt-qtema' : ''}">${cab}
+  const cab = '<h3>🎯 Teste seu conhecimento</h3>';
+  return `<div class="lt-quiz">${cab}
         <div class="lt-qgrid"><div class="lt-qmain">
         <p class="muted" style="margin-top:0">${nCE} de Certo ou Errado${nME ? ` e ${nME} de múltipla escolha` : ''}. <span id="ltPlacar"></span></p>
         <div class="row lt-qbar">${nME && nCE ? `<select id="ltTipo"><option value="">Todos os tipos</option><option value="ce">Só Certo/Errado</option><option value="me">Só múltipla escolha</option></select>` : ''}
@@ -507,18 +507,16 @@ export function quiz(el, mat, a, ctx0) {
   const ADD = new Set(); // questões mandadas ao caderno de erros nesta visita
   const estQ = (i) => { const r = resp.get(i); if (r) return r.ok ? 'ok' : 'erro'; const h = ctx.hist?.get(chaveDe(ctx, a.quiz[i])); return h ? (h.acertou ? 'ok' : 'erro') : 'nao'; };
   // Gabarito em bolinhas (4 colunas x 20 linhas por página) + as questões da página (10 a 50). pag = questão em foco.
-  let por = Number(sessionStorage.getItem('risk-por')) || 10;
-  if ($('#ltPag') && !$('#ltPor')) $('#ltPag').insertAdjacentHTML('beforebegin', `<label class="qb-por">Por página <select id="ltPor">${[10, 20, 30, 40, 50].map((n) => `<option ${n === por ? 'selected' : ''}>${n}</option>`).join('')}</select></label>`);
-  $('#ltPor')?.addEventListener('change', (e) => { por = +e.target.value; try { sessionStorage.setItem('risk-por', por); } catch {} desenhar(); });
+  const por = 10; // sempre 10 questões por página
   const desenhar = () => {
     const lista = filtrada(), N = lista.length, box0 = $('#ltLista'), P = por;
     $('#ltPag').textContent = N ? `Questão ${Math.min(pag, N - 1) + 1} de ${N}` : '';
     if (!N) { box0.innerHTML = '<p class="muted">Nenhuma questão com esse filtro.</p>'; ['#ltAnt', '#ltAnt2', '#ltProx', '#ltProx2'].forEach((s) => ($(s).disabled = true)); return; }
     pag = Math.max(0, Math.min(pag, N - 1));
-    const sel = pag, ps = Math.floor(sel / P) * P, pe = Math.min(N, ps + P), G = 80, g0 = Math.floor(sel / G) * G, g1 = Math.min(N, g0 + G);
+    const sel = pag, ps = Math.floor(sel / P) * P, pe = Math.min(N, ps + P);
     ['#ltAnt', '#ltAnt2'].forEach((x) => ($(x).disabled = ps === 0));
     ['#ltProx', '#ltProx2'].forEach((x) => ($(x).disabled = pe >= N));
-    const bolas = []; for (let k = g0; k < g1; k++) bolas.push(`<button type="button" class="qb-bola ${estQ(lista[k])}${k === sel ? ' sel' : ''}" data-k="${k}" aria-label="Questão ${k + 1}">${k + 1}</button>`);
+    const bolas = []; for (let k = ps; k < pe; k++) bolas.push(`<button type="button" class="qb-bola ${estQ(lista[k])}${k === sel ? ' sel' : ''}" data-k="${k}" aria-label="Questão ${k + 1}">${k + 1}</button>`);
     const cards = []; for (let k = ps; k < pe; k++) { const i = lista[k], add = ADD.has(i);
       cards.push(`<section class="qb-main lt-q${k === sel ? ' foco' : ''}" data-q="${i}" data-k="${k}">
         <header class="qb-mcab"><div><div class="qb-mt">Questão <b>${k + 1}</b></div><div class="qb-ms">${esc(ctx.mat.nome || '')} <i>|</i> ${esc(a.titulo || '')}</div></div><button type="button" class="qb-mark ${add ? 'on' : ''}" data-add="${i}" title="Adicionar ao Caderno de erros" aria-label="Adicionar ao Caderno de erros">🔖</button></header>
@@ -526,7 +524,6 @@ export function quiz(el, mat, a, ctx0) {
     box0.innerHTML = `<div class="qb-prova duo"><aside class="qb-gab">
       <div class="qb-gab-top"><span class="qb-gab-t">◎ Questões</span><span class="qb-gab-n">${sel + 1} / ${N}</span></div>
       <div class="qb-bolas">${bolas.join('')}</div>
-      ${N > G ? `<div class="qb-gab-pg"><button type="button" data-g="${g0 - G}" ${g0 ? '' : 'disabled'}>‹</button><span>${g0 + 1}–${g1}</span><button type="button" data-g="${g0 + G}" ${g1 < N ? '' : 'disabled'}>›</button></div>` : ''}
       <div class="qb-leg"><span><i class="ok"></i>Acerto</span><span><i class="erro"></i>Erro</span><span><i class="nao"></i>Não respondida</span></div>
       <button type="button" class="qb-add" id="ltAdd">${ADD.has(lista[sel]) ? '✓ No caderno de erros' : '🔖 Adicionar ao Caderno de erros'}</button>
     </aside><div class="qb-lista">${cards.join('')}</div></div>`;
@@ -536,7 +533,6 @@ export function quiz(el, mat, a, ctx0) {
       if (k >= ps && k < pe) { foco(k); box0.querySelector(`.lt-q[data-k="${k}"]`)?.scrollIntoView({ behavior: 'smooth', block: 'start' }); }
       else { pag = k; desenhar(); box0.querySelector(`.lt-q[data-k="${k}"]`)?.scrollIntoView({ block: 'start' }); }
     }));
-    box0.querySelectorAll('[data-g]').forEach((b) => (b.onclick = () => { pag = +b.dataset.g; desenhar(); }));
     const mandar = (i) => { if (ADD.has(i)) return; const q = a.quiz[i]; registrarAuto(ctx, q, false, resp.get(i)?.r ?? null, chaveDe(ctx, q)); ADD.add(i); desenhar(); };
     box0.querySelector('#ltAdd').onclick = () => mandar(lista[pag]);
     box0.querySelectorAll('[data-add]').forEach((b) => (b.onclick = () => mandar(+b.dataset.add)));

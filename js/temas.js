@@ -35,14 +35,8 @@ export function detectarTema(ed) {
 export const temaDoEdital = (ed) => (ed?.tema && TEMAS[ed.tema] ? ed.tema : detectarTema(ed));
 // Tema em uso: o aluno pode preferir o padrão
 // (aluno de curso: o tema do curso — PCMG = Polícia Civil, PRF = Rodoviário, CFS = PM…)
-export function temaAtual() {
-  const v = visaoAluno();
-  if (S.profile?.tema_padrao && !v) return 'padrao';
-  if (S.edital?.tema && TEMAS[S.edital.tema]) return S.edital.tema;
-  const c = meuCurso();
-  if (c?.tema && TEMAS[c.tema]) return c.tema;
-  return temaDoEdital(S.edital);
-}
+// Temas desativados: todo aluno usa o visual padrão do PROJETO R.I.S.K.
+export function temaAtual() { return 'padrao'; }
 
 // Barra de progresso temática (pct = % de tópicos finalizados)
 export function progressoHTML(id, pct, extra = '') {

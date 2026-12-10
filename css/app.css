@@ -2211,11 +2211,10 @@ td.rq-t { white-space: nowrap; } td.rq-t .btn { margin-left: 8px; }
 .qb-prova.duo { grid-template-columns: 240px minmax(0, 1fr); }
 @media (max-width: 720px) { .qb-prova.duo { grid-template-columns: 1fr; } }
 .lt-quiz .qb-main .lt-q-res { text-align: left; }
-.lt-quiz .lt-qgrid:has(.qb-prova.duo) { grid-template-columns: minmax(0, 1fr); }
-.lt-quiz .lt-qgrid:has(.qb-prova.duo) .lt-desemp { grid-column: 1; grid-row: 2; position: static; }
-.lt-quiz .qb-prova.duo { grid-template-columns: 220px minmax(0, 1fr); }
-.lt-quiz .qb-prova.duo .qb-gab { position: static; }
-@container (max-width: 560px) { .lt-quiz .qb-prova.duo { grid-template-columns: 1fr; } }
+.lt-quiz { overflow: visible; }
+.lt-quiz .qb-prova.duo { grid-template-columns: 200px minmax(0, 1fr); }
+.lt-quiz .qb-prova.duo .qb-gab { position: sticky; top: 14px; }
+@container (max-width: 860px) { .lt-quiz .qb-prova.duo { grid-template-columns: 1fr; } .lt-quiz .qb-prova.duo .qb-gab { position: static; } }
 .qb-main .qx-h .qx-id { display: none; }
 
 .qb-lista { display: grid; gap: 14px; min-width: 0; }
