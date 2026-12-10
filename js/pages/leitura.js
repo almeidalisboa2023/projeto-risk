@@ -70,8 +70,13 @@ export async function render(el, q) {
   // Baixa o texto completo da matéria só agora (o app abre sem esperar os textos de todas as matérias)
   if (mid && !materiaCarregada(mid)) {
     el.innerHTML = '<div class="lt-baixando"><span class="spin"></span> Abrindo a matéria…</div>';
-    try { await carregarMateria(mid); } catch { el.innerHTML = '<div class="card"><b>Não consegui abrir a matéria agora.</b><p class="muted">Verifique a internet e toque em tentar de novo.</p><button class="btn" id="ltDeNovo">Tentar de novo</button></div>'; el.querySelector('#ltDeNovo').onclick = () => render(el, q); return; }
-    if (!String(location.hash).includes('a=' + mid)) return; // o aluno já mudou de página enquanto baixava
+    try { await carregarMateria(mid); } catch {
+      if (!String(location.hash).includes('a=' + mid)) return; // o aluno já mudou de página enquanto baixava
+      el.innerHTML = '<div class="card"><b>Não consegui abrir a matéria agora.</b><p class="muted">Verifique a internet e toque em tentar de novo.</p><button class="btn" id="ltDeNovo">Tentar de novo</button></div>';
+      el.querySelector('#ltDeNovo').onclick = () => render(el, q);
+      return;
+    }
+    if (!String(location.hash).includes('a=' + mid)) return;
   }
   let m0 = visiveis().find((m) => m.id === mid);
   if (REV === null) await carregarRevisoes(visiveis());

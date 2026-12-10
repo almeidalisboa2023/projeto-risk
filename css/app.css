@@ -2097,7 +2097,7 @@ td.rq-t { white-space: nowrap; } td.rq-t .btn { margin-left: 8px; }
 }
 /* v106b: na aba de questões o índice de capítulos sai da frente para dar largura ao painel lateral */
 .lt-wrap:has([data-pane="qst"]:not([hidden])) { grid-template-columns: minmax(0, 1fr); }
-.lt-wrap:has([data-pane="qst"]:not([hidden])) > .lt-indice { display: none; }
+/* v138: o índice é uma gaveta (fixed); não pode sumir na aba de questões, senão o botão Capítulos não abre */
 
 /* ===== Caderno de erros ===== */
 .cd-wrap { max-width: 1100px; margin: 0 auto; display: grid; gap: 14px; }
