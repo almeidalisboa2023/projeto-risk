@@ -519,7 +519,7 @@ export function quiz(el, mat, a, ctx0) {
     const bolas = []; for (let k = ps; k < pe; k++) bolas.push(`<button type="button" class="qb-bola ${estQ(lista[k])}${k === sel ? ' sel' : ''}" data-k="${k}" aria-label="Questão ${k + 1}">${k + 1}</button>`);
     const cards = []; for (let k = ps; k < pe; k++) { const i = lista[k], add = ADD.has(i);
       cards.push(`<section class="qb-main lt-q${k === sel ? ' foco' : ''}" data-q="${i}" data-k="${k}">
-        <header class="qb-mcab"><div class="qb-mid"><span class="qb-ico" aria-hidden="true">☰</span><div class="qb-mt">Questão <b>${k + 1}</b> de ${N}</div></div><button type="button" class="qb-mark qb-markt ${add ? 'on' : ''}" data-add="${i}" aria-label="Adicionar ao Caderno de Erros">${add ? '✓ No Caderno de Erros' : '🔖 Adicionar ao Caderno de Erros'}</button></header>
+        <header class="qb-mcab"><div class="qb-mid"><span class="qb-ico" aria-hidden="true">☰</span><div><div class="qb-mt">Questão <b>${k + 1}</b> de ${N}</div><div class="qb-ms">${esc(ctx.mat.nome || '')} <i>|</i> ${esc(a.titulo || '')}</div></div></div><button type="button" class="qb-mark qb-markt ${add ? 'on' : ''}" data-add="${i}" aria-label="Adicionar ao Caderno de Erros">${add ? '✓ No Caderno de Erros' : '🔖 Adicionar ao Caderno de Erros'}</button></header>
         <div class="qb-corpo">${htmlQuestao(a.quiz[i], ctx)}</div></section>`); }
     box0.innerHTML = `<div class="qb-prova duo"><aside class="qb-gab">
       <div class="qb-gab-top"><span class="qb-gab-t">◎ Questões</span><span class="qb-gab-n">${sel + 1} / ${N}</span></div>
