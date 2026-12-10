@@ -470,3 +470,6 @@ function baixar({ blob, nome }) {
 }
 export async function baixarPdfTopico(mat, a, aviso) { baixar(await gerarPdfTopico(mat, a, aviso)); }
 export async function baixarApostila(mat, opcoes, aviso) { baixar(await gerarApostila(mat, opcoes, aviso)); }
+
+// Peças do motor de PDF, reaproveitadas pelo PDF do Caderno de erros (pdf-caderno.js)
+export const MOTOR_PDF = { quebrar, trechos, paginar, desenharLinhas, moldura, Pagina, montaPdf, logoPdf, jpeg, faixaDe, escurecer, tingir, limpa, largura, corta, espera, baixar, RES, COR, PW, PH, MX, LARG, TOPO, BASE };

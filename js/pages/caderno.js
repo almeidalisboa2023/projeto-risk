@@ -56,6 +56,7 @@ export async function render(el) {
       <div><div class="mono up">Revisão estratégica</div><h2 style="margin:4px 0 4px">📕 Caderno de erros</h2>
         <p class="muted" style="margin:0">As questões que você erra entram aqui sozinhas, com a explicação e os pontos de atenção. Você também pode registrar o que quiser, marcar o que já revisou e filtrar por cargo, matéria e tipo.</p></div>
       <div class="cd-acoes"><button class="btn" id="cdNovo">+ Novo registro</button>
+        <button class="btn sec mini" id="cdPdf" title="Baixar o PDF da matéria que está no filtro">📄 PDF da matéria</button>
         <button class="btn sec mini" id="cdExp" title="Baixar um arquivo de backup">Exportar</button>
         <button class="btn sec mini" id="cdImp" title="Restaurar ou juntar registros de um arquivo">Importar</button>
         <input type="file" id="cdArq" accept="application/json,.json" hidden></div>
@@ -247,6 +248,18 @@ export async function render(el) {
     const blob = new Blob([JSON.stringify({ app: 'risk-caderno', versao: 1, registros: lista }, null, 1)], { type: 'application/json' });
     const a = document.createElement('a'); a.href = URL.createObjectURL(blob);
     a.download = `Caderno de erros ${new Date().toISOString().slice(0, 10)}.json`; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+  };
+  q$('#cdPdf').onclick = async () => {
+    if (!f.mat) return toast('Escolha uma matéria no filtro para baixar o PDF dela.');
+    const regs = lista.filter(passa);
+    if (!regs.length) return toast('Não há registros dessa matéria com os filtros atuais.');
+    const b = q$('#cdPdf'), txt = b.textContent; b.disabled = true;
+    try {
+      const { baixarPdfCaderno } = await import('../pdf-caderno.js');
+      await baixarPdfCaderno(f.mat, regs, (m) => { b.textContent = '⏳ ' + m; });
+      toast('PDF do caderno baixado.');
+    } catch (e) { console.error(e); toast('Não consegui gerar o PDF agora. Tente de novo.', 'err'); }
+    b.disabled = false; b.textContent = txt;
   };
   q$('#cdImp').onclick = () => q$('#cdArq').click();
   q$('#cdArq').onchange = async (e) => {
