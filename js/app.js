@@ -13,7 +13,7 @@ import { fundoDoCurso, resolverFundo } from './fundos.js';
 
 const PAGINAS = {
   painel: ['Painel', '⌂', () => import('./pages/painel.js')],
-  calendario: ['Cronograma', '▦', () => import('./pages/calendario.js')],
+  calendario: ['Cronograma', '▦', () => import('./pages/cronograma-hub.js')],
   horas: ['Horas de estudo', '⏱', () => import('./pages/horas.js')],
   registrar: ['Registrar questões', '✎', () => import('./pages/registrar.js')],
   questoes: ['Questões', '🎯', () => import('./pages/questoes.js')],
