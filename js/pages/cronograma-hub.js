@@ -211,7 +211,7 @@ function abaCal(c, redesenhar) {
     <div class="crh-mes">${DIAS_CURTO.map((d) => `<div class="cab">${d}</div>`).join('')}${cel}</div></section>
     <section class="card" style="margin-top:12px"><h3 style="margin:0 0 6px">Resumo do mês</h3><div class="crh-rm"><span>Itens de estudo</span><b>${doMes.length}</b><span>Concluídos</span><b>${fm}</b><span>Pendentes</span><b>${doMes.length - fm}</b></div>
         <div class="bar"><div class="bar-in" style="width:${pct(fm, doMes.length) || 0}%"></div></div>
-        <div class="row" style="margin-top:12px"><button class="btn mini" id="plan3">Reorganizar: 3 matérias por dia (seg–sex)</button><span class="muted crh-peq">Clique em um dia do calendário para abri-lo.</span></div></section>`;
+        <div class="row" style="margin-top:12px"><button class="btn mini" id="plan3">Fazer com os conteúdos que ainda não estudou</button><span class="muted crh-peq">Clique em um dia do calendário para abri-lo.</span></div></section>`;
   c.querySelector('#ma').onclick = () => { mesSel = new Date(prim.getFullYear(), prim.getMonth() - 1, 1); redesenhar(); };
   c.querySelector('#mp').onclick = () => { mesSel = new Date(prim.getFullYear(), prim.getMonth() + 1, 1); redesenhar(); };
   c.querySelector('#mh').onclick = () => { mesSel = null; diaCal = null; redesenhar(); };
@@ -233,8 +233,8 @@ function reorganizar3(redesenhar) {
   const cfg = { inicio: iso(hoje()), prova: ed.data_prova || pl.prova || '', dias: [0, 1, 2, 3, 4], horas: pl.horas || 3, porDia: 3, revDia: -1, retaFinal: pl.retaFinal !== false,
     nivel: Object.fromEntries(todas.map((m) => [m.id, pl.nivel?.[m.id] || 'normal'])), prio: pl.prio || [] };
   const pend = S.tarefas.filter((t) => !t.concluido && dtar(t) >= iso(hoje())).length;
-  modal(`<h3>Reorganizar o cronograma</h3>
-    <p>De hoje em diante: <b>3 matérias por dia, de segunda a sexta</b>, sem sábado e domingo. Os ${pend} blocos futuros ainda não feitos serão refeitos; o que você já concluiu fica como está.</p>
+  modal(`<h3>Fazer com os conteúdos que ainda não estudou</h3>
+    <p>De hoje em diante: <b>só 3 conteúdos por dia, de segunda a sexta</b>. Ficam de fora tudo o que você já estudou (assunto marcado, lido no Conteúdo programático ou com os blocos concluídos), então não começa do zero. Os ${pend} blocos futuros ainda não feitos serão refeitos.</p>
     <p>${faltam.length ? `Matérias que estavam faltando e entram agora (${faltam.length}):<br><b>${faltam.map((m) => esc(m.nome)).join(' · ')}</b>` : 'Todas as matérias do curso já tinham blocos; todas continuam no plano.'}</p>
     <p class="muted crh-peq">As ${todas.length} matérias do curso entram no rodízio. As revisões agendadas para sábado deixam de existir neste plano.</p>
     <div class="row"><button class="btn" id="ok3">Reorganizar agora</button><button class="btn sec" id="no3">Cancelar</button></div><div id="st3" class="muted crh-peq"></div>`, {
@@ -242,8 +242,8 @@ function reorganizar3(redesenhar) {
       m.querySelector('#no3').onclick = close;
       m.querySelector('#ok3').onclick = async () => {
         const b = m.querySelector('#ok3'); b.disabled = true;
-        try { await salvarPlano(c, cfg, todas, ed, (t) => { m.querySelector('#st3').textContent = t; }, { modo: 'refazer', conhecidas: todas.map((x) => x.id), excluidas: [], foraDoCurso: pl.foraDoCurso || '' });
-          close(); toast('Cronograma reorganizado: 3 matérias por dia, de segunda a sexta.'); location.hash = '#/calendario?aba=calendario'; redesenhar();
+        try { await salvarPlano(c, cfg, todas, ed, (t) => { m.querySelector('#st3').textContent = t; }, { modo: 'refazer', conhecidas: todas.map((x) => x.id), excluidas: [], foraDoCurso: pl.foraDoCurso || '', pularFinalizados: true });
+          close(); toast('Pronto: 3 conteúdos por dia, de segunda a sexta, só com o que falta estudar.'); location.hash = '#/calendario?aba=calendario'; redesenhar();
         } catch (e) { console.error(e); b.disabled = false; toast(e.message, 'erro'); }
       };
     },

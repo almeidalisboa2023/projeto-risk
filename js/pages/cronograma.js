@@ -205,7 +205,7 @@ async function lotes(tabela, linhas, st, rot) {
 // modo: 'refazer' (apaga os blocos pendentes da data de início em diante), 'reiniciar' (apaga todos os pendentes,
 // inclusive os atrasados) ou 'zerar' (apaga todo o calendário e desmarca tudo, no edital e no conteúdo programático).
 // foraDoCurso: 'historico' guarda como "fora do edital" os tópicos que não estão na lista do curso.
-export async function salvarPlano(c, cfg, mats, meu, st = () => {}, { modo = 'refazer', foraDoCurso = '', conhecidas = null, excluidas = [] } = {}) {
+export async function salvarPlano(c, cfg, mats, meu, st = () => {}, { modo = 'refazer', foraDoCurso = '', conhecidas = null, excluidas = [], pularFinalizados = false } = {}) {
   const banca = minhaBanca() || null;
   const fmt = (banca?.formato || (c.banca === 'cebraspe' ? 'ce' : 'me')) === 'ce' ? 'certo_errado' : 'multipla_escolha';
   let ed = meu;
@@ -255,6 +255,8 @@ export async function salvarPlano(c, cfg, mats, meu, st = () => {}, { modo = 're
   const estudadas = [];
   for (const t of ficam) { const tp = topPorId.get(t.topico_id); if (!tp || /^revis/i.test(t.origem || '') || /^revis/i.test(t.topico || '')) continue; const k = tp.materia + '|' + tp.topico; jaVistos.set(k, (jaVistos.get(k) || 0) + 1); estudadas.push({ data: dataDe(t), materia: tp.materia, topico: tp.topico, mid: mats.find((m) => m.nome === tp.materia)?.id }); }
   for (const tp of mapa.values()) if (tp.concluido) jaVistos.set(tp.materia + '|' + tp.topico, 99);
+  // só o que ainda não foi estudado: tópico marcado, lido no conteúdo programático ou com todos os blocos feitos
+  if (pularFinalizados) { const { finalizados } = await import('../progresso.js'); const fin = finalizados([...mapa.values()].filter((t) => !t.fora_do_edital)); for (const tp of mapa.values()) if (fin.has(tp.id)) jaVistos.set(tp.materia + '|' + tp.topico, 99); }
   st('Distribuindo os assuntos…');
   const r = gerarPlano(cfg, mats, { edInicio: ed.data_inicio, jaVistos, tarefasAntigas: estudadas.sort((a, b) => a.data.localeCompare(b.data)) });
   const ordemBase = {}; for (const t of ficam) { const k = t.semana + '|' + t.dia; ordemBase[k] = Math.max(ordemBase[k] ?? -1, t.ordem ?? 0); }
