@@ -2322,3 +2322,6 @@ td.rq-t { white-space: nowrap; } td.rq-t .btn { margin-left: 8px; }
   .crh-cel { min-height: 56px; } .crh-cb { display: none; } .crh-cel small { font-size: 10px; }
   .crh-bl { flex-direction: column; align-items: stretch; }
 }
+
+.crh-bl-a { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; justify-content: flex-end; }
+.crh-tm { font: 700 14px var(--mono); color: var(--verde); }

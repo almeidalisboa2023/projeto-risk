@@ -56,6 +56,30 @@ function desenhar(el) {
 }
 function contaRev() { const n = S.tarefas.filter((t) => !t.concluido && ehRevisao(t) && dtar(t) <= iso(hoje())).length; return n ? ` <span class="crh-n">${n}</span>` : ''; }
 
+// ---------- cronômetro do bloco ----------
+let relogio = null;
+function cronoBotoes(t) {
+  const c = crono.atual(), meu = c && c.id === t.id;
+  if (!meu) return `<button class="btn sec mini" data-cr="ini" data-id="${t.id}" title="Cronometrar este bloco">▶ Cronômetro</button>`;
+  return `<span class="crh-tm" data-tm="${t.id}">${crono.fmt(crono.decorrido(c))}</span><button class="btn sec mini" data-cr="pausa">${c.pausado ? '▶ Continuar' : '⏸ Pausar'}</button><button class="btn sec mini" data-cr="para">■ Parar</button>`;
+}
+function ligarCrono(c, redesenhar) {
+  clearInterval(relogio);
+  c.querySelectorAll('[data-cr]').forEach((b) => (b.onclick = async () => {
+    try {
+      if (b.dataset.cr === 'ini') { const t = S.tarefas.find((x) => x.id === b.dataset.id); await crono.iniciar(t); }
+      else if (b.dataset.cr === 'pausa') crono.pausar();
+      else await crono.parar();
+      redesenhar();
+    } catch (e) { toast(e.message, 'erro'); }
+  }));
+  if (c.querySelector('[data-tm]')) relogio = setInterval(() => {
+    const x = c.querySelector('[data-tm]'), cur = crono.atual();
+    if (!x || !document.body.contains(x) || !cur) return clearInterval(relogio);
+    x.textContent = crono.fmt(crono.decorrido(cur));
+  }, 1000);
+}
+
 // ---------- um bloco ----------
 function linhaBloco(t, hojeISO) {
   const tp = S.topicos.find((x) => x.id === t.topico_id);
@@ -66,9 +90,10 @@ function linhaBloco(t, hojeISO) {
   return `<div class="crh-bl ${t.concluido ? 'feito' : ''} ${atras ? 'atraso' : ''}" data-id="${t.id}" style="--c:${lt?.mat?.cor || '#8a8f98'}">
     <div class="crh-bl-c"><div class="crh-bl-m"><span class="crh-tag ${tipoB !== 'Estudo' ? 'rev' : ''}">${tipoB}</span> ${esc(t.materia)}${atras ? ` <span class="crh-atr">atrasado · ${ddmm(parseISO(dtar(t)))}</span>` : ''}</div>
       <div class="crh-bl-t">${esc(tituloBloco(t))}</div><div class="crh-chips">${chips}${t.previsto ? `<span class="crh-prev">${fmtMin(t.previsto)}</span>` : ''}</div></div>
-    <button class="btn mini ${t.concluido ? 'sec' : ''}" data-reg="${t.id}">${t.concluido ? '✓ Feito' : 'REGISTRAR'}</button></div>`;
+    <div class="crh-bl-a">${t.concluido ? '' : cronoBotoes(t)}<button class="btn mini ${t.concluido ? 'sec' : ''}" data-reg="${t.id}">${t.concluido ? '✓ Feito' : 'REGISTRAR'}</button></div></div>`;
 }
 function ligarBlocos(c, redesenhar) {
+  ligarCrono(c, redesenhar);
   c.querySelectorAll('[data-reg]').forEach((b) => (b.onclick = async () => {
     const t = S.tarefas.find((x) => x.id === b.dataset.reg); if (!t) return;
     try {
