@@ -14,6 +14,12 @@ import { blocosMistos, blocoMisto, separarBloco, separarTodos } from '../separar
 
 let semanaSel = null, diaSel = null, visao = 'semana', mesSel = null, edSel = null;
 
+// Abre o dia escolhido (usado pelo calendário em abas)
+export function abrirDia(d) {
+  const ed = S.edital; if (!ed) return;
+  edSel = ed.id + ed.data_inicio; semanaSel = semanaDe(ed.data_inicio, d); diaSel = idxDia(d); visao = 'semana';
+}
+
 export async function render(el, q) {
   const ed = S.edital;
   const curso = cursoDoCronograma();
@@ -50,7 +56,7 @@ export async function render(el, q) {
     <div class="cal-topo">
       <div><div class="mono up">Semana ${semanaSel}${semanaSel === semAtual ? ' · atual' : ''} · ${ini.getDate()} ${mesCurto(ini)} a ${fimSem.getDate()} ${mesCurto(fimSem)}</div>
         <h1 class="cal-tit">${esc(tituloDia.charAt(0).toUpperCase() + tituloDia.slice(1))}</h1></div>
-      <div class="cal-acoes"><div class="cal-seg"><button class="on">Semana</button><button id="vmes">Mês</button></div>
+      <div class="cal-acoes"><a class="btn sec mini" href="#/calendario?aba=calendario">‹ Calendário</a><div class="cal-seg"><button class="on">Semana</button><button id="vmes">Mês</button></div>
         ${curso || S.profile?.role === 'admin' ? '<a class="btn sec mini" href="#/calendario?reiniciar=1">Reiniciar cronograma</a>' : ''}
         <button class="btn sec mini ${nAtr ? 'cal-atr' : ''}" id="atr">${nAtr ? `${nAtr} atrasado${nAtr > 1 ? 's' : ''}: reorganizar` : 'Reorganizar'}</button></div>
     </div>
@@ -71,7 +77,7 @@ export async function render(el, q) {
     <div class="cal-rodape"><button class="linkbtn" id="add">+ Adicionar matéria neste dia</button><button class="linkbtn" id="semana">Ver semana inteira</button><button class="linkbtn" id="incluir">Incluir semana</button>${daSemana.length ? '<button class="linkbtn" data-g="1">Completar semana automaticamente</button>' : ''}</div>
   </div>`;
 
-  el.querySelector('#vmes').onclick = () => { visao = 'mes'; mesSel = null; render(el); };
+  el.querySelector('#vmes').onclick = () => { location.hash = '#/calendario?aba=calendario'; };
   el.querySelector('#atr').onclick = () => corrigirAtrasos(() => render(el));
   el.querySelector('#ant').onclick = () => { semanaSel--; render(el); };
   el.querySelector('#prox').onclick = () => { semanaSel++; render(el); };

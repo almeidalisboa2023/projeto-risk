@@ -9,6 +9,8 @@ import { fmtMin } from '../crono.js';
 import * as crono from '../crono.js';
 import { cursoDoCronograma, convite } from './cronograma.js';
 import * as calendario from './calendario.js';
+import { materiasDoPlano, salvarPlano, gerarPlano } from './cronograma.js';
+import { modal } from '../ui.js';
 import * as edital from './edital.js';
 
 const ABAS = [['cronograma', 'Cronograma'], ['revisoes', 'Revisões'], ['historico', 'Histórico'], ['calendario', 'Calendário'], ['edital', 'Edital']];
@@ -100,10 +102,11 @@ function abaCrono(c, redesenhar) {
       <button class="linkbtn" data-ir="calendario">Ver calendário</button></div>
       <div class="crh-leg"><i class="f"></i>Concluído <i></i>Programado</div>
       <div class="crh-sem">${dias.map((d, i) => { const ts = S.tarefas.filter((t) => dtar(t) === iso(d)).sort((a, b) => (a.ordem ?? 0) - (b.ordem ?? 0)); const f = ts.filter((t) => t.concluido).length;
-        return `<div class="crh-d ${iso(d) === hI ? 'hoje' : ''}"><div class="crh-d-h"><b>${DIAS_CURTO[i].toUpperCase()}</b> ${ddmm(d)}${iso(d) === hI ? ' <em>HOJE</em>' : ''}<span class="sp"></span><small>${f}/${ts.length}</small></div>
+        return `<div class="crh-d ${iso(d) === hI ? 'hoje' : ''}" data-abrir="${iso(d)}" role="button" tabindex="0"><div class="crh-d-h"><b>${DIAS_CURTO[i].toUpperCase()}</b> ${ddmm(d)}${iso(d) === hI ? ' <em>HOJE</em>' : ''}<span class="sp"></span><small>${f}/${ts.length}</small></div>
           ${ts.map((t) => `<div class="crh-d-b ${t.concluido ? 'f' : ''}" title="${esc(t.topico)}"><i></i><span><b>${esc(t.materia)}</b>${esc(tituloBloco(t))}</span></div>`).join('') || '<small class="muted">—</small>'}</div>`; }).join('')}</div></section>`;
   ligarBlocos(c, redesenhar);
   c.querySelectorAll('[data-ir]').forEach((b) => (b.onclick = () => { aba = b.dataset.ir; redesenhar(); }));
+  c.querySelectorAll('[data-abrir]').forEach((b) => (b.onclick = () => irDia(b.dataset.abrir)));
   c.querySelector('#sa').onclick = () => { semOff--; redesenhar(); };
   c.querySelector('#sp').onclick = () => { semOff++; redesenhar(); };
   const go = (fn) => async () => { const m = await import('./montar-semana.js'); fn(m); };
@@ -200,20 +203,49 @@ function abaCal(c, redesenhar) {
   for (let d = new Date(ini); d <= fim; d = addDias(d, 1)) {
     const k = iso(d), ts = por.get(k) || [], f = ts.filter((t) => t.concluido).length;
     const cls = !ts.length ? '' : f === ts.length ? 'ok' : f ? 'parcial' : k < hI ? 'atraso' : 'prog';
-    cel += `<button class="crh-cel ${d.getMonth() !== prim.getMonth() ? 'fora' : ''} ${k === hI ? 'hoje' : ''} ${k === diaCal ? 'sel' : ''} ${cls}" data-k="${k}"><span class="n">${d.getDate()}${k === hI ? ' <em>HOJE</em>' : ''}</span>${ts.slice(0, 3).map((t) => `<span class="crh-cb ${t.concluido ? 'f' : ''}">${esc(t.materia)}</span>`).join('')}${ts.length > 3 ? `<small>+${ts.length - 3}</small>` : ''}</button>`;
+    cel += `<button class="crh-cel ${d.getMonth() !== prim.getMonth() ? 'fora' : ''} ${k === hI ? 'hoje' : ''} ${k === diaCal ? 'sel' : ''} ${cls}" data-k="${k}"><span class="n">${d.getDate()}${k === hI ? ' <em>HOJE</em>' : ''}</span>${ts.slice(0, 3).map((t) => `<span class="crh-cb ${t.concluido ? 'f' : ''}">${t.concluido ? '✓ ' : ''}${esc(t.materia)}</span>`).join('')}${ts.length > 3 ? `<small>+${ts.length - 3}</small>` : ''}</button>`;
   }
   const doMes = [...por].filter(([k]) => k.slice(0, 7) === iso(prim).slice(0, 7)).flatMap(([, v]) => v), fm = doMes.filter((t) => t.concluido).length;
-  const dd = (por.get(diaCal) || []).sort((a, b) => (a.ordem ?? 0) - (b.ordem ?? 0));
-  c.innerHTML = `<section class="card"><div class="row"><h3 style="margin:0;text-transform:capitalize">${esc(nome)}</h3><span class="sp"></span><button class="btn sec mini" id="ma">‹ Mês anterior</button><button class="btn sec mini" id="mh">Hoje</button><button class="btn sec mini" id="mp">Próximo mês ›</button></div>
+    c.innerHTML = `<section class="card"><div class="row"><h3 style="margin:0;text-transform:capitalize">${esc(nome)}</h3><span class="sp"></span><button class="btn sec mini" id="ma">‹ Mês anterior</button><button class="btn sec mini" id="mh">Hoje</button><button class="btn sec mini" id="mp">Próximo mês ›</button></div>
     <div class="crh-leg"><i class="f"></i>Concluído <i class="pa"></i>Parcial <i></i>Programado</div>
     <div class="crh-mes">${DIAS_CURTO.map((d) => `<div class="cab">${d}</div>`).join('')}${cel}</div></section>
-    <div class="crh-2" style="margin-top:12px"><section class="card"><h3 style="margin:0 0 6px">Dia ${parseISO(diaCal).toLocaleDateString('pt-BR')}</h3>
-      <div class="crh-lista">${dd.map((t) => linhaBloco(t, hI)).join('') || '<p class="muted">Nenhum bloco neste dia.</p>'}</div></section>
-      <section class="card"><h3 style="margin:0 0 6px">Resumo do mês</h3><div class="crh-rm"><span>Itens de estudo</span><b>${doMes.length}</b><span>Concluídos</span><b>${fm}</b><span>Pendentes</span><b>${doMes.length - fm}</b></div>
-        <div class="bar"><div class="bar-in" style="width:${pct(fm, doMes.length) || 0}%"></div></div></section></div>`;
+    <section class="card" style="margin-top:12px"><h3 style="margin:0 0 6px">Resumo do mês</h3><div class="crh-rm"><span>Itens de estudo</span><b>${doMes.length}</b><span>Concluídos</span><b>${fm}</b><span>Pendentes</span><b>${doMes.length - fm}</b></div>
+        <div class="bar"><div class="bar-in" style="width:${pct(fm, doMes.length) || 0}%"></div></div>
+        <div class="row" style="margin-top:12px"><button class="btn mini" id="plan3">Reorganizar: 3 matérias por dia (seg–sex)</button><span class="muted crh-peq">Clique em um dia do calendário para abri-lo.</span></div></section>`;
   c.querySelector('#ma').onclick = () => { mesSel = new Date(prim.getFullYear(), prim.getMonth() - 1, 1); redesenhar(); };
   c.querySelector('#mp').onclick = () => { mesSel = new Date(prim.getFullYear(), prim.getMonth() + 1, 1); redesenhar(); };
   c.querySelector('#mh').onclick = () => { mesSel = null; diaCal = null; redesenhar(); };
-  c.querySelectorAll('.crh-cel').forEach((b) => (b.onclick = () => { diaCal = b.dataset.k; redesenhar(); }));
+  c.querySelectorAll('.crh-cel').forEach((b) => (b.onclick = () => irDia(b.dataset.k)));
+  c.querySelector('#plan3').onclick = () => reorganizar3(redesenhar);
   ligarBlocos(c, redesenhar);
+}
+
+function irDia(k) { calendario.abrirDia(parseISO(k)); location.hash = '#/calendario?vista=dia&d=' + k; }
+
+// ---------- reorganizar: 3 matérias por dia, segunda a sexta, incluindo as que faltam ----------
+function reorganizar3(redesenhar) {
+  const ed = S.edital, c = cursoDoCronograma();
+  if (!c || !ed) return toast('Seu curso ainda não foi definido.', 'erro');
+  const todas = materiasDoPlano(c);
+  const comBloco = new Set(S.tarefas.map((t) => (t.materia || '').toLowerCase()));
+  const faltam = todas.filter((m) => !comBloco.has(m.nome.toLowerCase()));
+  const pl = ed.plano || {};
+  const cfg = { inicio: iso(hoje()), prova: ed.data_prova || pl.prova || '', dias: [0, 1, 2, 3, 4], horas: pl.horas || 3, porDia: 3, revDia: -1, retaFinal: pl.retaFinal !== false,
+    nivel: Object.fromEntries(todas.map((m) => [m.id, pl.nivel?.[m.id] || 'normal'])), prio: pl.prio || [] };
+  const pend = S.tarefas.filter((t) => !t.concluido && dtar(t) >= iso(hoje())).length;
+  modal(`<h3>Reorganizar o cronograma</h3>
+    <p>De hoje em diante: <b>3 matérias por dia, de segunda a sexta</b>, sem sábado e domingo. Os ${pend} blocos futuros ainda não feitos serão refeitos; o que você já concluiu fica como está.</p>
+    <p>${faltam.length ? `Matérias que estavam faltando e entram agora (${faltam.length}):<br><b>${faltam.map((m) => esc(m.nome)).join(' · ')}</b>` : 'Todas as matérias do curso já tinham blocos; todas continuam no plano.'}</p>
+    <p class="muted crh-peq">As ${todas.length} matérias do curso entram no rodízio. As revisões agendadas para sábado deixam de existir neste plano.</p>
+    <div class="row"><button class="btn" id="ok3">Reorganizar agora</button><button class="btn sec" id="no3">Cancelar</button></div><div id="st3" class="muted crh-peq"></div>`, {
+    onMount: (m, close) => {
+      m.querySelector('#no3').onclick = close;
+      m.querySelector('#ok3').onclick = async () => {
+        const b = m.querySelector('#ok3'); b.disabled = true;
+        try { await salvarPlano(c, cfg, todas, ed, (t) => { m.querySelector('#st3').textContent = t; }, { modo: 'refazer', conhecidas: todas.map((x) => x.id), excluidas: [], foraDoCurso: pl.foraDoCurso || '' });
+          close(); toast('Cronograma reorganizado: 3 matérias por dia, de segunda a sexta.'); location.hash = '#/calendario?aba=calendario'; redesenhar();
+        } catch (e) { console.error(e); b.disabled = false; toast(e.message, 'erro'); }
+      };
+    },
+  });
 }
