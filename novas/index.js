@@ -1,0 +1,27 @@
+// Matérias novas dos cursos (geradas). A ordem aqui é a ordem do quadro.
+import civil from './civil.js';
+import processo_civil from './processo-civil.js';
+import trabalho from './trabalho.js';
+import previdenciario from './previdenciario.js';
+import financeiro from './financeiro.js';
+import ambiental_urbanistico from './ambiental-urbanistico.js';
+import prf_multimodal from './prf-multimodal.js';
+import extravagante from './extravagante.js';
+import redacao from './redacao.js';
+import informatica from './informatica.js';
+import direitos_humanos from './direitos-humanos.js';
+import medicina_legal from './medicina-legal.js';
+import criminologia from './criminologia.js';
+import fisica from './fisica.js';
+import geopolitica from './geopolitica.js';
+import lingua_estrangeira from './lingua-estrangeira.js';
+import redacao_interativa from './redacao-interativa.js';
+import constituicao_supremo from './constituicao-supremo.js';
+import resolucoes_ctb from './resolucoes-ctb.js';
+import etica_cidadania from './etica-cidadania.js';
+import lei_organica_pcmg from './lei-organica-pcmg.js';
+import literatura from './literatura.js';
+import pjsc from './pjsc.js';
+import administracao from './administracao.js';
+import mpes from './mpes.js';
+export const NOVAS = [civil, processo_civil, trabalho, previdenciario, financeiro, ambiental_urbanistico, prf_multimodal, extravagante, redacao, informatica, direitos_humanos, medicina_legal, criminologia, fisica, geopolitica, lingua_estrangeira, redacao_interativa, constituicao_supremo, resolucoes_ctb, etica_cidadania, lei_organica_pcmg, literatura, pjsc, administracao, mpes];
