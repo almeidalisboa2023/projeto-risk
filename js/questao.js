@@ -138,7 +138,9 @@ export function htmlGabarito(q, ok, marcada) {
     const nota = Array.isArray(q.n) ? String(q.n[m] || '').trim() : '';
     partes.push(`<p class="lt-gx lt-gsua">Você marcou a <b>${LETRA[m]}</b> (“${esc(corta(q.alts[m]))}”). ${nota ? esc(nota) : 'Ela parece certa à primeira vista, mas não é o que a regra diz: compare com a correta, palavra por palavra.'}</p>`);
   }
-  if (me && Array.isArray(q.n) && q.n.some((t) => String(t || '').trim())) {
+  if (me && Array.isArray(q.n) && q.n.length === q.alts.length && q.n.every((t) => /^Alternativa [A-E] - (Correta|Incorreta)\./.test(String(t || '').trim()))) {
+    partes.push(`<div class="lt-gs"><b>Vejamos a análise das assertivas:</b><ul class="lt-gn">${q.alts.map((t, k) => { const nt = String(q.n[k] || '').trim(); return `<li class="${k === r ? 'ok' : ''}">${esc(nt)}</li>`; }).join('')}</ul><p class="lt-gx"><b>Portanto, o gabarito é a alternativa ${LETRA[r]}.</b></p></div>`);
+  } else if (me && Array.isArray(q.n) && q.n.some((t) => String(t || '').trim())) {
     partes.push(`<div class="lt-gs"><b>${um(OUTRAS, h >>> 5)}</b><ul class="lt-gn">${q.alts.map((t, k) => { const nt = String(q.n[k] || '').trim(); return `<li class="${k === r ? 'ok' : ''}"><b>${LETRA[k]}</b> ${k === r ? '✔' : '✘'} ${nt ? esc(nt) : esc(corta(t, 120))}</li>`; }).join('')}</ul></div>`);
   }
   // 5b) aplicação prática: caso concreto ou fictício (só aparece quando existe um exemplo útil)
