@@ -9,9 +9,15 @@ export async function render(el) {
   const ed = S.edital;
   if (!ed) { el.innerHTML = `<div class="card"><h2>Registrar questões</h2><p class="muted">Cadastre um edital primeiro (menu Edital).</p></div>`; return; }
   const val = topicosValidos();
-  const materias = [...new Set(val.map((t) => t.materia).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'pt'));
   const topById = new Map(S.topicos.map((t) => [t.id, t]));
   const logs = S.logs.filter((l) => !l.edital_id || l.edital_id === ed.id).slice().sort((a, b) => String(b.data).localeCompare(String(a.data)));
+  // Matérias do edital + as que você mesmo criou em "Nova matéria" (ficam salvas nos registros)
+  const doEdital = [...new Set(val.map((t) => t.materia).filter(Boolean))];
+  const chave = (m) => String(m).trim().toLowerCase();
+  const vistas = new Set(doEdital.map(chave));
+  const proprias = [];
+  for (const l of logs) { const m = l.topico_id ? null : (l.materia || '').trim(); if (m && !vistas.has(chave(m))) { vistas.add(chave(m)); proprias.push(m); } }
+  const materias = [...doEdital, ...proprias].sort((a, b) => a.localeCompare(b, 'pt'));
   const feitas = logs.reduce((x, l) => x + (l.feitas || 0), 0), acertos = logs.reduce((x, l) => x + (l.acertos || 0), 0);
   const pTot = pct(acertos, feitas);
   const h = iso(hoje());
@@ -31,7 +37,8 @@ export async function render(el) {
   <div class="card" style="margin-top:16px">
     <h3 style="margin-top:0">Novo registro</h3>
     <div class="g2">
-      <label>Matéria<select id="rqM"><option value="">Escolha a matéria…</option>${materias.map((m) => `<option>${esc(m)}</option>`).join('')}</select></label>
+      <label>Matéria<select id="rqM"><option value="">Escolha a matéria…</option>${materias.map((m) => `<option>${esc(m)}</option>`).join('')}<option value="__nova__">＋ Nova matéria…</option></select>
+        <input id="rqN" type="text" maxlength="60" placeholder="Digite o nome da nova matéria" style="display:none;margin-top:6px"></label>
       <label>Assunto (opcional)<select id="rqT"><option value="">— matéria inteira —</option></select></label>
     </div>
     <div class="g4" style="margin-top:8px;align-items:end">
@@ -52,7 +59,10 @@ export async function render(el) {
 
   const $ = (id) => el.querySelector('#' + id);
   $('rqM').onchange = () => {
-    const ts = val.filter((t) => t.materia === $('rqM').value);
+    const nova = $('rqM').value === '__nova__';
+    $('rqN').style.display = nova ? '' : 'none';
+    if (nova) $('rqN').focus();
+    const ts = nova ? [] : val.filter((t) => t.materia === $('rqM').value);
     $('rqT').innerHTML = `<option value="">— matéria inteira —</option>` + ts.map((t) => `<option value="${esc(t.id)}">${esc(t.topico)}</option>`).join('');
   };
   const atualizaP = () => {
@@ -63,7 +73,13 @@ export async function render(el) {
   };
   $('rqF').oninput = atualizaP; $('rqA').oninput = atualizaP;
   $('rqS').onclick = async () => {
-    const materia = $('rqM').value, f = Number($('rqF').value), a = Number($('rqA').value), data = $('rqD').value || h;
+    let materia = $('rqM').value;
+    if (materia === '__nova__') {
+      materia = $('rqN').value.trim().replace(/\s+/g, ' ');
+      if (!materia) return toast('Digite o nome da nova matéria.', 'erro');
+      materia = materias.find((m) => chave(m) === chave(materia)) || materia; // reaproveita se já existir
+    }
+    const f = Number($('rqF').value), a = Number($('rqA').value), data = $('rqD').value || h;
     const minutos = (Number($('rqH').value) || 0) * 60 + (Number($('rqMin').value) || 0);
     if (minutos < 0 || minutos > 24 * 60) return toast('O tempo deve ficar entre 0 e 24 horas.', 'erro');
     if (!materia) return toast('Escolha a matéria.', 'erro');
