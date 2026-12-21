@@ -56,7 +56,7 @@ export async function carregarHistorico(ctx) {
 export function seloHistorico(ctx, q) {
   const h = ctx.hist?.get(chaveDe(ctx, q)); if (!h) return '';
   const d = h.atualizado_em ? new Date(h.atualizado_em).toLocaleDateString('pt-BR') : '';
-  const dt = d ? `<span class="qx-data" title="Última resposta">📅 ${d}</span>` : '';
+  const dt = d ? `<span class="qx-data" title="Última resposta">${d}</span>` : '';
   return h.acertou ? `<span class="lt-hist ok" title="${h.acertos || 1} de ${h.tentativas || 1} acertos">✔ Acertou</span>${dt}`
     : `<span class="lt-hist erro" title="${h.acertos || 0} de ${h.tentativas || 1} acertos">✖ Errou</span>${dt}`;
 }
@@ -95,7 +95,7 @@ const ABRE_ERRO = ['Calma, essa derruba muita gente. Vem comigo que eu te mostro
 const POR_QUE = ['E por quê?', 'Vamos ao motivo:', 'Pensa comigo:', 'O raciocínio é este:', 'Repara no detalhe:', 'Olha o que a lei diz:'];
 const ERRADO_PORQUE = ['O erro do item está aqui:', 'Onde está a pegadinha?', 'O que deixa o item errado é isto:', 'A banca trocou um detalhe:'];
 const OUTRAS = ['E as outras alternativas? Olha por que cada uma cai:', 'Agora vamos olhar as outras, porque a banca pode cobrar qualquer uma delas:', 'Bora passar pelas demais, uma por uma:'];
-const FECHO = ['📌 Pra levar pra prova:', '📌 Anota aí:', '📌 Resumindo em uma frase:'];
+const FECHO = ['Pra levar pra prova:', 'Anota aí:', 'Resumindo em uma frase:'];
 const msg = (t, cls = '') => t ? `<div class="lt-msg ${cls}"><div class="lt-bal">${t}</div></div>` : '';
 const corta = (t, n = 140) => { t = String(t ?? ''); return t.length > n ? t.slice(0, n - 1) + '…' : t; };
 
@@ -113,7 +113,7 @@ export function htmlGabarito(q, ok, marcada) {
   const gabTxt0 = me ? `letra ${LETRA[r]}` : (q.c ? 'CERTO' : 'ERRADO');
   partes.push(`<div class="lt-res ${ok ? 'ok' : 'erro'}"><b>${ok ? 'Você acertou' : 'Você errou'}</b><span>Gabarito: <em>${gabTxt0}</em></span></div>`);
   // 1) veredito do item
-  const ver = me ? `LETRA ${LETRA[r]}!` : (q.c ? '✅ CERTO!' : '❌ ERRADO!');
+  const ver = me ? `LETRA ${LETRA[r]}!` : (q.c ? '✓ CERTO!' : '✕ ERRADO!');
   if (me) partes.push(`<p class="lt-gx">A resposta é a letra <b>${LETRA[r]}</b>: “${esc(corta(q.alts[r], 260))}”.</p>`);
   // 2) explicação curta: fala do professor + explicação (sem repetir)
   let base = q.rlm || q.fis ? '' : x || (!prof ? e : '');
@@ -129,9 +129,9 @@ export function htmlGabarito(q, ok, marcada) {
   // 3) vamos entender
   const ent = lista(q.v);
   if (ent.length) partes.push(`<div class="lt-gs lt-gpq"><div><b>Vamos entender</b>${ul(ent)}</div></div>`);
-  if (pg) partes.push(`<p class="lt-gx lt-gpeg">⚠️ <b>Pegadinha:</b> ${esc(pg)}</p>`);
+  if (pg) partes.push(`<p class="lt-gx lt-gpeg"><b>Pegadinha:</b> ${esc(pg)}</p>`);
   // 4) desenho
-  if (q.d) { const f = figura(q.d, q.dl); if (f) partes.push(`<div class="lt-gs"><b>🖍 Veja no desenho:</b>${f}</div>`); }
+  if (q.d) { const f = figura(q.d, q.dl); if (f) partes.push(`<div class="lt-gs"><b>Veja no desenho:</b>${f}</div>`); }
   // 5) quem errou a múltipla escolha + comentário de cada alternativa
   const m = marcada === undefined || marcada === null || marcada === '' ? -1 : Number(marcada);
   if (me && !ok && m >= 0 && m < q.alts.length && m !== r) {
@@ -145,7 +145,7 @@ export function htmlGabarito(q, ok, marcada) {
   }
   // 5b) aplicação prática: caso concreto ou fictício (só aparece quando existe um exemplo útil)
   const ex = String(q.ex || '').trim().replace(/^caso\s*:\s*/i, '');
-  if (ex) partes.push(`<div class="lt-gs lt-gap"><div><b>🧩 Aplicação prática</b><p class="lt-gx">${esc(ex)}</p></div></div>`);
+  if (ex) partes.push(`<div class="lt-gs lt-gap"><div><b>Aplicação prática</b><p class="lt-gx">${esc(ex)}</p></div></div>`);
   // 6) bizu
   const biz = lista(q.b);
   if (!biz.length && e && (x || prof)) biz.push(e);
@@ -155,7 +155,7 @@ export function htmlGabarito(q, ok, marcada) {
   if (q.rlm && !pp && (x || e)) partes.splice(1, 0, `<p class="lt-gx">${esc(x || e)}</p>`);
   if (q.fis) { try { pp = resolucaoFisica(q); } catch { pp = ''; } if (!pp && (x || e)) partes.splice(1, 0, `<p class="lt-gx">${esc(x || e)}</p>`); }
   // 7) gabarito final
-  if (q.f || (e && biz[0] !== e)) partes.push(`<p class="lt-gfim"><small>📖 ${esc(corta(q.f || e, 200))}</small></p>`);
+  if (q.f || (e && biz[0] !== e)) partes.push(`<p class="lt-gfim"><small>${esc(corta(q.f || e, 200))}</small></p>`);
   return `<div class="lt-gab lt-gab2">${partes.join('')}${pp}</div>`;
 }
 
@@ -171,16 +171,25 @@ if (typeof document !== 'undefined' && !window.__ltRisca) {
 }
 
 // ---------- uma questão interativa (usada dentro do texto) ----------
-export function htmlQuestao(q, ctx, n = '') {
+// ---------- cartão de questão no estilo "banco de questões" ----------
+// Código Q estável (vem do enunciado), caminho Disciplina -> Assunto, banca e ano, alternativas com a letra em caixa,
+// botão RESPONDER (marca a alternativa, depois confirma) e barra de ações no rodapé.
+export const codigoQ = (q) => 'Q' + String(100000 + (hash(q.p) % 900000));
+const anoDe = (o) => (String(o || '').match(/\b(19|20)\d\d\b/) || [''])[0];
+const bancaDe = (o) => { const t = String(o || '').trim(); if (!t || /^R\.?I\.?S\.?K/i.test(t)) return 'R.I.S.K Inéditas'; return t.replace(/\s*[·\-–]\s*(item|questão|questao)\s*\d+\s*$/i, '').split(/\s*[·|]\s*/)[0]; };
+export function htmlQuestao(q, ctx, n = '', extra = '') {
   const op = q.alts
-    ? `<div class="lt-alts">${q.alts.map((t, k) => `<div class="lt-altw"><button type="button" class="lt-risca" title="Riscar a alternativa ${LETRA[k]}" aria-label="Riscar a alternativa ${LETRA[k]}">✏️</button><button class="lt-alt" data-r="${k}"><b>${LETRA[k]}</b> <span class="lt-alt-t">${esc(t)}</span></button></div>`).join('')}</div>`
-    : `<div class="row"><button class="btn sec mini" data-r="1">Certo</button><button class="btn sec mini" data-r="0">Errado</button></div>`;
+    ? `<div class="lt-alts">${q.alts.map((t, k) => `<div class="lt-altw"><button type="button" class="lt-risca" title="Riscar a alternativa ${LETRA[k]}" aria-label="Riscar a alternativa ${LETRA[k]}">&#9998;</button><button class="lt-alt" data-r="${k}"><b>${LETRA[k]}</b> <span class="lt-alt-t">${esc(t)}</span></button></div>`).join('')}</div>`
+    : `<div class="lt-alts lt-alts-ce"><div class="lt-altw"><button type="button" class="lt-alt" data-r="1"><b>C</b> <span class="lt-alt-t">Certo</span></button></div><div class="lt-altw"><button type="button" class="lt-alt" data-r="0"><b>E</b> <span class="lt-alt-t">Errado</span></button></div></div>`;
   const txP = (t) => { const m = String(t).trim().match(/^!\[([^\]]*)\]\((\/img\/[\w\/.-]+)\)$/); return m ? `<p class="lt-tx-img"><img src="${m[2]}" alt="${esc(m[1])}" loading="lazy" style="max-width:100%;height:auto;border-radius:8px"></p>` : `<p>${esc(String(t).trim())}</p>`; };
   const tx = q.tx ? `<div class="lt-tx">${String(q.tx).split('¶').map(txP).join('')}</div>` : '';
-  const idq = ctx?.mat?.nome || ctx?.a?.titulo ? `<span class="qx-id">${esc(ctx.mat?.nome || '')}${ctx.mat?.nome && ctx.a?.titulo ? ' <i>|</i> ' : ''}${esc(ctx.a?.titulo || '')}</span>` : '';
-  const orig = q.o && !/^R\.?I\.?S\.?K/i.test(String(q.o)) ? `<span class="qx-orig">${esc(String(q.o).replace(/\s*[·\-–]\s*(item|questão|questao)\s*\d+\s*$/i, ''))}</span>` : '';
-  const cab = `<div class="qx-h">${n ? `<span class="qx-n">Questão <b class="mono">${n}</b></span>` : ''}${idq}${orig}${seloHistorico(ctx, q)}</div>`;
-  return `${cab}${tx}<p class="qx-e">${esc(q.p)}</p>${op}<div class="lt-q-res"></div>`;
+  const cam = ctx?.mat?.nome ? `${esc(ctx.mat.nome)}${ctx.a?.titulo ? ' <i>→</i> ' + esc(ctx.a.titulo) : ''}` : '';
+  const ano = anoDe(q.o);
+  const meta = `<div class="qc-meta"><span><b>Banca:</b> ${esc(bancaDe(q.o))}</span>${ano ? `<span><b>Ano:</b> ${ano}</span>` : ''}${q.nv ? `<span><b>Nível:</b> ${esc(q.nv)}</span>` : ''}${seloHistorico(ctx, q)}</div>`;
+  const cab = `<div class="qc-h"><span class="qc-cod">${codigoQ(q)}</span>${n ? `<span class="qc-n">Questão ${n}</span>` : ''}<span class="qc-cam">${cam}</span>${extra}</div>${meta}`;
+  const resp = `<div class="qc-acao"><button type="button" class="qc-resp" disabled>RESPONDER</button></div>`;
+  const rod = `<div class="qc-rod"><button type="button" class="qc-b" data-qc="prof" title="Comentário do professor depois de responder"><i></i>COMENTÁRIO DO PROFESSOR</button><button type="button" class="qc-b" data-qc="nota" data-k="${codigoQ(q)}"><i>&#9998;</i>ANOTAÇÕES</button><button type="button" class="qc-b" data-qc="est"><i></i>ESTATÍSTICAS</button></div><div class="qc-painel" hidden></div>`;
+  return `${cab}${tx}<p class="qx-e">${esc(q.p)}</p>${op}${resp}<div class="lt-q-res"></div>${rod}`;
 }
 let ULT = null; // última alternativa marcada (o caderno de erros guarda o que o aluno respondeu)
 export function responder(box, q, r) {
@@ -191,6 +200,7 @@ export function responder(box, q, r) {
   box.classList.remove('ok', 'erro');
   box.classList.add(ok ? 'ok' : 'erro');
   box.querySelector('.lt-q-res').innerHTML = htmlGabarito(q, ok, r);
+  const rb = box.querySelector('.qc-resp'); if (rb) rb.parentElement.hidden = true;
   return ok;
 }
 
@@ -208,7 +218,7 @@ export function cartoesAuto(quiz, max = 8) {
     .map((q) => {
       const h = hash(q.p), fala = String(q.prof || q.x || q.e || '').trim();
       return [`<small>Certo ou errado?</small>${esc(q.p)}`,
-        `<b>${um(q.c ? VIRA_C : VIRA_E, h)}</b> ${esc(corta(fala, 360))}${q.e && q.e !== fala ? `<small>📌 ${esc(corta(q.e, 160))}</small>` : ''}`, q.c ? 'ok' : 'erro'];
+        `<b>${um(q.c ? VIRA_C : VIRA_E, h)}</b> ${esc(corta(fala, 360))}${q.e && q.e !== fala ? `<small>${esc(corta(q.e, 160))}</small>` : ''}`, q.c ? 'ok' : 'erro'];
     });
 }
 // Frente colorida (cores alternadas); verso verde quando a resposta é "verdadeiro/sim" e vermelho quando é "falso/não".
@@ -248,4 +258,47 @@ export async function contarFlash() {
     S.flashFeitos = new Map(rows.map((r) => [r.id, r]));
     return { cartoes: rows.length, viradas: rows.reduce((s, r) => s + (r.vezes || 1), 0) };
   } catch { return null; }
+}
+
+// ---------- marcar a alternativa e confirmar em RESPONDER ----------
+if (typeof document !== 'undefined' && !window.__qcSel) {
+  window.__qcSel = 1;
+  let liberar = false;
+  document.addEventListener('click', (ev) => {
+    const t = ev.target; if (!t?.closest) return;
+    const alt = t.closest('.lt-alt[data-r]');
+    if (alt && !liberar) {
+      const box = alt.closest('.lt-q, .qb-q, .qb-corpo') || alt.parentElement;
+      const rb = box?.querySelector('.qc-resp'); if (!rb || alt.disabled) return;
+      ev.preventDefault(); ev.stopPropagation();
+      box.querySelectorAll('.lt-alt.qc-sel').forEach((x) => x.classList.remove('qc-sel'));
+      alt.classList.add('qc-sel'); rb.disabled = false; rb.dataset.r = alt.dataset.r; return;
+    }
+    const rb = t.closest('.qc-resp');
+    if (rb) {
+      ev.preventDefault(); ev.stopPropagation();
+      const box = rb.closest('.lt-q, .qb-q, .qb-corpo') || rb.parentElement.parentElement;
+      const alt = box.querySelector('.lt-alt.qc-sel'); if (!alt) return;
+      liberar = true; try { alt.click(); } finally { liberar = false; }
+      return;
+    }
+    const b = t.closest('.qc-b'); if (!b) return;
+    ev.preventDefault(); ev.stopPropagation();
+    const box = b.closest('.lt-q, .qb-q, .qb-corpo') || b.parentElement.parentElement, pn = box.querySelector('.qc-painel'), k = b.dataset.qc;
+    if (k === 'prof') {
+      const r = box.querySelector('.lt-q-res');
+      if (!r || !r.innerHTML.trim()) { toast('Responda a questão para abrir o comentário do professor.'); return; }
+      r.classList.toggle('qc-fecha'); return;
+    }
+    if (pn.dataset.aberto === k && !pn.hidden) { pn.hidden = true; pn.dataset.aberto = ''; return; }
+    pn.dataset.aberto = k; pn.hidden = false;
+    if (k === 'nota') {
+      const kk = 'risk-nota-' + b.dataset.k; let v = ''; try { v = localStorage.getItem(kk) || ''; } catch {}
+      pn.innerHTML = `<textarea class="qc-nota" rows="3" placeholder="Escreva sua anotação sobre esta questão…"></textarea><small class="muted">Fica salva neste aparelho.</small>`;
+      const ta = pn.querySelector('textarea'); ta.value = v;
+      ta.oninput = () => { try { localStorage.setItem(kk, ta.value); } catch {} };
+    } else {
+      const h = box.querySelector('.lt-hist'); pn.innerHTML = h ? `<p class="qc-est">${h.title ? esc(h.title) : h.textContent}</p>` : '<p class="qc-est">Você ainda não respondeu esta questão.</p>';
+    }
+  }, true);
 }

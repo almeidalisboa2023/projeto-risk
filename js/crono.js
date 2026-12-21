@@ -78,8 +78,8 @@ export function flutuante() {
   const c = atual(); if (!c) return;
   const box = document.createElement('div');
   box.className = 'crono-flut' + (c.pausado ? ' pausado' : '');
-  box.innerHTML = `<span class="cf-alca" title="Arraste para mover">⠿</span><a href="#/horas" class="cf-mat">⏱ ${esc(c.materia)}</a><b id="cfT">${fmt(decorrido(c))}</b>
-    <button id="cfPa" class="cf-sec" title="${c.pausado ? 'Continuar' : 'Pausar'}">${c.pausado ? '▶' : '❚❚'}</button><button id="cfZ" class="cf-sec" title="Zerar">↺</button><button id="cfP" title="Parar e salvar">Parar</button>`;
+  box.innerHTML = `<span class="cf-alca" title="Arraste para mover">⠿</span><a href="#/horas" class="cf-mat">${esc(c.materia)}</a><b id="cfT">${fmt(decorrido(c))}</b>
+    <button id="cfPa" class="cf-sec" title="${c.pausado ? 'Continuar' : 'Pausar'}">${c.pausado ? '▶' : ''}</button><button id="cfZ" class="cf-sec" title="Zerar">↺</button><button id="cfP" title="Parar e salvar">Parar</button>`;
   document.body.appendChild(box);
   const p = lePos(); if (p) prende(box, p.x, p.y);
   tick = setInterval(() => { const el = document.getElementById('cfT'); if (!el) return clearInterval(tick); el.textContent = fmt(decorrido(atual())); }, 1000);

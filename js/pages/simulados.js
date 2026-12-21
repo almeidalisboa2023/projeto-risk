@@ -112,7 +112,7 @@ function executar(el, and) {
       const t = document.getElementById('tempo'); if (!t) return clearInterval(tick);
       const ms = and.fim - Date.now();
       if (ms <= 0) { clearInterval(tick); toast('Tempo esgotado! Simulado entregue.'); entregar(el, and); return; }
-      const s = Math.floor(ms / 1000); t.textContent = `⏱ ${String(Math.floor(s / 3600)).padStart(2, '0')}:${String(Math.floor(s / 60) % 60).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`;
+      const s = Math.floor(ms / 1000); t.textContent = `${String(Math.floor(s / 3600)).padStart(2, '0')}:${String(Math.floor(s / 60) % 60).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`;
       t.classList.toggle('pouco', ms < 5 * 60000);
     };
     at(); tick = setInterval(at, 1000);

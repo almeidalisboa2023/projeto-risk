@@ -118,7 +118,7 @@ export async function render(el) {
   const mats = comEdicoes(comConteudos(MATERIAS_TODAS)).filter((m) => PROF_IDS.includes(m.id) || (m.assuntos || []).some((a) => (a.quiz || []).length));
   const salvo = lerErros();
   el.innerHTML = `<div class="sg-wrap">
-    <div class="card sg-cfg"><div class="mono up">Treino em áudio</div><h2 style="margin:4px 0 4px">🎖 Sargento R.I.S.K.</h2>
+    <div class="card sg-cfg"><div class="mono up">Treino em áudio</div><h2 style="margin:4px 0 4px">Sargento R.I.S.K.</h2>
       <p class="muted" style="margin:0 0 12px">Você ouve a questão, responde, e o Sargento corrige em voz alta, sem enrolação, repetindo o bizu para você gravar. Serve para as questões de todas as matérias. Use fone de ouvido.</p>
       <div class="sg-grade">
         <label>Matéria<select id="sgM"><option value="">Escolha a matéria</option>${mats.map((m) => `<option value="${m.id}">${esc(m.ico || '')} ${esc(m.nome)}</option>`).join('')}<option value="__todas">Todas as matérias</option></select></label>
@@ -132,7 +132,7 @@ export async function render(el) {
       </div>
       <label class="sg-chk"><input type="checkbox" id="sgLivre"> <span><b>Modo mãos livres</b>: lê a questão, espera o tempo de pensar, corrige em voz alta e passa para a próxima, sozinho. Bom para ouvir andando ou dirigindo.</span></label>
       <label class="sg-chk"><input type="checkbox" id="sgErr"> <span>Só as que eu errei no Sargento <b>(${salvo.size})</b></span></label>
-      <div class="row" style="margin-top:12px;gap:8px;flex-wrap:wrap"><button class="btn" id="sgIr">▶ Começar o treino</button><button class="btn sec" id="sgTesta">🔊 Testar a voz</button><span class="muted" id="sgInfo"></span></div>
+      <div class="row" style="margin-top:12px;gap:8px;flex-wrap:wrap"><button class="btn" id="sgIr">▶ Começar o treino</button><button class="btn sec" id="sgTesta">Testar a voz</button><span class="muted" id="sgInfo"></span></div>
     </div>
     <div id="sgArea"></div></div>`;
   const $ = (s) => el.querySelector(s), area = $('#sgArea');
@@ -194,11 +194,11 @@ function treino(area, fila, cfg) {
     const cert = (k) => (ce ? (k === 0) === !!q.c : k === q.r);
     const marc = (k) => marcada === k;
     area.innerHTML = `<div class="sg-card">
-      <div class="sg-topo"><div class="sg-av">🎖</div><div><b>SARGENTO R.I.S.K.</b><small>${esc(m.nome)} · ${esc(a.titulo)}</small></div><span class="sg-n">Questão ${i + 1} de ${fila.length}</span><div class="sg-bar"><i style="width:${Math.round((i / fila.length) * 100)}%"></i></div></div>
+      <div class="sg-topo"><div class="sg-av">★</div><div><b>SARGENTO R.I.S.K.</b><small>${esc(m.nome)} · ${esc(a.titulo)}</small></div><span class="sg-n">Questão ${i + 1} de ${fila.length}</span><div class="sg-bar"><i style="width:${Math.round((i / fila.length) * 100)}%"></i></div></div>
       <div class="sg-corpo">
         <p class="sg-enun">${esc(tiraHtml(q.p))}</p>
         <div class="sg-alts ${ce ? 'ce' : ''}">${alts.map(([l, t], k) => `<button class="sg-alt ${fase === 'gabarito' ? (cert(k) ? 'ok' : marc(k) ? 'no' : '') : ''}" data-k="${k}" ${fase === 'gabarito' ? 'disabled' : ''}><b>${l}</b><span>${esc(tiraHtml(t))}</span><em>${fase === 'gabarito' ? (cert(k) ? '✓' : marc(k) ? '✕' : '') : ''}</em></button>`).join('')}</div>
-        <div class="sg-play"><button class="sg-pp" id="sgPP" aria-label="Tocar ou pausar">${tocando ? '❚❚' : '▶'}</button>
+        <div class="sg-play"><button class="sg-pp" id="sgPP" aria-label="Tocar ou pausar">${tocando ? '' : '▶'}</button>
           <div class="sg-pi"><small>${fase === 'pergunta' ? 'Leitura da questão' : 'Correção em áudio'}</small><div class="sg-pbar"><i id="sgPb" style="width:${roteiro.length ? Math.round((pos / roteiro.length) * 100) : 0}%"></i></div></div>
           <button class="sg-mini" id="sgRep" title="Ouvir de novo">↺</button></div>
         ${fase === 'pergunta' && cfg.livre ? '<div class="sg-pensa" id="sgPensa"></div>' : ''}
@@ -218,7 +218,7 @@ function treino(area, fila, cfg) {
     leg.innerHTML = roteiro.map((f, k) => `<span class="${k === pos && tocando ? 'on' : ''} ${f.e ? 'e' : ''}">${esc(f.t)}</span>`).join(' ');
     const pb = area.querySelector('#sgPb'); if (pb) pb.style.width = (roteiro.length ? Math.round(((pos + (tocando ? 0.5 : 0)) / roteiro.length) * 100) : 0) + '%';
     const on = leg.querySelector('.on'); if (on && leg.scrollHeight > leg.clientHeight) leg.scrollTop = on.offsetTop - leg.clientHeight / 2;
-    const pp = area.querySelector('#sgPP'); if (pp) pp.textContent = tocando ? '❚❚' : '▶';
+    const pp = area.querySelector('#sgPP'); if (pp) pp.textContent = tocando ? '' : '▶';
   };
   const tocar = async (de) => {
     const meu = token; tocando = true; pos = de; legenda();
@@ -253,7 +253,7 @@ function treino(area, fila, cfg) {
   };
   const proxima = () => {
     clearInterval(tempo); token++; pararFala(); tocando = false;
-    if (i + 1 >= fila.length) { solta(); area.innerHTML = `<div class="sg-card"><div class="sg-corpo" style="text-align:center;padding:28px 16px"><h2>🎖 Treino concluído</h2><p>${acertos} acertos em ${feitas} respondidas, de ${fila.length} questões.</p><p class="muted">As que você errou ficam guardadas: marque "Só as que eu errei no Sargento" para refazer.</p></div></div>`; return; }
+    if (i + 1 >= fila.length) { solta(); area.innerHTML = `<div class="sg-card"><div class="sg-corpo" style="text-align:center;padding:28px 16px"><h2>Treino concluído</h2><p>${acertos} acertos em ${feitas} respondidas, de ${fila.length} questões.</p><p class="muted">As que você errou ficam guardadas: marque "Só as que eu errei no Sargento" para refazer.</p></div></div>`; return; }
     i++; fase = 'pergunta'; marcada = null; roteiro = roteiroPergunta(item().q); pos = 0; area._retoma = 0; desenha(); tocar(0);
   };
   wake();

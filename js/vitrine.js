@@ -29,11 +29,11 @@ const capa = (c, alt = '') => c.foto_url
   : `<div class="vt-capa vt-capa-vazia"><span>${esc((c.orgao || c.titulo || '?').slice(0, 1))}</span></div>`;
 const chips = (c) => [
   c.situacao && `<span class="vt-chip vt-chip-forte">${esc(c.situacao)}</span>`,
-  c.vagas && `<span class="vt-chip">👥 ${esc(c.vagas)} vagas</span>`,
-  c.salario && `<span class="vt-chip">💰 ${esc(c.salario)}</span>`,
-  c.banca && `<span class="vt-chip">🏛 ${esc(c.banca)}</span>`,
-  c.escolaridade && `<span class="vt-chip">🎓 ${esc(c.escolaridade)}</span>`,
-  c.data_prova && `<span class="vt-chip">📅 Prova: ${esc(c.data_prova)}</span>`,
+  c.vagas && `<span class="vt-chip">${esc(c.vagas)} vagas</span>`,
+  c.salario && `<span class="vt-chip">${esc(c.salario)}</span>`,
+  c.banca && `<span class="vt-chip">${esc(c.banca)}</span>`,
+  c.escolaridade && `<span class="vt-chip">${esc(c.escolaridade)}</span>`,
+  c.data_prova && `<span class="vt-chip">Prova: ${esc(c.data_prova)}</span>`,
 ].filter(Boolean).join('');
 
 export async function render(el, q, { publico = false, aoEntrar } = {}) {
@@ -52,12 +52,12 @@ export async function render(el, q, { publico = false, aoEntrar } = {}) {
         ${c.cargo ? `<div class="muted" style="font-size:14px">${esc(c.cargo)}</div>` : ''}
         <div class="vt-chips">${chips(c)}</div>
         <div class="vt-rodape">${c.preco ? `<div class="vt-preco">${esc(c.preco)}</div>` : '<span></span>'}
-          <div class="row" style="gap:6px"><a class="btn sec mini" href="#/cursos?c=${c.id}">Ver detalhes</a>${!publico && isAdmin() ? (cursoInfo(c.curso) ? `<button class="btn mini" data-visao="${esc(c.curso)}">👁 Ver como aluno</button>` : '') : c.link_compra ? `<button class="btn mini" data-comprar="${c.id}">Comprar</button>` : ''}</div></div>
+          <div class="row" style="gap:6px"><a class="btn sec mini" href="#/cursos?c=${c.id}">Ver detalhes</a>${!publico && isAdmin() ? (cursoInfo(c.curso) ? `<button class="btn mini" data-visao="${esc(c.curso)}">Ver como aluno</button>` : '') : c.link_compra ? `<button class="btn mini" data-comprar="${c.id}">Comprar</button>` : ''}</div></div>
       </div></article>`).join('')}</div>`
       : '<div class="card"><b>Nenhum curso disponível no momento.</b><p class="muted">Novas turmas são abertas conforme os editais. Volte em breve.</p></div>'}`;
   el.querySelectorAll('[data-comprar]').forEach((b) => (b.onclick = () => comprar(cursos.find((x) => x.id === b.dataset.comprar), { publico, aoEntrar })));
   ligaVisao(el);
-  if (!publico && isAdmin()) el.insertAdjacentHTML('beforeend', `<div class="card" style="margin-top:18px"><h3 style="margin-top:0">👁 Ver como aluno</h3>
+  if (!publico && isAdmin()) el.insertAdjacentHTML('beforeend', `<div class="card" style="margin-top:18px"><h3 style="margin-top:0">Ver como aluno</h3>
     <p class="muted" style="font-size:14px;margin-top:0">Como administrador, você tem acesso livre a todos os cursos. Escolha um para navegar pelo app exatamente como o aluno daquele curso vê (conteúdo, questões, apostilas e simulados). Uma faixa no topo deixa você trocar de curso ou sair.</p>
     <div class="row" style="gap:6px;flex-wrap:wrap">${CURSOS_LISTA().map((k) => `<button class="btn sec mini" data-visao="${k.id}">${esc(k.curto)}</button>`).join('')}</div></div>`);
   ligaVisao(el);
@@ -81,9 +81,9 @@ function detalhe(el, c, ctx) {
       <aside class="card vt-compra">
         ${c.preco ? `<div class="muted" style="font-size:13px">Investimento</div><div class="vt-preco vt-preco-g">${esc(c.preco)}</div>` : ''}
         ${c.duracao_dias ? `<div class="muted" style="font-size:13px;margin:6px 0 12px">Acesso por ${c.duracao_dias % 30 === 0 && c.duracao_dias >= 30 ? `${c.duracao_dias / 30} ${c.duracao_dias === 30 ? 'mês' : 'meses'}` : `${c.duracao_dias} dias`}</div>` : ''}
-        ${!ctx.publico && isAdmin() ? (cursoInfo(c.curso) ? `<button class="btn" data-visao="${esc(c.curso)}" style="width:100%">👁 Ver como aluno</button><p class="muted" style="font-size:12.5px">Você é administrador: acesso livre, sem precisar comprar.</p>` : '<p class="muted">Ligue este curso a um curso do app (Administrador → Cursos preparatórios) para poder vê-lo como aluno.</p>') : c.link_compra ? '<button class="btn" id="vtComprar" style="width:100%">Comprar agora</button>' : '<p class="muted">Vendas em breve.</p>'}
+        ${!ctx.publico && isAdmin() ? (cursoInfo(c.curso) ? `<button class="btn" data-visao="${esc(c.curso)}" style="width:100%">Ver como aluno</button><p class="muted" style="font-size:12.5px">Você é administrador: acesso livre, sem precisar comprar.</p>` : '<p class="muted">Ligue este curso a um curso do app (Administrador → Cursos preparatórios) para poder vê-lo como aluno.</p>') : c.link_compra ? '<button class="btn" id="vtComprar" style="width:100%">Comprar agora</button>' : '<p class="muted">Vendas em breve.</p>'}
         <ul class="vt-inclui"><li>Calendário de estudos montado para o edital</li><li>Conteúdo programático com quadros e pegadinhas</li><li>Questões comentadas e flashcards</li><li>Liberação automática após o pagamento</li></ul>
-        ${c.link_compra ? '<p class="muted vt-aviso">🔒 Pagamento seguro pela Hotmart. Desistiu? Você tem <b>7 dias após a compra</b> para pedir o reembolso integral (art. 49 do Código de Defesa do Consumidor). Ao comprar, você concorda com os <a href="termos.html" target="_blank" rel="noopener">Termos de Uso</a>.</p>' : ''}
+        ${c.link_compra ? '<p class="muted vt-aviso">Pagamento seguro pela Hotmart. Desistiu? Você tem <b>7 dias após a compra</b> para pedir o reembolso integral (art. 49 do Código de Defesa do Consumidor). Ao comprar, você concorda com os <a href="termos.html" target="_blank" rel="noopener">Termos de Uso</a>.</p>' : ''}
       </aside>
     </div>`;
   const b = el.querySelector('#vtComprar'); if (b) b.onclick = () => comprar(c, ctx);

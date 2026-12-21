@@ -22,7 +22,7 @@ function padraoBanca(q) {
 const faixaCurso = () => {
   const c = meuCurso(); if (!c) return '';
   const b = minhaBanca();
-  return `<div class="lt-curso"><span>🎓</span><div><b>${esc(c.nome)}</b><small>${b ? `Banca: ${esc(b.nome)} · questões no padrão ${esc(b.desc)}` : 'Banca ainda não definida: aparecem questões de todos os formatos'}</small></div></div>`;
+  return `<div class="lt-curso"><span></span><div><b>${esc(c.nome)}</b><small>${b ? `Banca: ${esc(b.nome)} · questões no padrão ${esc(b.desc)}` : 'Banca ainda não definida: aparecem questões de todos os formatos'}</small></div></div>`;
 };
 
 const ler = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch { return d; } };
@@ -57,7 +57,7 @@ function quadro(el) {
   const ultimaBusca = ler('risk-busca-lt', '');
   el.innerHTML = `${faixaCurso()}<div class="mono up">Conteúdo programático</div><h1>Escolha a matéria</h1>
   <p class="muted" style="margin-top:-6px">Textos completos, com quadros, exemplos, pegadinhas e questões no fim de cada tópico. ${isAdmin() ? 'Como administrador, você vê todas as matérias.' : 'Aqui aparecem as matérias do seu edital.'}</p>
-  <div class="lt-busca"><span>🔎</span><input id="ltBusca" type="search" placeholder="Pesquise a matéria ou o assunto (ex.: crase, LAI, art. 165, nepotismo)" value="${esc(ultimaBusca)}" autocomplete="off" aria-label="Pesquisar matéria ou assunto"></div>
+  <div class="lt-busca"><span><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg></span><input id="ltBusca" type="search" placeholder="Pesquise a matéria ou o assunto (ex.: crase, LAI, art. 165, nepotismo)" value="${esc(ultimaBusca)}" autocomplete="off" aria-label="Pesquisar matéria ou assunto"></div>
   <div id="ltRes"></div>
   ${ordem.length ? '' : '<div class="card"><b>Nenhuma matéria liberada ainda.</b><p class="muted">Assim que o seu curso ou edital for definido, as matérias aparecem aqui.</p></div>'}
   <div class="lt-materias" id="ltMats">${ordem.map((m) => {
@@ -119,7 +119,7 @@ function leitura(el, q, mat, idx) {
   const ir = (i) => `#/leitura?a=${mat.id}/${mat.assuntos[i].id}`;
   el.innerHTML = `<div class="row"><a class="btn sec mini" href="#/leitura">‹ Todas as matérias</a></div>
   <div class="lt-cab" style="--c:${mat.cor}"><span>${mat.ico}</span><div><div class="mono up">Conteúdo programático${meuCurso() ? ' · ' + esc(meuCurso().curto) : ''}</div><h1 style="margin:0">${esc(mat.nome)}</h1></div></div>
-  ${mat.recorte ? `<div class="lt-recorte">📋 <b>Recorte do seu edital:</b> ${esc(mat.recorte)}. Aparecem só os tópicos cobrados.</div>` : ''}
+  ${mat.recorte ? `<div class="lt-recorte"><b>Recorte do seu edital:</b> ${esc(mat.recorte)}. Aparecem só os tópicos cobrados.</div>` : ''}
   <div class="lt-wrap" style="--c:${mat.cor}">
     <aside class="card lt-indice">
       <div class="mono up" style="margin:4px 0 6px">Ordem de estudo · ${feitos}/${mat.assuntos.length} lidos</div>
@@ -129,16 +129,16 @@ function leitura(el, q, mat, idx) {
     </aside>
     <article class="card lt-texto">
       <div class="row"><span class="pill">${idx + 1} de ${mat.assuntos.length}</span><span class="pill">${esc(a.arts || '')}</span><span class="pill lt-tempo" title="Leitura do texto essencial + aprofundamento">⏱ ~${minutosLeitura(a.html + (a.aprof || ''), 0)} min de leitura</span><span class="sp"></span>
-        ${isAdmin() ? '<button class="btn sec mini" id="ltEditar" title="Só o administrador vê este botão">✏️ Editar conteúdo</button>' : ''}
+        ${isAdmin() ? '<button class="btn sec mini" id="ltEditar" title="Só o administrador vê este botão">Editar conteúdo</button>' : ''}
         <button class="btn sec mini" id="ltMenos" title="Diminuir letra">A−</button><button class="btn sec mini" id="ltMais" title="Aumentar letra">A+</button></div>
       <h2 style="margin:10px 0 4px">${esc(a.titulo)}</h2>
-      <p class="muted" style="font-size:12.5px;margin:0 0 8px">${a.editado ? 'Revisado pelo administrador' : 'Atualizado em ' + esc(String(mat.atualizado || '').split(' · ')[0]) + ' · ' + (a.quiz || []).length + ' questões neste tópico'} · <button class="linkbtn" id="ltErro">⚑ Reportar erro neste texto</button></p>
-      <p class="muted lt-ia">🤖 Texto, questões e flashcards elaborados com auxílio de inteligência artificial e revisados pela equipe do PROJETO R.I.S.K. Achou algo errado? Use “Reportar erro”.</p>
+      <p class="muted" style="font-size:12.5px;margin:0 0 8px">${a.editado ? 'Revisado pelo administrador' : 'Atualizado em ' + esc(String(mat.atualizado || '').split(' · ')[0]) + ' · ' + (a.quiz || []).length + ' questões neste tópico'} · <button class="linkbtn" id="ltErro">Reportar erro neste texto</button></p>
+      <p class="muted lt-ia">Texto, questões e flashcards elaborados com auxílio de inteligência artificial e revisados pela equipe do PROJETO R.I.S.K. Achou algo errado? Use “Reportar erro”.</p>
       <div class="abas lt-abas" id="ltAbas">
-        <button data-aba="ess" class="on">📘 Essencial</button>
-        ${a.aprof ? '<button data-aba="apr">🔬 Aprofundamento</button>' : ''}
-        <button data-aba="jur" hidden>⚖ Jurisprudência</button>
-        ${a.quiz?.length ? `<button data-aba="qst">🎯 Questões (${a.quiz.length})</button>` : ''}
+        <button data-aba="ess" class="on">Essencial</button>
+        ${a.aprof ? '<button data-aba="apr">Aprofundamento</button>' : ''}
+        <button data-aba="jur" hidden>Jurisprudência</button>
+        ${a.quiz?.length ? `<button data-aba="qst">Questões (${a.quiz.length})</button>` : ''}
       </div>
       <div class="lt-corpo" style="font-size:${fonte}px">
         <section data-pane="ess">${a.html}</section>
@@ -195,12 +195,12 @@ function leitura(el, q, mat, idx) {
 export function blocoQuiz(a) {
   const nME = (a.quiz || []).filter((x) => x.alts).length, nCE = (a.quiz || []).length - nME;
   const tid = temaAtual(), T = TEMAS[tid] || {};
-  const cab = tid !== 'padrao' && S.edital ? `<div class="tema-topo"><span class="tema-selo">${T.selo || ''} ${esc(S.edital.concurso)}</span><div><div class="tema-tit">Treino de questões · <span>${esc(T.titulo || '')}</span></div><div class="tema-sub">${esc(a.titulo || '')}</div></div></div>` : '<h3>🎯 Teste seu conhecimento</h3>';
+  const cab = tid !== 'padrao' && S.edital ? `<div class="tema-topo"><span class="tema-selo">${T.selo || ''} ${esc(S.edital.concurso)}</span><div><div class="tema-tit">Treino de questões · <span>${esc(T.titulo || '')}</span></div><div class="tema-sub">${esc(a.titulo || '')}</div></div></div>` : '<h3>Teste seu conhecimento</h3>';
   return `<div class="lt-quiz ${tid !== 'padrao' ? 'tema-wrap tema-' + tid + ' lt-qtema' : ''}">${cab}
         <p class="muted" style="margin-top:0">${nCE} de Certo ou Errado${nME ? ` e ${nME} de múltipla escolha` : ''}. <span id="ltPlacar"></span></p>
         <div class="row lt-qbar">${nME && nCE ? `<select id="ltTipo"><option value="">Todos os tipos</option><option value="ce">Só Certo/Errado</option><option value="me">Só múltipla escolha</option></select>` : ''}
           <select id="ltHist"><option value="">Todas as questões</option><option value="novas">Só as que nunca respondi</option><option value="erradas">Só as que errei</option><option value="semacerto">Esconder as que já acertei</option></select>
-          <button class="btn sec mini" id="ltMist">🔀 Embaralhar</button><span class="sp"></span><span class="muted" style="font-size:13px" id="ltPag"></span>
+          <button class="btn sec mini" id="ltMist">Embaralhar</button><span class="sp"></span><span class="muted" style="font-size:13px" id="ltPag"></span>
           <button class="btn sec mini" id="ltAnt">‹</button><button class="btn sec mini" id="ltProx">›</button></div>
         <div id="ltLista"></div>
         <div class="row" style="margin-top:12px"><button class="btn sec mini" id="ltAnt2">‹ Anteriores</button><button class="btn sec mini" id="ltProx2">Próximas ›</button><span class="sp"></span>
@@ -223,7 +223,7 @@ function questoesDoPdf(el, ctx) {
     const i = q.findIndex((x) => chaveQ(x.p) === mk.dataset.k); if (i < 0) { mk.remove(); return; }
     usadas.add(i);
     const box = document.createElement('div'); box.className = 'lt-qin lt-q'; box.dataset.q = i;
-    box.innerHTML = `<b class="lt-tit">🎯 Questão do material</b>` + htmlQuestao(q[i], ctx);
+    box.innerHTML = `<b class="lt-tit">Questão do material</b>` + htmlQuestao(q[i], ctx);
     mk.replaceWith(box);
     box.querySelectorAll('[data-r]').forEach((b) => (b.onclick = () => { if (box.dataset.feito) return; box.dataset.feito = 1; registrar(ctx, q[i], responder(box, q[i], b.dataset.r)); }));
   });
@@ -243,7 +243,7 @@ function perguntasNoTexto(el, ctx, ja = new Set()) {
   pontos.slice(0, 8).forEach((p, k) => {
     const i = pool[k]; if (i === undefined) return;
     const box = document.createElement('div'); box.className = 'lt-qin lt-q'; box.dataset.q = i;
-    box.innerHTML = `<b class="lt-tit">🎯 Pare e responda</b>` + htmlQuestao(q[i], ctx);
+    box.innerHTML = `<b class="lt-tit">Pare e responda</b>` + htmlQuestao(q[i], ctx);
     p.before(box);
     box.querySelectorAll('[data-r]').forEach((b) => (b.onclick = () => { if (box.dataset.feito) return; box.dataset.feito = 1; registrar(ctx, q[i], responder(box, q[i], b.dataset.r)); }));
   });
@@ -350,7 +350,7 @@ function ligarImagens(area, corpo) {
   };
   // Barra de ajuste da imagem selecionada
   const barra = document.createElement('div'); barra.className = 'ed-figbar'; barra.hidden = true;
-  barra.innerHTML = `<button data-f="esq" title="À esquerda">⬅</button><button data-f="centro" title="Centro">⬛</button><button data-f="dir" title="À direita">➡</button><span></span><button data-t="p">P</button><button data-t="m">M</button><button data-t="g">G</button><span></span><button data-mv="-1" title="Subir um bloco">↑</button><button data-mv="1" title="Descer um bloco">↓</button><button data-leg title="Legenda">✏ Legenda</button><button data-del title="Remover">🗑</button>`;
+  barra.innerHTML = `<button data-f="esq" title="À esquerda">⬅</button><button data-f="centro" title="Centro">⬛</button><button data-f="dir" title="À direita">→</button><span></span><button data-t="p">P</button><button data-t="m">M</button><button data-t="g">G</button><span></span><button data-mv="-1" title="Subir um bloco">↑</button><button data-mv="1" title="Descer um bloco">↓</button><button data-leg title="Legenda">Legenda</button><button data-del title="Remover">✕</button>`;
   corpo.appendChild(barra);
   let sel = null;
   const posiciona = () => { if (!sel) return; const r = sel.getBoundingClientRect(), c = corpo.getBoundingClientRect(); barra.style.top = `${r.top - c.top - 44 + corpo.scrollTop}px`; barra.style.left = `${Math.max(0, r.left - c.left)}px`; };
@@ -399,15 +399,15 @@ function editar(el, q, mat, a) {
   const editado = (S.edicoes || []).some((e) => e.id === mat.id + '/' + a.id);
   corpo.innerHTML = `<div class="ed-barra">
       <button data-c="bold" title="Negrito"><b>B</b></button>
-      <button data-m="mark" title="Marca-texto">🖍 Destacar</button>
+      <button data-m="mark" title="Marca-texto">Destacar</button>
       <button data-b="h3" title="Título da seção">Título</button>
       <button data-b="p" title="Parágrafo normal">¶ Texto</button>
       <button data-c="insertUnorderedList" title="Lista">• Lista</button>
-      <button data-x="lt-peg" title="Caixa de atenção">⚠ Atenção</button>
-      <button data-x="lt-dica" title="Caixa de dica">💡 Dica</button>
-      <button data-x="lt-ex" title="Caixa de exemplo">✍ Exemplo</button>
-      <button data-x="lt-lei" title="Quadro de texto da lei">📜 Lei</button>
-      <button data-img title="Inserir imagem no ponto onde está o cursor">🖼 Imagem</button>
+      <button data-x="lt-peg" title="Caixa de atenção">Atenção</button>
+      <button data-x="lt-dica" title="Caixa de dica">Dica</button>
+      <button data-x="lt-ex" title="Caixa de exemplo">Exemplo</button>
+      <button data-x="lt-lei" title="Quadro de texto da lei">Lei</button>
+      <button data-img title="Inserir imagem no ponto onde está o cursor">Imagem</button>
       <button data-c="undo" title="Desfazer">↶</button>
       <button data-html title="Editar o código HTML">&lt;/&gt;</button>
     </div>
@@ -426,7 +426,7 @@ function editar(el, q, mat, a) {
     const r = s.getRangeAt(0), mk = document.createElement('mark'); mk.className = 'lt-hl';
     try { r.surroundContents(mk); } catch { toast('Selecione um trecho dentro de um mesmo parágrafo.', 'erro'); }
   };
-  const TIT = { 'lt-peg': '⚠ Atenção', 'lt-dica': '💡 Dica de memorização', 'lt-ex': '✍ Exemplo', 'lt-lei': '📜 Texto da lei' };
+  const TIT = { 'lt-peg': 'Atenção', 'lt-dica': 'Dica de memorização', 'lt-ex': 'Exemplo', 'lt-lei': 'Texto da lei' };
   corpo.querySelectorAll('[data-x]').forEach((b) => (b.onclick = () => {
     const n = bloco(); if (!n) return toast('Clique dentro do parágrafo que vai virar caixa.', 'erro');
     if (n.nodeType === 1 && n.classList.contains(b.dataset.x)) { n.replaceWith(...[...n.childNodes].filter((c) => !c.classList?.contains('lt-tit'))); return; }

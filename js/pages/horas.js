@@ -78,7 +78,8 @@ function modalDistribuir(itens, ate, depois, trocar = []) {
   });
 }
 
-const materiasConhecidas = () => [...new Set([...S.topicos.filter((t) => !t.fora_do_edital).map((t) => t.materia), ...S.sessoes.map((s) => s.materia)])].filter(Boolean).sort((a, b) => a.localeCompare(b, 'pt-BR'));
+const MATERIAS_FIXAS = ['Lei Orgânica de Minas Gerais'];
+const materiasConhecidas = () => [...new Set([...S.topicos.filter((t) => !t.fora_do_edital).map((t) => t.materia), ...S.sessoes.map((s) => s.materia), ...MATERIAS_FIXAS])].filter(Boolean).sort((a, b) => a.localeCompare(b, 'pt-BR'));
 
 export async function render(el) {
   clearInterval(tick);
@@ -97,7 +98,7 @@ export async function render(el) {
   <datalist id="dlmat">${mats.map((m) => `<option value="${esc(m)}">`).join('')}</datalist>
   <div class="grid g2">
     <div class="card"><h3>Cronômetro</h3>
-      ${c ? `<div class="hero" style="padding:18px"><div class="mono up">Estudando</div><h2 style="margin:4px 0">${esc(c.materia)}</h2><div class="sim-tempo" id="hT" style="font-size:2rem">${crono.fmt(crono.decorrido(c))}</div>${c.pausado ? '<div class="muted" style="margin-top:4px">Pausado</div>' : ''}<div class="row" style="margin-top:10px;gap:6px;flex-wrap:wrap"><button class="btn" id="hParar">■ Parar e salvar</button><button class="btn sec" id="hPausa">${c.pausado ? '▶ Continuar' : '❚❚ Pausar'}</button><button class="btn sec" id="hZera">↺ Zerar</button></div></div>`
+      ${c ? `<div class="hero" style="padding:18px"><div class="mono up">Estudando</div><h2 style="margin:4px 0">${esc(c.materia)}</h2><div class="sim-tempo" id="hT" style="font-size:2rem">${crono.fmt(crono.decorrido(c))}</div>${c.pausado ? '<div class="muted" style="margin-top:4px">Pausado</div>' : ''}<div class="row" style="margin-top:10px;gap:6px;flex-wrap:wrap"><button class="btn" id="hParar">■ Parar e salvar</button><button class="btn sec" id="hPausa">${c.pausado ? '▶ Continuar' : 'Pausar'}</button><button class="btn sec" id="hZera">↺ Zerar</button></div></div>`
         : `<div class="campo"><label>Matéria</label><input id="hMat" list="dlmat" placeholder="Escolha ou digite" style="width:100%"></div><button class="btn" id="hIni">▶ Iniciar cronômetro</button>
           <p class="muted" style="font-size:13px">Também dá para iniciar direto em cada bloco do Cronograma. O tempo vem para esta página quando você para.</p>`}</div>
     <div class="card"><h3>Adicionar horas manualmente</h3>

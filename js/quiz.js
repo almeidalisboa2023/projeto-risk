@@ -11,7 +11,7 @@ export function tagsQuestao(q, { extra = '' } = {}) {
   const origem = q.origem === 'inedita' ? '<span class="pill rosa">Inédita R.I.S.K.</span>' : q.origem === 'ia' ? '<span class="pill rosa">Gerada por IA</span>' : '';
   const sit = q.situacao && q.situacao !== 'atualizada' ? `<span class="pill">${esc(q.situacao)}</span>` : '';
   return `<div class="qtags">${q.banca ? `<span class="pill ouro">${esc(q.banca)}</span>` : ''}${q.ano ? `<b>${esc(q.ano)}</b>` : ''}${d ? `<span class="dif ${d[0]}">${d[1]}</span>` : ''}${origem}${sit}<span class="sp"></span><span class="mono">${esc(q.codigo || '')}</span>${extra}</div>
-    <div class="qmeta">${q.orgao ? `<span>🏛 ${esc(q.orgao)}</span>` : ''}${q.cargo ? `<span>💼 ${esc(q.cargo)}</span>` : ''}${q.materia ? `<span>📚 ${esc(q.materia)}</span>` : ''}${q.assunto ? `<span>📄 ${esc(q.assunto)}</span>` : ''}</div>`;
+    <div class="qmeta">${q.orgao ? `<span>${esc(q.orgao)}</span>` : ''}${q.cargo ? `<span>${esc(q.cargo)}</span>` : ''}${q.materia ? `<span>${esc(q.materia)}</span>` : ''}${q.assunto ? `<span>${esc(q.assunto)}</span>` : ''}</div>`;
 }
 export function cabecalhoQuestao(q) { return tagsQuestao(q); }
 

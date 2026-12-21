@@ -130,7 +130,7 @@ export async function render(el, q) {
           ${tp ? `<div class="cb-lei"><div class="row" style="margin-bottom:6px"><span class="pill dash">Banca: ${caiu ? 'já caiu' : 'não caiu'}</span>${appHoje(tp.id) ? `<span class="pill">${appHoje(tp.id)} questões hoje</span>` : ''}</div>${leiSecaHTML(tp)}</div>` : ''}
         </details>
       </div>
-      <div class="cb-acoes">${tipo === 'Simulado' ? '<a class="btn mini" href="#/simulados" title="Abre os simulados do seu curso">📝 Abrir simulados</a><a class="btn sec mini" href="#/questoes" title="Ou monte uma bateria com questões de todas as matérias">🎯 Questões mistas</a>' : ''}${lt ? `<a class="btn mini" href="${lt.link}">Ler</a>` : ''}${lt ? `<a class="btn sec mini cb-qst" href="#/questoes?m=${encodeURIComponent(lt.mat.id)}${lt.a ? '&a=' + encodeURIComponent(lt.a.id) : ''}${tp ? '&t=' + encodeURIComponent(tp.id) : ''}" title="Abre o banco de questões já filtrado neste assunto">🎯 Fazer questões desse assunto</a>` : ''}<button class="btn sec mini ${rodando ? 'cb-rodando' : ''}" data-a="crono">${rodando ? '■ Parar' : '▶ Cronômetro'}</button></div>
+      <div class="cb-acoes">${tipo === 'Simulado' ? '<a class="btn mini" href="#/simulados" title="Abre os simulados do seu curso">Abrir simulados</a><a class="btn sec mini" href="#/questoes" title="Ou monte uma bateria com questões de todas as matérias">Questões mistas</a>' : ''}${lt ? `<a class="btn mini" href="${lt.link}">Ler</a>` : ''}${lt ? `<a class="btn sec mini cb-qst" href="#/questoes?m=${encodeURIComponent(lt.mat.id)}${lt.a ? '&a=' + encodeURIComponent(lt.a.id) : ''}${tp ? '&t=' + encodeURIComponent(tp.id) : ''}" title="Abre o banco de questões já filtrado neste assunto">Fazer questões desse assunto</a>` : ''}<button class="btn sec mini ${rodando ? 'cb-rodando' : ''}" data-a="crono">${rodando ? '■ Parar' : '▶ Cronômetro'}</button></div>
     </article>`;
   });
   box.innerHTML = html;
@@ -174,7 +174,7 @@ export function formExterno(tp, depois) {
 
 function verSemana(tarefas, ini) {
   modal(`<h3>Semana inteira</h3>${DIAS.map((d, i) => { const ts = tarefas.filter((t) => t.dia === d).sort((a, b) => a.ordem - b.ordem); if (!ts.length) return '';
-    return `<div style="margin:12px 0"><div class="mono up">${d} · ${ddmm(addDias(ini, i))}</div>${ts.map((t) => `<div class="check">${t.concluido ? '✅' : '⬜'} <span><b>${esc(t.materia)}</b> — ${esc(t.topico)}</span></div>`).join('')}</div>`; }).join('') || '<p class="muted">Sem tarefas.</p>'}`, { largo: true });
+    return `<div style="margin:12px 0"><div class="mono up">${d} · ${ddmm(addDias(ini, i))}</div>${ts.map((t) => `<div class="check">${t.concluido ? '✓' : '○'} <span><b>${esc(t.materia)}</b> — ${esc(t.topico)}</span></div>`).join('')}</div>`; }).join('') || '<p class="muted">Sem tarefas.</p>'}`, { largo: true });
 }
 
 // ---------- VISÃO MENSAL ----------

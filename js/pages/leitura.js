@@ -25,7 +25,7 @@ function padraoBanca(q) {
 const faixaCurso = () => {
   const c = meuCurso(); if (!c) return '';
   const b = minhaBanca();
-  return `<div class="lt-curso"><span>🎓</span><div><b>${esc(c.nome)}</b><small>${b ? `Banca: ${esc(b.nome)} · questões no padrão ${esc(b.desc)}` : 'Banca ainda não definida: aparecem questões de todos os formatos'}</small></div></div>`;
+  return `<div class="lt-curso"><span></span><div><b>${esc(c.nome)}</b><small>${b ? `Banca: ${esc(b.nome)} · questões no padrão ${esc(b.desc)}` : 'Banca ainda não definida: aparecem questões de todos os formatos'}</small></div></div>`;
 };
 
 const ler = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch { return d; } };
@@ -109,8 +109,8 @@ function escolherLingua(el, m) {
     <div class="lg-escolha"><div class="mono up">Conteúdo programático</div><h1>Língua Estrangeira</h1>
     <p class="muted">Escolha o idioma que você vai fazer na prova. Você verá só os tópicos desse idioma (as estratégias de leitura valem para os dois). Dá para trocar depois.</p>
     <div class="lg-cards">
-      <a class="lg-card" href="#/leitura?a=lingua-estrangeira/&l=en"><span class="lg-flag">🇺🇸</span><b>Inglês</b><small>${conta('en')} tópicos · leitura, gramática, vocabulário e textos comentados</small><span class="btn">Estudar inglês</span></a>
-      <a class="lg-card" href="#/leitura?a=lingua-estrangeira/&l=es"><span class="lg-flag">🇪🇸</span><b>Espanhol</b><small>${conta('es')} tópicos · leitura, gramática, heterossemânticos e textos comentados</small><span class="btn">Estudar espanhol</span></a>
+      <a class="lg-card" href="#/leitura?a=lingua-estrangeira/&l=en"><span class="lg-flag">EN</span><b>Inglês</b><small>${conta('en')} tópicos · leitura, gramática, vocabulário e textos comentados</small><span class="btn">Estudar inglês</span></a>
+      <a class="lg-card" href="#/leitura?a=lingua-estrangeira/&l=es"><span class="lg-flag">ES</span><b>Espanhol</b><small>${conta('es')} tópicos · leitura, gramática, heterossemânticos e textos comentados</small><span class="btn">Estudar espanhol</span></a>
     </div></div>`;
 }
 
@@ -128,7 +128,7 @@ function quadro(el) {
   const ultimaBusca = ler('risk-busca-lt', '');
   el.innerHTML = `${faixaCurso()}<div class="mono up">Conteúdo programático</div><h1>Escolha a matéria</h1>
   <p class="muted" style="margin-top:-6px">Textos completos, com quadros, exemplos, pegadinhas e questões no fim de cada tópico. ${isAdmin() ? 'Como administrador, você vê todas as matérias.' : 'Aqui aparecem as matérias do seu edital.'}</p>
-  <div class="lt-busca"><span>🔎</span><input id="ltBusca" type="search" placeholder="Pesquise a matéria (ex.: Direito Penal, Trânsito, Português)" value="${esc(ultimaBusca)}" autocomplete="off" aria-label="Pesquisar matéria"></div>
+  <div class="lt-busca"><span><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg></span><input id="ltBusca" type="search" placeholder="Pesquise a matéria (ex.: Direito Penal, Trânsito, Português)" value="${esc(ultimaBusca)}" autocomplete="off" aria-label="Pesquisar matéria"></div>
   <div class="st-legenda"><span><i class="st-bola verde"></i> Matéria completa</span><span><i class="st-bola vermelha"></i> Ainda em construção</span>${isAdmin() ? '<span><i class="st-bola amarela"></i> Precisa de atualização (só você vê)</span>' : ''}</div>
   <div id="ltRes"></div>
   ${ordem.length ? '' : '<div class="card"><b>Nenhuma matéria liberada ainda.</b><p class="muted">Assim que o seu curso ou edital for definido, as matérias aparecem aqui.</p></div>'}
@@ -219,20 +219,20 @@ function leitura(el, q, mat, idx) {
   const fav = new Set(ler('risk-fav-' + (S.user?.id || 'x'), []));
   el.innerHTML = `<div class="lt-pro">
   <div class="lt-top">
-    <div class="lt-top-esq"><a class="lt-tb" href="#/leitura">← Voltar</a><button class="lt-tb" id="ltCap" type="button">☰ Capítulos</button>${mat.lingua ? '<a class="lt-tb" href="#/leitura?a=lingua-estrangeira/&l=trocar">🌐 Trocar idioma</a>' : ''}</div>
+    <div class="lt-top-esq"><a class="lt-tb" href="#/leitura">← Voltar</a><button class="lt-tb" id="ltCap" type="button">Capítulos</button>${mat.lingua ? '<a class="lt-tb" href="#/leitura?a=lingua-estrangeira/&l=trocar">Trocar idioma</a>' : ''}</div>
     <div class="lt-top-tit"><small>${esc(mat.nome)}</small><b>${esc(a.titulo)}</b></div>
     <div class="lt-top-dir"><label class="lt-concl" title="Marcar este tópico como concluído"><span>Concluído</span><input type="checkbox" id="ltConcl" ${L.has(k) ? 'checked' : ''}><i></i></label></div>
   </div>
   <nav class="lt-ferr" aria-label="Ferramentas de leitura">
-    ${SEM_PDF.has(mat.id) ? '' : '<button type="button" id="ltPdf" title="Baixar este tópico em PDF">⬇</button>'}
-    <button type="button" id="ltNota" title="Minhas anotações deste tópico">✎</button>
+    ${SEM_PDF.has(mat.id) ? '' : '<button type="button" id="ltPdf" title="Baixar este tópico em PDF">↓</button>'}
+    <button type="button" id="ltNota" title="Minhas anotações deste tópico">&#9998;</button>
     <button type="button" id="ltFav" class="${fav.has(k) ? 'on' : ''}" title="Favoritar tópico">${fav.has(k) ? '★' : '☆'}</button>
-    <button type="button" id="ltTela" title="Tela cheia">⛶</button>
+    <button type="button" id="ltTela" title="Tela cheia">&#9974;</button>
     <button type="button" id="ltMais" title="Aumentar letra">A+</button>
     <button type="button" id="ltMenos" title="Diminuir letra">A−</button>
-    <button type="button" id="ltErro" title="Reportar erro neste texto">⚠</button>
+    <button type="button" id="ltErro" title="Reportar erro neste texto">!</button>
   </nav>
-  ${mat.recorte ? `<div class="lt-recorte">📋 <b>Recorte do seu edital:</b> ${esc(mat.recorte)}. Aparecem só os tópicos cobrados.</div>` : ''}
+  ${mat.recorte ? `<div class="lt-recorte"><b>Recorte do seu edital:</b> ${esc(mat.recorte)}. Aparecem só os tópicos cobrados.</div>` : ''}
   <div class="lt-wrap" style="--c:${mat.cor}">
     <aside class="card lt-indice" id="ltIndice">
       <div class="row" style="margin:2px 0 6px"><div class="mono up">Capítulos · ${feitos}/${mat.assuntos.length} concluídos</div><span class="sp"></span><button class="linkbtn lt-fecha-cap" id="ltCapX" type="button">✕</button></div>
@@ -243,18 +243,18 @@ function leitura(el, q, mat, idx) {
     </aside>
     <article class="card lt-texto">
       <div class="lt-meta"><span class="pill">${idx + 1} de ${mat.assuntos.length}</span>${a.arts ? `<span class="pill">${esc(a.arts)}</span>` : ''}<span class="pill lt-tempo" title="Leitura do texto essencial + aprofundamento">⏱ ~${minutosLeitura(a.html + (a.aprof || ''), 0)} min</span><span class="sp"></span>
-        ${isAdmin() ? '<button class="btn sec mini" id="ltEditar" title="Só o administrador vê este botão">✏️ Editar conteúdo</button>' : ''}</div>
+        ${isAdmin() ? '<button class="btn sec mini" id="ltEditar" title="Só o administrador vê este botão">Editar conteúdo</button>' : ''}</div>
       <h2 class="lt-h">${esc(a.titulo)}</h2>
       <p class="muted lt-sub">${a.editado ? 'Revisado pelo administrador' : 'Atualizado em ' + esc(String(mat.atualizado || '').split(' · ')[0]) + ' · ' + (a.quiz || []).length + ' questões neste tópico'}</p>
-      <p class="muted lt-ia">🤖 Texto, questões e flashcards elaborados com auxílio de inteligência artificial e revisados pela equipe do PROJETO R.I.S.K. Achou algo errado? Use “Reportar erro”.</p>
+      <p class="muted lt-ia">Texto, questões e flashcards elaborados com auxílio de inteligência artificial e revisados pela equipe do PROJETO R.I.S.K. Achou algo errado? Use “Reportar erro”.</p>
       ${isAdmin() ? `<div class="st-admin">${bolas(mat, a)} <b>${topicoCompleto(a) ? 'Tópico completo' : `Faltam: ${minutosLeitura(a.html + (a.aprof || ''), 0) < 55 ? `leitura (${minutosLeitura(a.html + (a.aprof || ''), 0)} de 55 min)` : ''}${minutosLeitura(a.html + (a.aprof || ''), 0) < 55 && (a.quiz || []).length < 100 ? ' e ' : ''}${(a.quiz || []).length < 100 ? `questões (${(a.quiz || []).length} de 100)` : ''}`}</b>
-        ${(REV?.[mat.id + '/' + a.id] || []).length ? `<span class="muted">· 🟡 ${esc(REV[mat.id + '/' + a.id].join('; '))}</span>` : ''}<span class="sp"></span>
-        <button class="btn mini sec" id="stMarca">${(REV?.[mat.id + '/' + a.id] || []).some((x) => x !== 'Erro reportado por aluno') ? 'Tirar marca de atualização' : '🟡 Marcar para atualizar'}</button></div>` : ''}
+        ${(REV?.[mat.id + '/' + a.id] || []).length ? `<span class="muted">· ${esc(REV[mat.id + '/' + a.id].join('; '))}</span>` : ''}<span class="sp"></span>
+        <button class="btn mini sec" id="stMarca">${(REV?.[mat.id + '/' + a.id] || []).some((x) => x !== 'Erro reportado por aluno') ? 'Tirar marca de atualização' : 'Marcar para atualizar'}</button></div>` : ''}
       <div class="abas lt-abas" id="ltAbas">
-        <button data-aba="ess" class="on">📘 Essencial</button>
-        ${a.aprof ? '<button data-aba="apr">🔬 Aprofundamento</button>' : ''}
-        <button data-aba="jur" hidden>⚖ Jurisprudência</button>
-        ${a.quiz?.length ? `<button data-aba="qst">🎯 Questões (${a.quiz.length})</button>` : ''}
+        <button data-aba="ess" class="on">Essencial</button>
+        ${a.aprof ? '<button data-aba="apr">Aprofundamento</button>' : ''}
+        <button data-aba="jur" hidden>Jurisprudência</button>
+        ${a.quiz?.length ? `<button data-aba="qst">Questões (${a.quiz.length})</button>` : ''}
       </div>
       <div class="lt-corpo" style="font-size:${fonte}px">
         <section data-pane="ess">${a.html}</section>
@@ -287,7 +287,7 @@ function leitura(el, q, mat, idx) {
   };
   $('#ltTela').onclick = () => { const r = el.querySelector('.lt-pro'); if (document.fullscreenElement) document.exitFullscreen(); else (r.requestFullscreen ? r.requestFullscreen() : null)?.catch?.(() => {}); };
   $('#ltFav').onclick = () => { const f = new Set(ler('risk-fav-' + (S.user?.id || 'x'), [])); f.has(k) ? f.delete(k) : f.add(k); gravar('risk-fav-' + (S.user?.id || 'x'), [...f]); const on = f.has(k); $('#ltFav').classList.toggle('on', on); $('#ltFav').textContent = on ? '★' : '☆'; toast(on ? 'Tópico favoritado.' : 'Favorito removido.'); };
-  $('#ltNota').onclick = () => { const kn = 'risk-nota-' + (S.user?.id || 'x') + '-' + k; modal(`<h3>✎ Minhas anotações</h3><p class="muted" style="font-size:13.5px">${esc(a.titulo)} · ficam salvas neste aparelho.</p><textarea id="ntT" style="min-height:200px">${esc(ler(kn, ''))}</textarea><button class="btn" id="ntS" style="margin-top:8px">Salvar</button>`, { onMount: (m, close) => (m.querySelector('#ntS').onclick = () => { gravar(kn, m.querySelector('#ntT').value); toast('Anotação salva.'); close(); }) }); };
+  $('#ltNota').onclick = () => { const kn = 'risk-nota-' + (S.user?.id || 'x') + '-' + k; modal(`<h3>Minhas anotações</h3><p class="muted" style="font-size:13.5px">${esc(a.titulo)} · ficam salvas neste aparelho.</p><textarea id="ntT" style="min-height:200px">${esc(ler(kn, ''))}</textarea><button class="btn" id="ntS" style="margin-top:8px">Salvar</button>`, { onMount: (m, close) => (m.querySelector('#ntS').onclick = () => { gravar(kn, m.querySelector('#ntT').value); toast('Anotação salva.'); close(); }) }); };
   // índice com rolagem própria: deixa o tópico atual visível dentro dele, sem mexer na rolagem da página
   { const ind = $('.lt-indice'), on = $('.lt-lista li.on');
     if (ind && on && ind.scrollHeight > ind.clientHeight) ind.scrollTop = Math.max(0, on.offsetTop - ind.offsetTop - ind.clientHeight / 3); }
@@ -334,7 +334,7 @@ function leitura(el, q, mat, idx) {
   const ess = $('[data-pane="ess"]');
   if (!ess.querySelector('.lt-flash') && a.quiz?.length) ess.insertAdjacentHTML('beforeend', htmlFlash(cartoesAuto(a.quiz), '🃏 Revisão rápida em flashcards: clique no cartão para ver a resposta'));
   // RLM (lógica): atalho para o quadro interativo de tabela-verdade
-  if (mat.id === 'rlm' && ['proposicoes', 'equivalencias', 'logica-argumentacao'].includes(a.id)) ess.insertAdjacentHTML('afterbegin', '<a class="qb-tv lt-tvbox" href="#/tabela-verdade"><span>🧩</span><div><b>Quadro interativo de tabela-verdade</b><small>Monte a tabela célula por célula, todos os dias: o que estiver certo fica verde, o errado fica vermelho e o app mostra o porquê.</small></div><span class="qb-tv-ir">Treinar →</span></a>');
+  if (mat.id === 'rlm' && ['proposicoes', 'equivalencias', 'logica-argumentacao'].includes(a.id)) ess.insertAdjacentHTML('afterbegin', '<a class="qb-tv lt-tvbox" href="#/tabela-verdade"><span></span><div><b>Quadro interativo de tabela-verdade</b><small>Monte a tabela célula por célula, todos os dias: o que estiver certo fica verde, o errado fica vermelho e o app mostra o porquê.</small></div><span class="qb-tv-ir">Treinar →</span></a>');
   const ctx = contexto(mat, a);
   const ligar = () => ligarFlash(el, ctx);
   if (S.user && !S.flashFeitos) contarFlash().then(ligar); else ligar();
@@ -348,13 +348,13 @@ function leitura(el, q, mat, idx) {
 export function blocoQuiz(a) {
   const nME = (a.quiz || []).filter((x) => x.alts).length, nCE = (a.quiz || []).length - nME;
   const tid = temaAtual(), T = TEMAS[tid] || {};
-  const cab = '<h3>🎯 Teste seu conhecimento</h3>';
+  const cab = '<h3>Teste seu conhecimento</h3>';
   return `<div class="lt-quiz">${cab}
         <div class="lt-qgrid"><div class="lt-qmain">
         <p class="muted" style="margin-top:0">${nCE} de Certo ou Errado${nME ? ` e ${nME} de múltipla escolha` : ''}. <span id="ltPlacar"></span></p>
         <div class="row lt-qbar">${nME && nCE ? `<select id="ltTipo"><option value="">Todos os tipos</option><option value="ce">Só Certo/Errado</option><option value="me">Só múltipla escolha</option></select>` : ''}
           <select id="ltHist"><option value="">Todas as questões</option><option value="novas">Só as que nunca respondi</option><option value="erradas">Só as que errei</option><option value="semacerto">Esconder as que já acertei</option></select>
-          <button class="btn sec mini" id="ltMist">🔀 Embaralhar</button><span class="sp"></span><span class="muted" style="font-size:13px" id="ltPag"></span>
+          <button class="btn sec mini" id="ltMist">Embaralhar</button><span class="sp"></span><span class="muted" style="font-size:13px" id="ltPag"></span>
           <button class="btn sec mini" id="ltAnt">‹</button><button class="btn sec mini" id="ltProx">›</button></div>
         <div id="ltLista"></div>
         <div class="row" style="margin-top:12px"><button class="btn sec lt-nav" id="ltAnt2">← Anterior</button><button class="btn lt-nav lt-nav-p" id="ltProx2">Próximas →</button><span class="sp"></span>
@@ -388,7 +388,7 @@ function questoesDoPdf(el, ctx) {
     const i = q.findIndex((x) => chaveQ(x.p) === mk.dataset.k); if (i < 0) { mk.remove(); return; }
     usadas.add(i);
     const box = document.createElement('div'); box.className = 'lt-qin lt-q'; box.dataset.q = i;
-    box.innerHTML = `<b class="lt-tit">🎯 Questão do material</b>` + htmlQuestao(q[i], ctx);
+    box.innerHTML = `<b class="lt-tit">Questão do material</b>` + htmlQuestao(q[i], ctx);
     mk.replaceWith(box);
     box.querySelectorAll('[data-r]').forEach((b) => (b.onclick = () => { if (box.dataset.feito) return; box.dataset.feito = 1; registrar(ctx, q[i], responder(box, q[i], b.dataset.r)); }));
   });
@@ -423,13 +423,13 @@ function questoesJuris(el, ctx) {
   });
   if (cards.length) {
     const jc = document.createElement('div'); jc.className = 'lt-jauto';
-    jc.innerHTML = `<h3 style="margin-top:18px">📚 Jurisprudência comentada (${cards.length})</h3><p class="muted" style="margin-top:0">Leia a explicação de cada entendimento antes de responder às questões abaixo.</p>` +
+    jc.innerHTML = `<h3 style="margin-top:18px">Jurisprudência comentada (${cards.length})</h3><p class="muted" style="margin-top:0">Leia a explicação de cada entendimento antes de responder às questões abaixo.</p>` +
       cards.map((c, k) => `<div class="lt-jc" style="border-left:4px solid var(--brand, #b8860b);padding:10px 14px;margin:10px 0;border-radius:8px;background:color-mix(in srgb, var(--brand, #b8860b) 7%, transparent)">
-        <b>⚖ ${k + 1}. ${c.ref}</b><p style="margin:6px 0 0">${c.exp}</p>${c.resumo ? `<p style="margin:6px 0 0"><b>Em resumo:</b> ${c.resumo}</p>` : ''}</div>`).join('');
+        <b>${k + 1}. ${c.ref}</b><p style="margin:6px 0 0">${c.exp}</p>${c.resumo ? `<p style="margin:6px 0 0"><b>Em resumo:</b> ${c.resumo}</p>` : ''}</div>`).join('');
     pane.appendChild(jc);
   }
   const box = document.createElement('div'); box.className = 'lt-jq';
-  box.innerHTML = `<h3 style="margin-top:22px">🎯 Questões de jurisprudência (${idx.length})</h3><p class="muted" style="margin-top:0">Questões do tópico que cobram súmulas, temas e decisões dos tribunais.</p>`;
+  box.innerHTML = `<h3 style="margin-top:22px">Questões de jurisprudência (${idx.length})</h3><p class="muted" style="margin-top:0">Questões do tópico que cobram súmulas, temas e decisões dos tribunais.</p>`;
   idx.forEach((i, k) => {
     const d = document.createElement('div'); d.className = 'lt-q'; d.dataset.q = i;
     d.innerHTML = htmlQuestao(q[i], ctx, k + 1);
@@ -451,7 +451,7 @@ function perguntasNoTexto(el, ctx, ja = new Set()) {
   pontos.slice(0, 8).forEach((p, k) => {
     const i = pool[k]; if (i === undefined) return;
     const box = document.createElement('div'); box.className = 'lt-qin lt-q'; box.dataset.q = i;
-    box.innerHTML = `<b class="lt-tit">🎯 Pare e responda</b>` + htmlQuestao(q[i], ctx);
+    box.innerHTML = `<b class="lt-tit">Pare e responda</b>` + htmlQuestao(q[i], ctx);
     p.before(box);
     box.querySelectorAll('[data-r]').forEach((b) => (b.onclick = () => { if (box.dataset.feito) return; box.dataset.feito = 1; registrar(ctx, q[i], responder(box, q[i], b.dataset.r)); }));
   });
@@ -524,15 +524,15 @@ export function quiz(el, mat, a, ctx0) {
     const bolas = []; for (let k = ps; k < pe; k++) bolas.push(`<button type="button" class="qb-bola ${estQ(lista[k])}${k === sel ? ' sel' : ''}" data-k="${k}" aria-label="Questão ${k + 1}">${k + 1}</button>`);
     const cards = []; for (let k = ps; k < pe; k++) { const i = lista[k], add = ADD.has(i);
       cards.push(`<section class="qb-main lt-q${k === sel ? ' foco' : ''}" data-q="${i}" data-k="${k}">
-        <header class="qb-mcab"><div class="qb-mid"><span class="qb-ico" aria-hidden="true">☰</span><div><div class="qb-mt">Questão <b>${k + 1}</b> de ${N}</div><div class="qb-ms">${esc(ctx.mat.nome || '')} <i>|</i> ${esc(a.titulo || '')}</div></div></div><button type="button" class="qb-mark qb-markt ${add ? 'on' : ''}" data-add="${i}" aria-label="Adicionar ao Caderno de Erros">${add ? '✓ No Caderno de Erros' : '🔖 Adicionar ao Caderno de Erros'}</button></header>
+        <header class="qb-mcab"><div class="qb-mid"><span class="qb-ico" aria-hidden="true">&#9776;</span><div><div class="qb-mt">Questão <b>${k + 1}</b> de ${N}</div><div class="qb-ms">${esc(ctx.mat.nome || '')} <i>|</i> ${esc(a.titulo || '')}</div></div></div><button type="button" class="qb-mark qb-markt ${add ? 'on' : ''}" data-add="${i}" aria-label="Adicionar ao Caderno de Erros">${add ? '✓ No Caderno de Erros' : 'Adicionar ao Caderno de Erros'}</button></header>
         <div class="qb-corpo">${htmlQuestao(a.quiz[i], ctx)}</div></section>`); }
     box0.innerHTML = `<div class="qb-prova duo"><aside class="qb-gab">
       <div class="qb-gab-top"><span class="qb-gab-t">◎ Questões</span><span class="qb-gab-n">${sel + 1} / ${N}</span></div>
       <div class="qb-bolas">${bolas.join('')}</div>
       <div class="qb-leg"><span><i class="ok"></i>Acerto</span><span><i class="erro"></i>Erro</span><span><i class="nao"></i>Não respondida</span></div>
-      <button type="button" class="qb-add" id="ltAdd">${ADD.has(lista[sel]) ? '✓ No caderno de erros' : '🔖 Adicionar ao Caderno de erros'}</button>
+      <button type="button" class="qb-add" id="ltAdd">${ADD.has(lista[sel]) ? '✓ No caderno de erros' : 'Adicionar ao Caderno de erros'}</button>
     </aside><div class="qb-lista">${cards.join('')}</div></div>`;
-    const foco = (k) => { pag = k; box0.querySelectorAll('.qb-bola.sel').forEach((b) => b.classList.remove('sel')); box0.querySelector(`.qb-bola[data-k="${k}"]`)?.classList.add('sel'); box0.querySelectorAll('.lt-q').forEach((c) => c.classList.toggle('foco', +c.dataset.k === k)); box0.querySelector('.qb-gab-n').textContent = `${k + 1} / ${N}`; $('#ltPag').textContent = `Questão ${k + 1} de ${N}`; box0.querySelector('#ltAdd').textContent = ADD.has(lista[k]) ? '✓ No caderno de erros' : '🔖 Adicionar ao Caderno de erros'; };
+    const foco = (k) => { pag = k; box0.querySelectorAll('.qb-bola.sel').forEach((b) => b.classList.remove('sel')); box0.querySelector(`.qb-bola[data-k="${k}"]`)?.classList.add('sel'); box0.querySelectorAll('.lt-q').forEach((c) => c.classList.toggle('foco', +c.dataset.k === k)); box0.querySelector('.qb-gab-n').textContent = `${k + 1} / ${N}`; $('#ltPag').textContent = `Questão ${k + 1} de ${N}`; box0.querySelector('#ltAdd').textContent = ADD.has(lista[k]) ? '✓ No caderno de erros' : 'Adicionar ao Caderno de erros'; };
     box0.querySelectorAll('.qb-bola').forEach((b) => (b.onclick = () => {
       const k = +b.dataset.k;
       if (k >= ps && k < pe) { foco(k); box0.querySelector(`.lt-q[data-k="${k}"]`)?.scrollIntoView({ behavior: 'smooth', block: 'start' }); }
@@ -624,7 +624,7 @@ function ligarImagens(area, corpo) {
   };
   // Barra de ajuste da imagem selecionada
   const barra = document.createElement('div'); barra.className = 'ed-figbar'; barra.hidden = true;
-  barra.innerHTML = `<button data-f="esq" title="À esquerda">⬅</button><button data-f="centro" title="Centro">⬛</button><button data-f="dir" title="À direita">➡</button><span></span><button data-t="p">P</button><button data-t="m">M</button><button data-t="g">G</button><span></span><button data-mv="-1" title="Subir um bloco">↑</button><button data-mv="1" title="Descer um bloco">↓</button><button data-leg title="Legenda">✏ Legenda</button><button data-del title="Remover">🗑</button>`;
+  barra.innerHTML = `<button data-f="esq" title="À esquerda">⬅</button><button data-f="centro" title="Centro">⬛</button><button data-f="dir" title="À direita">→</button><span></span><button data-t="p">P</button><button data-t="m">M</button><button data-t="g">G</button><span></span><button data-mv="-1" title="Subir um bloco">↑</button><button data-mv="1" title="Descer um bloco">↓</button><button data-leg title="Legenda">Legenda</button><button data-del title="Remover">✕</button>`;
   corpo.appendChild(barra);
   let sel = null;
   const posiciona = () => { if (!sel) return; const r = sel.getBoundingClientRect(), c = corpo.getBoundingClientRect(); barra.style.top = `${r.top - c.top - 44 + corpo.scrollTop}px`; barra.style.left = `${Math.max(0, r.left - c.left)}px`; };
@@ -673,15 +673,15 @@ function editar(el, q, mat, a) {
   const editado = (S.edicoes || []).some((e) => e.id === mat.id + '/' + a.id);
   corpo.innerHTML = `<div class="ed-barra">
       <button data-c="bold" title="Negrito"><b>B</b></button>
-      <button data-m="mark" title="Marca-texto">🖍 Destacar</button>
+      <button data-m="mark" title="Marca-texto">Destacar</button>
       <button data-b="h3" title="Título da seção">Título</button>
       <button data-b="p" title="Parágrafo normal">¶ Texto</button>
       <button data-c="insertUnorderedList" title="Lista">• Lista</button>
-      <button data-x="lt-peg" title="Caixa de atenção">⚠ Atenção</button>
-      <button data-x="lt-dica" title="Caixa de dica">💡 Dica</button>
-      <button data-x="lt-ex" title="Caixa de exemplo">✍ Exemplo</button>
-      <button data-x="lt-lei" title="Quadro de texto da lei">📜 Lei</button>
-      <button data-img title="Inserir imagem no ponto onde está o cursor">🖼 Imagem</button>
+      <button data-x="lt-peg" title="Caixa de atenção">Atenção</button>
+      <button data-x="lt-dica" title="Caixa de dica">Dica</button>
+      <button data-x="lt-ex" title="Caixa de exemplo">Exemplo</button>
+      <button data-x="lt-lei" title="Quadro de texto da lei">Lei</button>
+      <button data-img title="Inserir imagem no ponto onde está o cursor">Imagem</button>
       <button data-c="undo" title="Desfazer">↶</button>
       <button data-html title="Editar o código HTML">&lt;/&gt;</button>
     </div>
@@ -700,7 +700,7 @@ function editar(el, q, mat, a) {
     const r = s.getRangeAt(0), mk = document.createElement('mark'); mk.className = 'lt-hl';
     try { r.surroundContents(mk); } catch { toast('Selecione um trecho dentro de um mesmo parágrafo.', 'erro'); }
   };
-  const TIT = { 'lt-peg': '⚠ Atenção', 'lt-dica': '💡 Dica de memorização', 'lt-ex': '✍ Exemplo', 'lt-lei': '📜 Texto da lei' };
+  const TIT = { 'lt-peg': 'Atenção', 'lt-dica': 'Dica de memorização', 'lt-ex': 'Exemplo', 'lt-lei': 'Texto da lei' };
   corpo.querySelectorAll('[data-x]').forEach((b) => (b.onclick = () => {
     const n = bloco(); if (!n) return toast('Clique dentro do parágrafo que vai virar caixa.', 'erro');
     if (n.nodeType === 1 && n.classList.contains(b.dataset.x)) { n.replaceWith(...[...n.childNodes].filter((c) => !c.classList?.contains('lt-tit'))); return; }

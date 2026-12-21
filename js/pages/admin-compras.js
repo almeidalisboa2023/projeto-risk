@@ -38,8 +38,8 @@ export async function compras(box) {
     try { const ok = await db.rpc('reprocessar_compra', { cid: id }); toast(ok ? 'Acesso liberado!' : 'Ainda não há conta confirmada com este e-mail.'); compras(box); } catch (e) { toast(e.message, 'erro'); }
   };
   box.innerHTML = `<div class="row"><h3 style="margin:0">Compras Hotmart (${lista.length})</h3><span class="sp"></span><input type="search" id="cpBusca" placeholder="Buscar nome, e-mail, transação" style="min-width:220px"></div>
-    ${semConta.length ? `<p class="cp-alerta">🟡 ${semConta.length} compra(s) aprovada(s) ainda sem conta com o mesmo e-mail. Quando a pessoa criar a conta (e confirmar o e-mail), o acesso é liberado sozinho. Se ela usou outro e-mail, clique em “Corrigir e-mail”.</p>` : ''}
-    <details class="cp-config"><summary><b>⚙ Como ligar a Hotmart ao site</b> (fazer uma vez)</summary>
+    ${semConta.length ? `<p class="cp-alerta">${semConta.length} compra(s) aprovada(s) ainda sem conta com o mesmo e-mail. Quando a pessoa criar a conta (e confirmar o e-mail), o acesso é liberado sozinho. Se ela usou outro e-mail, clique em “Corrigir e-mail”.</p>` : ''}
+    <details class="cp-config"><summary><b>Como ligar a Hotmart ao site</b> (fazer uma vez)</summary>
       <ol>
         <li>No Supabase, crie a função <b>hotmart-webhook</b> (Edge Functions) com o código que enviei e <b>desligue “Verify JWT”</b>.</li>
         <li>Na Hotmart: <b>Ferramentas → Webhook (API e notificações) → Cadastrar webhook</b>. Versão <b>2.0.0</b>. URL:<br><code class="cp-url">${esc(url)}</code> <button class="btn mini sec" id="cpCopia">Copiar</button></li>

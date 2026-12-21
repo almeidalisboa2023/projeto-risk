@@ -210,10 +210,10 @@ export function incluirSemana(sugerida, depois, usarSugerida = false) {
     <div class="campo"><label>Qual semana?</label><div class="row"><input type="number" id="isem" min="1" max="200" value="${prox}" style="width:110px"><span class="muted" id="idatas"></span></div></div>
     <div id="iaviso" class="muted" style="font-size:13px;margin:6px 0"></div>
     <div class="grid g2" style="margin-top:12px">
-      <button class="card" id="iman" style="text-align:left;cursor:pointer"><h3>✍ Manual</h3><div class="muted">Eu escolho a matéria e o assunto de cada bloco, dia por dia.</div></button>
-      <button class="card" id="iaut" style="text-align:left;cursor:pointer"><h3>⚡ Automático</h3><div class="muted">O app olha o edital e distribui as matérias e os assuntos que ainda faltam. Eu confiro antes de salvar.</div></button>
+      <button class="card" id="iman" style="text-align:left;cursor:pointer"><h3>Manual</h3><div class="muted">Eu escolho a matéria e o assunto de cada bloco, dia por dia.</div></button>
+      <button class="card" id="iaut" style="text-align:left;cursor:pointer"><h3>Automático</h3><div class="muted">O app olha o edital e distribui as matérias e os assuntos que ainda faltam. Eu confiro antes de salvar.</div></button>
     </div>
-    <button class="card" id="icol" style="text-align:left;cursor:pointer;width:100%;margin-top:12px;border-color:var(--ouro2)"><h3>📋 Colar cronograma</h3><div class="muted">Cole o texto do cronograma da semana (Segunda, Terça...) e o app distribui cada matéria no dia certo.</div></button>`, {
+    <button class="card" id="icol" style="text-align:left;cursor:pointer;width:100%;margin-top:12px;border-color:var(--ouro2)"><h3>Colar cronograma</h3><div class="muted">Cole o texto do cronograma da semana (Segunda, Terça...) e o app distribui cada matéria no dia certo.</div></button>`, {
     onMount: (m, close) => {
       const $ = (s) => m.querySelector(s);
       const atual = () => { const n = Math.max(1, Number($('#isem').value) || 1); $('#idatas').textContent = datas(n);
@@ -384,7 +384,7 @@ function exemploCola() {
 function colarCronograma(semana, depois) {
   const ini = inicioSemana(S.edital.data_inicio, semana);
   modal(`<h3>Colar cronograma · Semana ${semana} (${ddmm(ini)} a ${ddmm(addDias(ini, 6))})</h3>
-    <details class="cguia" open><summary><b>📌 Como colar o texto (leia antes)</b></summary>
+    <details class="cguia" open><summary><b>Como colar o texto (leia antes)</b></summary>
       <ol class="cpassos">
         <li><b>Escreva o dia sozinho na linha</b> (ou seguido de dois-pontos): <code>Segunda</code>, <code>Terça:</code>, <code>Qua</code>, <code>Sábado 08/11</code>.</li>
         <li><b>Uma matéria por linha</b>, no formato <code>Matéria - Assunto</code>. Pode separar com hífen, dois-pontos ou barra.</li>
@@ -393,9 +393,9 @@ function colarCronograma(semana, depois) {
         <li>Horários e numeração (<code>08h -</code>, <code>1.</code>, <code>•</code>) podem ficar: o app ignora.</li>
       </ol>
       <div class="grid g2" style="gap:10px">
-        <div><div class="mono up" style="font-size:11px">✅ Assim funciona</div><pre class="code cex" id="cex1" style="white-space:pre-wrap">${esc(exemploCola())}</pre>
+        <div><div class="mono up" style="font-size:11px">✓ Assim funciona</div><pre class="code cex" id="cex1" style="white-space:pre-wrap">${esc(exemploCola())}</pre>
           <button type="button" class="btn sec mini" id="cusar">Usar este exemplo</button></div>
-        <div><div class="mono up" style="font-size:11px">❌ Evite</div><pre class="code cex" style="white-space:pre-wrap">Seg Trânsito infrações Port crase
+        <div><div class="mono up" style="font-size:11px">✕ Evite</div><pre class="code cex" style="white-space:pre-wrap">Seg Trânsito infrações Port crase
 (tudo numa linha, sem separar)
 
 Português

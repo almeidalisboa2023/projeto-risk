@@ -178,7 +178,7 @@ export function montarExercicios(raiz, uid = 'x') {
     const chave = `risk-redacao-${uid}-${box.dataset.id || tipo + k}`;
     let salvo = ''; try { salvo = localStorage.getItem(chave) || ''; } catch {}
     const cfg = TIPOS[tipo] || TIPOS.desenvolvimento;
-    box.innerHTML = `<div class="rd-cab"><span class="rd-sel">✍ Pratique agora</span><b>${esc(box.dataset.titulo || 'Escreva ' + cfg.nome)}</b>${tema ? `<p class="rd-tema"><span>Tema:</span> ${esc(tema)}</p>` : ''}${box.dataset.instrucao ? `<p class="rd-inst">${esc(box.dataset.instrucao)}</p>` : ''}</div>
+    box.innerHTML = `<div class="rd-cab"><span class="rd-sel">Pratique agora</span><b>${esc(box.dataset.titulo || 'Escreva ' + cfg.nome)}</b>${tema ? `<p class="rd-tema"><span>Tema:</span> ${esc(tema)}</p>` : ''}${box.dataset.instrucao ? `<p class="rd-inst">${esc(box.dataset.instrucao)}</p>` : ''}</div>
       <textarea class="rd-txt" rows="${tipo === 'completa' ? 18 : tipo === 'tese' ? 3 : 8}" placeholder="Escreva aqui. Meta: ${cfg.min} a ${cfg.max} palavras.">${esc(salvo)}</textarea>
       <div class="rd-barra"><span class="rd-cont">0 palavras</span><span class="sp"></span><button class="btn sec mini rd-limpa" type="button">Limpar</button><button class="btn mini rd-ok" type="button">Analisar meu texto</button></div>
       <div class="rd-res" aria-live="polite"></div>`;

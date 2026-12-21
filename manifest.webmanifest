@@ -1,16 +1,26 @@
 {
-  "name": "PROJETO R.I.S.K.",
+  "id": "/projeto-risk",
+  "name": "PROJETO R.I.S.K. Concursos",
   "short_name": "R.I.S.K.",
   "description": "Plano de estudos, questões e simulados para concursos.",
   "lang": "pt-BR",
+  "dir": "ltr",
   "start_url": "./#/painel",
   "scope": "./",
   "display": "standalone",
-  "background_color": "#0D0E0E",
-  "theme_color": "#0D0E0E",
+  "orientation": "any",
+  "background_color": "#0A0A0A",
+  "theme_color": "#0A0A0A",
+  "categories": ["education", "productivity"],
   "icons": [
-    { "src": "img/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
-    { "src": "img/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
-    { "src": "img/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+    { "src": "img/risk-icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "img/risk-icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "img/risk-icon-maskable-192.png", "sizes": "192x192", "type": "image/png", "purpose": "maskable" },
+    { "src": "img/risk-icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "shortcuts": [
+    { "name": "Questões", "short_name": "Questões", "url": "./#/questoes", "icons": [{ "src": "img/risk-icon-192.png", "sizes": "192x192" }] },
+    { "name": "Registrar questões", "short_name": "Registrar", "url": "./#/registrar", "icons": [{ "src": "img/risk-icon-192.png", "sizes": "192x192" }] },
+    { "name": "Cronograma", "short_name": "Cronograma", "url": "./#/calendario", "icons": [{ "src": "img/risk-icon-192.png", "sizes": "192x192" }] }
   ]
 }

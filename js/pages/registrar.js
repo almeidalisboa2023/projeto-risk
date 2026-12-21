@@ -1,5 +1,5 @@
 // Registrar questões: lança questões feitas fora do site (por matéria / assunto) e mostra o histórico.
-import { S, topicosValidos } from '../state.js';
+import { S, topicosValidos, isAdmin } from '../state.js';
 import { db } from '../backend.js';
 import { esc, hoje, iso, parseISO, ddmm, pct, corPct } from '../util.js';
 import { toast, modal } from '../ui.js';
@@ -11,10 +11,16 @@ export async function render(el) {
   const val = topicosValidos();
   const topById = new Map(S.topicos.map((t) => [t.id, t]));
   const logs = S.logs.filter((l) => !l.edital_id || l.edital_id === ed.id).slice().sort((a, b) => String(b.data).localeCompare(String(a.data)));
-  // Matérias do edital + as que você mesmo criou em "Nova matéria" (ficam salvas nos registros)
+  // Matérias do edital + (administrador) todas as disciplinas do app + as que você mesmo criou em "Nova matéria" (ficam salvas nos registros)
   const doEdital = [...new Set(val.map((t) => t.materia).filter(Boolean))];
   const chave = (m) => String(m).trim().toLowerCase();
   const vistas = new Set(doEdital.map(chave));
+  if (isAdmin()) {
+    try {
+      const { visiveis } = await import('../leitura/index.js');
+      for (const m of visiveis()) { const n = String(m.nome || '').trim(); if (n && !vistas.has(chave(n))) { vistas.add(chave(n)); doEdital.push(n); } }
+    } catch { /* sem a lista completa: segue só com as matérias do edital */ }
+  }
   const proprias = [];
   for (const l of logs) { const m = l.topico_id ? null : (l.materia || '').trim(); if (m && !vistas.has(chave(m))) { vistas.add(chave(m)); proprias.push(m); } }
   const materias = [...doEdital, ...proprias].sort((a, b) => a.localeCompare(b, 'pt'));
@@ -27,7 +33,7 @@ export async function render(el) {
   const nomeMat = (l) => topById.get(l.topico_id)?.materia || l.materia || 'Outros';
 
   el.innerHTML = `
-  <h2 style="margin-top:0">✎ Registrar questões</h2>
+  <h2 class="pg-tit" style="margin-top:0">Registrar questões</h2>
   <div class="g4">
     <div class="card"><div class="mono up">Questões hoje</div><div class="num">${fHoje}</div><div class="muted">${aHoje} acertos${fHoje ? ` · ${pct(aHoje, fHoje)}%` : ''}</div></div>
     <div class="card"><div class="mono up">Total de questões</div><div class="num">${feitas}</div><div class="muted">${acertos} acertos</div></div>
@@ -53,7 +59,7 @@ export async function render(el) {
   <div class="card" style="margin-top:16px">
     <h3 style="margin-top:0">Histórico</h3>
     ${logs.length ? `<div style="overflow-x:auto"><table class="tab"><thead><tr><th>Data</th><th>Matéria / assunto</th><th>Questões</th><th>Acertos</th><th>%</th><th>Tempo</th><th></th></tr></thead><tbody>
-      ${logs.slice(0, 200).map((l) => { const p = pct(l.acertos, l.feitas); const t = topById.get(l.topico_id); const d = parseISO(l.data); return `<tr><td>${d ? ddmm(d) + '/' + d.getFullYear() : ''}</td><td>${esc(nomeMat(l))}${t?.topico ? `<div class="muted">${esc(t.topico)}</div>` : ''}</td><td>${l.feitas || 0}</td><td>${l.acertos || 0}</td><td class="${corPct(p)}">${p == null ? '—' : p + '%'}</td><td class="rq-t">${l.minutos ? fmtMin(l.minutos) : '<span class="muted">—</span>'}<button class="btn sec mini" data-tempo="${esc(l.id)}" title="Editar o tempo deste registro">✏️ Editar tempo</button></td><td><button class="btn sec mini" data-del="${esc(l.id)}" title="Excluir">✕</button></td></tr>`; }).join('')}
+      ${logs.slice(0, 200).map((l) => { const p = pct(l.acertos, l.feitas); const t = topById.get(l.topico_id); const d = parseISO(l.data); return `<tr><td>${d ? ddmm(d) + '/' + d.getFullYear() : ''}</td><td>${esc(nomeMat(l))}${t?.topico ? `<div class="muted">${esc(t.topico)}</div>` : ''}</td><td>${l.feitas || 0}</td><td>${l.acertos || 0}</td><td class="${corPct(p)}">${p == null ? '—' : p + '%'}</td><td class="rq-t">${l.minutos ? fmtMin(l.minutos) : '<span class="muted">—</span>'}<button class="btn sec mini" data-tempo="${esc(l.id)}" title="Editar o tempo deste registro">Editar tempo</button></td><td><button class="btn sec mini" data-del="${esc(l.id)}" title="Excluir">✕</button></td></tr>`; }).join('')}
     </tbody></table></div>` : '<p class="muted">Nenhuma questão registrada ainda.</p>'}
   </div>`;
 

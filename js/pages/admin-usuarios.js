@@ -84,7 +84,7 @@ export async function conferir(p, atual) {
 }
 
 // ---------- Pasta de usuários ----------
-const FILTROS = [['todos', 'Todos'], ['verde', '🟢 Ativos'], ['amarelo', '🟡 Perto de vencer'], ['vermelho', '🔴 Vencidos e bloqueados'], ['cinza', '⚪ Aguardando'], ['azul', '🔵 Administradores']];
+const FILTROS = [['todos', 'Todos'], ['verde', 'Ativos'], ['amarelo', 'Perto de vencer'], ['vermelho', 'Vencidos e bloqueados'], ['cinza', 'Aguardando'], ['azul', 'Administradores']];
 let filtro = 'todos', busca = '';
 
 export async function usuarios(box, atual) {
@@ -109,7 +109,7 @@ export async function usuarios(box, atual) {
   };
 
   box.innerHTML = `<div class="row"><h3 style="margin:0">Usuários (${ps.length})</h3><span class="sp"></span>
-      ${amarelos.length ? `<a class="btn mini sec" href="${esc(`mailto:?bcc=${encodeURIComponent(amarelos.map((x) => x.p.email).join(','))}&subject=${encodeURIComponent('Seu acesso ao PROJETO R.I.S.K. está perto de vencer')}&body=${encodeURIComponent('Olá!\n\nPassando para avisar que o seu acesso ao PROJETO R.I.S.K. vence nos próximos dias. Para continuar estudando sem interrupção, renove pela aba "Cursos preparatórios" do site.\n\nBons estudos!\nPROJETO R.I.S.K.')}`)}">✉ Avisar os ${amarelos.length} perto de vencer</a>` : ''}</div>
+      ${amarelos.length ? `<a class="btn mini sec" href="${esc(`mailto:?bcc=${encodeURIComponent(amarelos.map((x) => x.p.email).join(','))}&subject=${encodeURIComponent('Seu acesso ao PROJETO R.I.S.K. está perto de vencer')}&body=${encodeURIComponent('Olá!\n\nPassando para avisar que o seu acesso ao PROJETO R.I.S.K. vence nos próximos dias. Para continuar estudando sem interrupção, renove pela aba "Cursos preparatórios" do site.\n\nBons estudos!\nPROJETO R.I.S.K.')}`)}">Avisar os ${amarelos.length} perto de vencer</a>` : ''}</div>
     <div class="us-resumo"><span class="us-dot verde"></span>${conta('verde')} ativos <span class="us-dot amarelo"></span>${conta('amarelo')} perto de vencer (até ${AVISO_DIAS} dias) <span class="us-dot vermelho"></span>${conta('vermelho')} vencidos/bloqueados <span class="us-dot cinza"></span>${conta('cinza')} aguardando</div>
     <div class="row" style="gap:6px;flex-wrap:wrap;margin:10px 0">${FILTROS.map(([k, n]) => `<button class="btn mini sec us-filtro" data-f="${k}">${n}</button>`).join('')}
       <input type="search" id="usBusca" placeholder="Buscar por nome, e-mail, WhatsApp, cidade…" value="${esc(busca)}" style="flex:1;min-width:200px"></div>
@@ -151,8 +151,8 @@ function cartao(p, s, eds, temaSel) {
     <header class="us-cab"><div style="flex:1;min-width:0"><b class="us-nome">${esc(p.nome || p.email || '(sem nome)')}</b>${eu ? ' <span class="muted" style="font-size:12px">(você)</span>' : ''}
       <div class="us-sit"><span class="us-badge">${esc(s.rotulo)}</span>${s.detalhe ? `<span class="muted">${esc(s.detalhe)}</span>` : ''}</div></div></header>
     <div class="us-contato">
-      ${p.email ? `<a href="${esc(linkEmail(p.email, msg))}" title="Escrever e-mail">✉ ${esc(p.email)}</a>` : '<span class="muted">sem e-mail</span>'}
-      ${p.telefone ? `<a href="${esc(wa)}" target="_blank" rel="noopener" title="Abrir WhatsApp com a mensagem pronta">🟢 WhatsApp ${esc(p.telefone)}</a>` : '<span class="muted">WhatsApp não informado</span>'}
+      ${p.email ? `<a href="${esc(linkEmail(p.email, msg))}" title="Escrever e-mail">${esc(p.email)}</a>` : '<span class="muted">sem e-mail</span>'}
+      ${p.telefone ? `<a href="${esc(wa)}" target="_blank" rel="noopener" title="Abrir WhatsApp com a mensagem pronta">WhatsApp ${esc(p.telefone)}</a>` : '<span class="muted">WhatsApp não informado</span>'}
       ${p.cidade || p.cpf ? `<span class="muted">${esc(p.cidade || '')}${p.cpf ? `${p.cidade ? ' · ' : ''}CPF ${esc(fmtCpf(p.cpf))}` : ''}</span>` : ''}
       <span class="muted" style="font-size:12px">Cadastro em ${p.created_at ? new Date(p.created_at).toLocaleDateString('pt-BR') : '—'}</span>
     </div>
@@ -162,10 +162,10 @@ function cartao(p, s, eds, temaSel) {
       <div class="row" style="gap:6px;flex-wrap:wrap"><input type="date" data-ate value="${esc(p.acesso_ate || '')}"><label class="check" style="margin:0;font-size:13px"><input type="checkbox" data-sem ${p.acesso_ate ? '' : 'checked'}> sem vencimento</label></div>
       <div class="row" style="gap:4px;flex-wrap:wrap;margin-top:6px">${PRAZOS.map(([n, r]) => `<button class="btn mini sec" data-mais="${n}">${r}</button>`).join('')}<button class="btn mini" data-salvar="${p.id}">Salvar prazo</button></div>
       <textarea data-obs rows="2" placeholder="Anotações (só você vê): forma de pagamento, combinados…" style="width:100%;margin-top:8px;font-size:13px">${esc(p.obs_admin || '')}</textarea></div>`}
-    ${eds.length ? `<details class="us-bloco"><summary class="muted">Calendário (${eds.length} edital${eds.length > 1 ? 'is' : ''})</summary>${eds.map((e) => `<div style="margin:4px 0"><span class="muted" style="font-size:12px">${esc(e.concurso)}</span><br>${temaSel(e)} <button class="linkbtn" data-datas="${e.id}" style="font-size:12px">📅 datas</button></div>`).join('')}${p.tema_padrao ? '<div class="muted" style="font-size:11.5px">aluno usa o tema padrão</div>' : ''}</details>` : ''}
+    ${eds.length ? `<details class="us-bloco"><summary class="muted">Calendário (${eds.length} edital${eds.length > 1 ? 'is' : ''})</summary>${eds.map((e) => `<div style="margin:4px 0"><span class="muted" style="font-size:12px">${esc(e.concurso)}</span><br>${temaSel(e)} <button class="linkbtn" data-datas="${e.id}" style="font-size:12px">datas</button></div>`).join('')}${p.tema_padrao ? '<div class="muted" style="font-size:11.5px">aluno usa o tema padrão</div>' : ''}</details>` : ''}
     ${eu ? '' : `<footer class="us-acoes">
-      ${p.status !== 'aprovado' ? `<button class="btn mini verde" data-conf="${p.id}">Conferir e aprovar</button>` : `<button class="btn mini sec" data-conf="${p.id}">🎓 Curso e matérias</button>`}
-      ${p.email && !adm ? `<a class="btn mini sec" href="${esc(linkEmail(p.email, msg))}">✉ ${aviso === 'vencido' ? 'Avisar: venceu' : aviso === 'vencendo' ? 'Avisar: vai vencer' : 'E-mail'}</a>` : ''}
+      ${p.status !== 'aprovado' ? `<button class="btn mini verde" data-conf="${p.id}">Conferir e aprovar</button>` : `<button class="btn mini sec" data-conf="${p.id}">Curso e matérias</button>`}
+      ${p.email && !adm ? `<a class="btn mini sec" href="${esc(linkEmail(p.email, msg))}">${aviso === 'vencido' ? 'Avisar: venceu' : aviso === 'vencendo' ? 'Avisar: vai vencer' : 'E-mail'}</a>` : ''}
       <button class="btn mini sec" data-bl="${p.id}">${p.bloqueado ? 'Desbloquear' : 'Bloquear'}</button>
       ${p.status === 'aprovado' && !adm ? `<button class="btn mini sec" data-rc="${p.id}">Revogar</button>` : ''}
       <button class="btn mini sec" data-adm="${p.id}">${adm ? 'Tirar admin' : 'Tornar admin'}</button></footer>`}

@@ -14,9 +14,9 @@ const tam = (b) => (b > 1048576 ? (b / 1048576).toFixed(1) + ' MB' : Math.max(1,
 
 // Três seções que usam a mesma tabela (coluna "tipo"): Apostilas, Materiais e Simulados.
 export const SECOES = {
-  apostila: { rota: 'apostilas', nome: 'Apostilas', um: 'apostila', ico: '📕', novo: 'nova apostila' },
-  material: { rota: 'materiais', nome: 'Materiais', um: 'material', ico: '📄', novo: 'novo material' },
-  simulado: { rota: 'simulados', nome: 'Simulados', um: 'simulado', ico: '📝', novo: 'novo simulado' },
+  apostila: { rota: 'apostilas', nome: 'Apostilas', um: 'apostila', ico: '', novo: 'nova apostila' },
+  material: { rota: 'materiais', nome: 'Materiais', um: 'material', ico: '', novo: 'novo material' },
+  simulado: { rota: 'simulados', nome: 'Simulados', um: 'simulado', ico: '', novo: 'novo simulado' },
 };
 const tipoDe = (a) => (SECOES[a.tipo] ? a.tipo : 'apostila');
 
@@ -51,7 +51,7 @@ function pagina(el, lista, tipo, todas) {
         <div class="ap-ico">${sec.ico}</div>
         <div style="flex:1;min-width:0"><b>${ehAdmin() ? `<span class="muted">${i + 1}.</span> ` : ''}${esc(a.titulo)}</b>
           ${a.descricao ? `<p class="muted" style="margin:4px 0 0;font-size:13.5px">${esc(a.descricao)}</p>` : ''}
-          <p class="muted" style="margin:4px 0 0;font-size:12.5px">${a.quiz?.length ? '🎯 ' + a.quiz.length + ' questões · ' : ''}${a.paginas ? a.paginas + ' páginas · ' : ''}${a.tamanho ? tam(a.tamanho) + ' · ' : ''}${new Date(a.created_at).toLocaleDateString('pt-BR')}</p>
+          <p class="muted" style="margin:4px 0 0;font-size:12.5px">${a.quiz?.length ? '' + a.quiz.length + ' questões · ' : ''}${a.paginas ? a.paginas + ' páginas · ' : ''}${a.tamanho ? tam(a.tamanho) + ' · ' : ''}${new Date(a.created_at).toLocaleDateString('pt-BR')}</p>
           ${ehAdmin() ? `<p style="margin:6px 0 0">${(a.cursos || []).map((k) => `<span class="pill">${esc(cursoInfo(k)?.curto || k)}</span>`).join(' ') || '<span class="pill" style="background:var(--vermelho);color:#fff">sem curso</span>'}${a.ativo === false ? ' <span class="pill">oculto</span>' : ''}</p>` : ''}
           <div class="row" style="margin-top:10px;flex-wrap:wrap;gap:6px"><a class="btn mini" href="#/${sec.rota}?ver=${a.id}">Abrir</a>
             ${ehAdmin() ? `<button class="btn mini sec" data-mv="${a.id}" data-d="-1" title="Subir" ${i === 0 ? 'disabled' : ''}>↑</button><button class="btn mini sec" data-mv="${a.id}" data-d="1" title="Descer" ${i === lista.length - 1 ? 'disabled' : ''}>↓</button>
@@ -98,7 +98,7 @@ function formulario(el, ap, tipoPagina, todas) {
   const daSecao = (t) => todas.filter((x) => tipoDe(x) === t && x.id !== ap?.id);
   const opPos = (t) => { const l = daSecao(t); const atual = ap && tipoDe(ap) === t ? todas.filter((x) => tipoDe(x) === t).indexOf(ap) : l.length;
     return Array.from({ length: l.length + 1 }, (_, k) => `<option value="${k}" ${k === atual ? 'selected' : ''}>${k === 0 ? '1º (no topo)' : k === l.length ? `${k + 1}º (no fim)` : `${k + 1}º (antes de “${esc(l[k].titulo.slice(0, 40))}”)`}</option>`).join(''); };
-  box.innerHTML = `<h3 style="margin-top:0">${ap ? 'Editar' : '📤 Enviar PDF'}</h3>
+  box.innerHTML = `<h3 style="margin-top:0">${ap ? 'Editar' : 'Enviar PDF'}</h3>
     ${ap ? '' : `<label class="btn sec" style="margin:0">Escolher PDF<input type="file" id="apF" accept="application/pdf,.pdf" hidden></label> <span class="muted" id="apArq" style="font-size:13px"></span>`}
     <div class="row" style="margin-top:10px"><div class="campo" style="flex:1;min-width:160px"><label>Enviar para</label><select id="apTipo" style="width:100%">${Object.entries(SECOES).map(([k, v]) => `<option value="${k}" ${k === tipoIni ? 'selected' : ''}>${v.ico} ${v.nome}</option>`).join('')}</select></div>
       <div class="campo" style="flex:2;min-width:220px"><label>Posição na lista</label><select id="apPos" style="width:100%">${opPos(tipoIni)}</select></div></div>
@@ -107,7 +107,7 @@ function formulario(el, ap, tipoPagina, todas) {
     <div class="campo"><label>Descrição (opcional)</label><input id="apD" style="width:100%" value="${esc(ap?.descricao || '')}"></div>
     <div class="campo"><label>Cursos que vão receber</label>
       <div class="row" style="flex-wrap:wrap;gap:6px 14px">${CURSOS.map((c) => `<label style="font-size:14px"><input type="checkbox" class="apC" value="${c.id}" ${marcados.has(c.id) ? 'checked' : ''}> ${esc(c.curto)}</label>`).join('')}</div></div>
-    ${ap ? `<div class="row" style="margin:4px 0 8px"><button type="button" class="btn sec mini" id="apReq">🔎 Procurar questões neste PDF</button><span class="muted" style="font-size:12.5px">${ap.quiz?.length ? ap.quiz.length + ' questões já ativas. Procurar de novo substitui a lista.' : 'Transforma as questões do PDF em questões para responder.'}</span></div>` : ''}
+    ${ap ? `<div class="row" style="margin:4px 0 8px"><button type="button" class="btn sec mini" id="apReq">Procurar questões neste PDF</button><span class="muted" style="font-size:12.5px">${ap.quiz?.length ? ap.quiz.length + ' questões já ativas. Procurar de novo substitui a lista.' : 'Transforma as questões do PDF em questões para responder.'}</span></div>` : ''}
     <div id="apQs"></div>
     <div class="row"><span class="sp"></span>${ap ? '<button class="btn sec" id="apCanc">Cancelar</button>' : ''}<button class="btn verde" id="apOk">${ap ? 'Salvar' : 'Enviar'}</button></div>`;
   box.querySelector('#apTipo').onchange = (e) => { box.querySelector('#apPos').innerHTML = opPos(e.target.value); };
@@ -134,8 +134,8 @@ function formulario(el, ap, tipoPagina, todas) {
     try {
       const r = await lerPdf(await storage.download('apostilas', ap.arquivo), (n, t) => (ev.target.textContent = `Lendo página ${n} de ${t}…`));
       achou = acharQuestoes(r.paginas); escolhidas = painelQuestoes(box.querySelector('#apQs'), achou.questoes, esc);
-      ev.target.textContent = '🔎 Procurar de novo';
-    } catch (e) { toast(e.message, 'erro'); ev.target.textContent = '🔎 Procurar questões neste PDF'; }
+      ev.target.textContent = 'Procurar de novo';
+    } catch (e) { toast(e.message, 'erro'); ev.target.textContent = 'Procurar questões neste PDF'; }
     ev.target.disabled = false;
   };
   box.querySelector('#apOk').onclick = async (ev) => {
@@ -176,7 +176,7 @@ async function leitor(el, a0) {
       <button class="btn sec mini" id="lzMenos" title="Diminuir">−</button><span class="muted" id="lzZoom" style="font-size:13px;min-width:44px;text-align:center"></span><button class="btn sec mini" id="lzMais" title="Aumentar">+</button></div>
     <h1 style="margin:10px 0 2px">${esc(a.titulo)}</h1>
     <p class="muted" style="margin:0 0 10px;font-size:13px">${a.materia ? esc(a.materia) + ' · ' : ''}<span id="lzPag">Carregando…</span></p>
-    ${a.quiz?.length ? `<div class="abas lt-abas" id="lzAbas" style="margin-bottom:10px"><button data-aba="pdf" class="on">📖 ${tipoDe(a) === 'simulado' ? 'Prova' : 'PDF'}</button><button data-aba="qst">🎯 Questões (${a.quiz.length})</button></div>` : ''}
+    ${a.quiz?.length ? `<div class="abas lt-abas" id="lzAbas" style="margin-bottom:10px"><button data-aba="pdf" class="on">${tipoDe(a) === 'simulado' ? 'Prova' : 'PDF'}</button><button data-aba="qst">Questões (${a.quiz.length})</button></div>` : ''}
     <div class="ap-leitor" id="lz"></div>
     ${a.quiz?.length ? `<div id="lzQ" hidden>${blocoQuiz(a)}</div>` : ''}
     <p class="muted" style="font-size:12px;text-align:center;margin-top:10px">Material de uso exclusivo dos alunos do Projeto R.I.S.K.${S.user?.email ? ' · ' + esc(S.user.email) : ''}</p>`;

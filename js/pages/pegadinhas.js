@@ -1,5 +1,5 @@
 // Treino de pegadinhas: junta as pegadinhas de todos os tópicos das matérias do aluno
-// (quadros "🪤 Pegadinhas mais cobradas" e "⚠ Pegadinha" da leitura) e transforma em treino.
+// (quadros "Pegadinhas mais cobradas" e "Pegadinha" da leitura) e transforma em treino.
 // O aluno vê a frase do jeito que a banca escreve para pegar e escolhe, entre 4, a correção certa.
 import { esc } from '../util.js';
 import { visiveis, carregarTodas } from '../leitura/index.js';
@@ -45,7 +45,7 @@ export async function render(el, q) {
 
   const opcoes = mats.filter((m) => porMat.get(m.id)).map((m) => `<option value="${m.id}">${m.ico} ${esc(m.nome)} (${porMat.get(m.id)})</option>`).join('');
   el.innerHTML = `<div class="pg-wrap">
-    <div class="card"><div class="mono up">Aprender as pegadinhas</div><h2 style="margin:4px 0 6px">🪤 Treino de pegadinhas</h2>
+    <div class="card"><div class="mono up">Aprender as pegadinhas</div><h2 style="margin:4px 0 6px">Treino de pegadinhas</h2>
       <p class="muted" style="margin:0 0 12px">As bancas trocam uma palavra (sempre/nunca, pode/deve, crime/contravenção, prazos) e a frase fica errada. Aqui você vê a frase <b>do jeito que a banca escreve para pegar</b> e escolhe, entre quatro, <b>a correção certa</b>. Depois vê a explicação e o tópico onde estudar. As que você errar vão para a revisão.</p>
       <div class="row" style="gap:8px;flex-wrap:wrap">
         <select id="pgM" style="flex:1;min-width:220px"><option value="">Todas as matérias (${pares.length})</option>${opcoes}</select>
@@ -62,18 +62,18 @@ export async function render(el, q) {
     fila = mistura(so ? b.filter((p) => erros.has(p.id)) : b).map((p) => ({ ...p, ops: opcoes4(p) }));
     desenha();
   };
-  const linkTop = (p) => `<a href="#/leitura?a=${p.mid}/${p.aid}">${p.ico || '📖'} ${esc(p.materia)} › ${esc(p.topico)}</a>`;
+  const linkTop = (p) => `<a href="#/leitura?a=${p.mid}/${p.aid}">${p.ico || ''} ${esc(p.materia)} › ${esc(p.topico)}</a>`;
 
   const desenha = () => {
     el.querySelectorAll('#pgModo [data-m]').forEach((b) => b.classList.toggle('on', b.dataset.m === modo));
     if (modo === 'dicas') {
       const ds = dicas.filter((d) => !mid || d.mid === mid);
-      area.innerHTML = ds.length ? `<div class="pg-dicas">${mistura(ds).slice(0, 40).map((d) => `<div class="card pg-dica"><b class="pg-alerta">⚠ Atenção</b><div>${d.html}</div><small class="muted">${linkTop(d)}</small></div>`).join('')}</div>`
+      area.innerHTML = ds.length ? `<div class="pg-dicas">${mistura(ds).slice(0, 40).map((d) => `<div class="card pg-dica"><b class="pg-alerta">Atenção</b><div>${d.html}</div><small class="muted">${linkTop(d)}</small></div>`).join('')}</div>`
         : '<div class="card"><p class="muted" style="margin:0">Sem cartões de alerta nesta matéria.</p></div>';
       return;
     }
     if (!fila.length) {
-      area.innerHTML = `<div class="card"><p class="muted" style="margin:0">${so ? 'Nenhuma pegadinha errada para revisar. 👏 Faça o treino Certo ou Errado primeiro.' : 'Esta matéria ainda não tem pegadinhas no treino.'}</p></div>`;
+      area.innerHTML = `<div class="card"><p class="muted" style="margin:0">${so ? 'Nenhuma pegadinha errada para revisar. Faça o treino Certo ou Errado primeiro.' : 'Esta matéria ainda não tem pegadinhas no treino.'}</p></div>`;
       return;
     }
     if (i >= fila.length) {
@@ -87,7 +87,7 @@ export async function render(el, q) {
     const p = fila[i];
     area.innerHTML = `<div class="card pg-card">
       <div class="row"><small class="muted">${esc(p.materia)} · ${i + 1} de ${fila.length}</small><span class="sp"></span><small class="mono">✔ ${acertos}/${feitas}</small></div>
-      <div class="pg-rot">❌ A banca escreveu (está errado):</div>
+      <div class="pg-rot">✕ A banca escreveu (está errado):</div>
       <p class="pg-frase">“${esc(p.banca)}”</p>
       <div class="pg-rot">Qual é a correção?</div>
       <div class="pg-ops">${p.ops.map((o, k) => `<button class="pg-op" data-r="${k}"><b>${'ABCD'[k]}</b> ${esc(o)}</button>`).join('')}</div>
@@ -103,8 +103,8 @@ export async function render(el, q) {
     if (ok && so) erros.delete(p.id); if (!ok) erros.add(p.id);
     grava(erros);
     area.querySelectorAll('[data-r]').forEach((b) => (b.disabled = true));
-    area.querySelector('#pgFb').innerHTML = `<div class="pg-fb ${ok ? 'ok' : 'bad'}"><b>${ok ? '✅ Acertou!' : '❌ Errou.'}</b> Guarde o par:
-      <ul class="pg-par"><li>❌ <span class="banca">${esc(p.banca)}</span></li><li>✅ <span class="certo">${esc(p.certo)}</span></li></ul>
+    area.querySelector('#pgFb').innerHTML = `<div class="pg-fb ${ok ? 'ok' : 'bad'}"><b>${ok ? '✓ Acertou!' : '✕ Errou.'}</b> Guarde o par:
+      <ul class="pg-par"><li>✕ <span class="banca">${esc(p.banca)}</span></li><li>✓ <span class="certo">${esc(p.certo)}</span></li></ul>
       <small class="muted">Onde estudar: ${linkTop(p)}</small>
       <div style="margin-top:10px"><button class="btn" id="pgProx">Próxima →</button></div></div>`;
     area.querySelector('#pgProx').onclick = () => { i++; desenha(); };

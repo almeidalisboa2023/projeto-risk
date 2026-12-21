@@ -49,8 +49,8 @@ export async function carregarHistorico(ctx) {
 export function seloHistorico(ctx, q) {
   const h = ctx.hist?.get(chaveDe(ctx, q)); if (!h) return '';
   const d = h.atualizado_em ? new Date(h.atualizado_em).toLocaleDateString('pt-BR') : '';
-  return h.acertou ? `<span class="lt-hist ok" title="${h.acertos || 1} de ${h.tentativas || 1} acertos">✅ Acertou anteriormente${d ? ' · ' + d : ''}</span>`
-    : `<span class="lt-hist erro" title="${h.acertos || 0} de ${h.tentativas || 1} acertos">❌ Errou anteriormente${d ? ' · ' + d : ''}</span>`;
+  return h.acertou ? `<span class="lt-hist ok" title="${h.acertos || 1} de ${h.tentativas || 1} acertos">✓ Acertou anteriormente${d ? ' · ' + d : ''}</span>`
+    : `<span class="lt-hist erro" title="${h.acertos || 0} de ${h.tentativas || 1} acertos">✕ Errou anteriormente${d ? ' · ' + d : ''}</span>`;
 }
 
 // Conta a resposta: grava o histórico da questão e junta as respostas para as "questões de hoje"
@@ -86,7 +86,7 @@ const ABRE_ERRO = ['Calma, essa derruba muita gente. Vem comigo que eu te mostro
 const POR_QUE = ['E por quê?', 'Vamos ao motivo:', 'Pensa comigo:', 'O raciocínio é este:', 'Repara no detalhe:', 'Olha o que a lei diz:'];
 const ERRADO_PORQUE = ['O erro do item está aqui:', 'Onde está a pegadinha?', 'O que deixa o item errado é isto:', 'A banca trocou um detalhe:'];
 const OUTRAS = ['E as outras alternativas? Olha por que cada uma cai:', 'Agora vamos olhar as outras, porque a banca pode cobrar qualquer uma delas:', 'Bora passar pelas demais, uma por uma:'];
-const FECHO = ['📌 Pra levar pra prova:', '📌 Anota aí:', '📌 Resumindo em uma frase:'];
+const FECHO = ['Pra levar pra prova:', 'Anota aí:', 'Resumindo em uma frase:'];
 const msg = (t, cls = '') => t ? `<div class="lt-msg ${cls}"><div class="lt-bal">${t}</div></div>` : '';
 const corta = (t, n = 140) => { t = String(t ?? ''); return t.length > n ? t.slice(0, n - 1) + '…' : t; };
 
@@ -116,15 +116,15 @@ export function htmlGabarito(q, ok, marcada) {
     partes.push(msg(`Você marcou a <b>${LETRA[m]}</b> (“${esc(corta(q.alts[m]))}”). ${nota ? `Ela não serve porque ${esc(nota.charAt(0).toLowerCase() + nota.slice(1))}` : 'Ela parece certa à primeira vista, mas não é o que a regra diz: compare com a correta acima, palavra por palavra.'}`, 'sua'));
   }
   // 4) pegadinha
-  if (pg) partes.push(msg(`<b>⚠ Fica esperto:</b> ${esc(pg)}`, 'peg'));
+  if (pg) partes.push(msg(`<b>Fica esperto:</b> ${esc(pg)}`, 'peg'));
   // 5) comentário de cada alternativa
   if (me && Array.isArray(q.n) && q.n.some((t) => String(t || '').trim())) {
     partes.push(msg(`<b>${um(OUTRAS, h >>> 5)}</b><ul class="lt-gn">${q.alts.map((t, k) => { const nt = String(q.n[k] || '').trim(); return `<li class="${k === r ? 'ok' : ''}"><b>${LETRA[k]}</b> ${k === r ? '✔' : '✘'} ${nt ? esc(nt) : esc(corta(t, 120))}</li>`; }).join('')}</ul>`));
   }
   // 6) fecho
   if (e && (x || prof)) partes.push(msg(`<b>${um(FECHO, h >>> 7)}</b> ${esc(e)}`, 'fecho'));
-  return `<b>${ok ? '✅ Você acertou!' : '❌ Não foi dessa vez.'}</b> Gabarito: ${gab}.
-    <div class="lt-gab lt-chat"><div class="lt-av">👨‍🏫 <b>Professor</b></div>${partes.join('')}</div>`;
+  return `<b>${ok ? '✓ Você acertou!' : '✕ Não foi dessa vez.'}</b> Gabarito: ${gab}.
+    <div class="lt-gab lt-chat"><div class="lt-av"><b>Professor</b></div>${partes.join('')}</div>`;
 }
 
 // ---------- uma questão interativa (usada dentro do texto) ----------
@@ -156,7 +156,7 @@ export function cartoesAuto(quiz, max = 8) {
     .map((q) => {
       const h = hash(q.p), fala = String(q.prof || q.x || q.e || '').trim();
       return [`<small>Certo ou errado?</small>${esc(q.p)}`,
-        `<b>${um(q.c ? VIRA_C : VIRA_E, h)}</b> ${esc(corta(fala, 360))}${q.e && q.e !== fala ? `<small>📌 ${esc(corta(q.e, 160))}</small>` : ''}`, q.c ? 'ok' : 'erro'];
+        `<b>${um(q.c ? VIRA_C : VIRA_E, h)}</b> ${esc(corta(fala, 360))}${q.e && q.e !== fala ? `<small>${esc(corta(q.e, 160))}</small>` : ''}`, q.c ? 'ok' : 'erro'];
     });
 }
 // Frente colorida (cores alternadas); verso verde quando a resposta é "verdadeiro/sim" e vermelho quando é "falso/não".

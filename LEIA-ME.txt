@@ -1,0 +1,5 @@
+RISK v156 - novo visual (preto/dourado/vermelho)
+1) No GitHub: Add file > Upload files. Arraste as pastas/arquivos DESTE zip (mantendo js/, js/pages/, css/, img/) e confirme (Commit).
+2) Espere o Vercel publicar. Abra o site e atualize (Ctrl+Shift+R).
+3) Icone/atalho: Android/PC atualizam sozinhos (se nao, remova e instale de novo). iPhone: apague o atalho e adicione de novo.
+Obs: as pastas numeradas ("1 - raiz", "css/2 - css" etc.) no repo sao sobras: pode apagar. O conteudo v151-153 ja esta incluido aqui.

@@ -6,9 +6,9 @@
 //  • palavras que a banca usa para pegar o aluno (salvo, exceto, vedado, somente…) ficam em destaque.
 
 const CAIXAS = [
-  [/^(aten[cç][aã]o|importante|cuidado|pegadinha|fique atento|observa[cç][aã]o|obs\.?|nota)\s*[:!.\-–—]\s*/i, 'lt-peg', '⚠ Atenção'],
-  [/^(exemplo|ex\.|exemplificando|na pr[aá]tica)\s*[:!.\-–—]\s*/i, 'lt-ex', '✍ Exemplo'],
-  [/^(dica|macete|memorize|para memorizar|resumindo|em resumo|resumo)\s*[:!.\-–—]\s*/i, 'lt-dica', '💡 Dica'],
+  [/^(aten[cç][aã]o|importante|cuidado|pegadinha|fique atento|observa[cç][aã]o|obs\.?|nota)\s*[:!.\-–—]\s*/i, 'lt-peg', 'Atenção'],
+  [/^(exemplo|ex\.|exemplificando|na pr[aá]tica)\s*[:!.\-–—]\s*/i, 'lt-ex', 'Exemplo'],
+  [/^(dica|macete|memorize|para memorizar|resumindo|em resumo|resumo)\s*[:!.\-–—]\s*/i, 'lt-dica', 'Dica'],
 ];
 const ARTIGO = /^\s*(Art\.?\s*\d|§\s*\d|Par[aá]grafo [uú]nico|[IVXLC]{1,6}\s*[-–—]\s|[a-z]\)\s)/;
 const SUMULA = /^\s*(S[uú]mula( Vinculante)?\s*(n[ºo°.]*\s*)?\d+|Tema\s+\d+|(STF|STJ)\s*[,:\-–—])/i;
@@ -69,11 +69,11 @@ function caixas(sec) {
     if (p.tagName !== 'P' || p.className) { lei = null; continue; }
     const txt = p.textContent.trim();
     if (ARTIGO.test(txt)) {
-      if (!lei) { lei = document.createElement('div'); lei.className = 'lt-lei'; lei.innerHTML = '<b class="lt-tit">📜 Texto da lei</b>'; p.before(lei); }
+      if (!lei) { lei = document.createElement('div'); lei.className = 'lt-lei'; lei.innerHTML = '<b class="lt-tit">Texto da lei</b>'; p.before(lei); }
       lei.appendChild(p); continue;
     }
     lei = null;
-    if (SUMULA.test(txt)) { const d = document.createElement('div'); d.className = 'lt-juris'; d.innerHTML = '<b class="lt-tit">⚖ Jurisprudência</b>'; p.before(d); d.appendChild(p); continue; }
+    if (SUMULA.test(txt)) { const d = document.createElement('div'); d.className = 'lt-juris'; d.innerHTML = '<b class="lt-tit">Jurisprudência</b>'; p.before(d); d.appendChild(p); continue; }
     for (const [re, cls, tit] of CAIXAS) {
       const m = txt.match(re);
       if (m) {

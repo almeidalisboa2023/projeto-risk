@@ -19,17 +19,17 @@ const COLS = 'codigo;modalidade;enunciado;alt_a;alt_b;alt_c;alt_d;alt_e;gabarito
 
 // O painel do administrador é organizado em pastas
 const PASTAS = [
-  ['usuarios', '👥', 'Usuários', 'Cada aluno com o próprio cartão: prazo de acesso, contato e avisos'],
-  ['cadastros', '📝', 'Cadastros pendentes', 'Conferir dados e aprovar quem se cadastrou'],
-  ['vitrine', '🎓', 'Produtos da Hotmart', 'Cursos vendidos na Hotmart e o curso liberado em cada compra (a vitrine não aparece mais no app)'],
-  ['compras', '🛒', 'Compras Hotmart', 'Pagamentos recebidos e liberações automáticas'],
-  ['materias', '📚', 'Matérias e fundo dos cursos', 'Incluir ou tirar matérias e escolher a foto de fundo de cada curso'],
-  ['pdfs', '📄', 'Conteúdo em PDF', 'Enviar PDF para virar conteúdo programático'],
-  ['avisos', '📣', 'Avisos da página inicial', 'Publicar recados para os alunos (conteúdo novo, simulado, datas)'],
-  ['erros', '⚑', 'Erros reportados', 'Avisos de erro enviados pelos alunos'],
-  ['excluidas', '🗑', 'Contas excluídas', 'Alunos que excluíram a própria conta (aviso automático)'],
-  ['backup', '💾', 'Backup dos dados', 'Baixar uma cópia de segurança de todo o banco'],
-  ['importar', '⬇', 'Importar do Base44', 'Migração dos dados antigos'],
+  ['usuarios', '', 'Usuários', 'Cada aluno com o próprio cartão: prazo de acesso, contato e avisos'],
+  ['cadastros', '', 'Cadastros pendentes', 'Conferir dados e aprovar quem se cadastrou'],
+  ['vitrine', '', 'Produtos da Hotmart', 'Cursos vendidos na Hotmart e o curso liberado em cada compra (a vitrine não aparece mais no app)'],
+  ['compras', '', 'Compras Hotmart', 'Pagamentos recebidos e liberações automáticas'],
+  ['materias', '', 'Matérias e fundo dos cursos', 'Incluir ou tirar matérias e escolher a foto de fundo de cada curso'],
+  ['pdfs', '', 'Conteúdo em PDF', 'Enviar PDF para virar conteúdo programático'],
+  ['avisos', '', 'Avisos da página inicial', 'Publicar recados para os alunos (conteúdo novo, simulado, datas)'],
+  ['erros', '', 'Erros reportados', 'Avisos de erro enviados pelos alunos'],
+  ['excluidas', '', 'Contas excluídas', 'Alunos que excluíram a própria conta (aviso automático)'],
+  ['backup', '', 'Backup dos dados', 'Baixar uma cópia de segurança de todo o banco'],
+  ['importar', '', 'Importar do Base44', 'Migração dos dados antigos'],
 ];
 
 export async function render(el, q) {
@@ -216,7 +216,7 @@ const fmtCpf = (c) => String(c || '').replace(/\D/g, '').replace(/(\d{3})(\d{3})
 async function reportes(box) {
   let lista = [];
   try { lista = (await db.select('reportes', { order: 'created_at.desc', limit: 200 })).filter((r) => !r.resolvido); } catch { lista = []; }
-  box.innerHTML = `<h3 style="margin-top:0">⚑ Erros reportados no conteúdo programático</h3>
+  box.innerHTML = `<h3 style="margin-top:0">Erros reportados no conteúdo programático</h3>
     ${lista.length ? lista.map((r) => `<div class="row" style="border-top:1px solid var(--borda);padding:8px 0;align-items:flex-start"><div style="flex:1"><div class="muted" style="font-size:12px">${esc(String(r.created_at || '').slice(0, 10).split('-').reverse().join('/'))}</div>${esc(r.texto || '')}</div><button class="btn sec mini" data-ok="${r.id}">Resolvido</button></div>`).join('') : '<p class="muted">Nenhum erro pendente.</p>'}`;
   box.querySelectorAll('[data-ok]').forEach((b) => (b.onclick = async () => { try { await db.update('reportes', { id: 'eq.' + b.dataset.ok }, { resolvido: true }); reportes(box); } catch (e) { toast(e.message, 'erro'); } }));
 }
@@ -227,11 +227,11 @@ async function avisosAdm(box, atual) {
   const ls = await db.select('avisos', { order: 'publicar_em.desc', limit: 100 });
   const agora = new Date().toISOString();
   box.innerHTML = `<h3 style="margin:0 0 4px">Novo aviso</h3>
-    <p class="muted" style="font-size:13.5px;margin:0 0 10px">Aparece na caixa “📣 Avisos” da página inicial dos alunos. Quando você envia apostila, material, simulado ou conteúdo em PDF, o aviso já é criado sozinho. Use aqui para recados avulsos.</p>
+    <p class="muted" style="font-size:13.5px;margin:0 0 10px">Aparece na caixa “Avisos” da página inicial dos alunos. Quando você envia apostila, material, simulado ou conteúdo em PDF, o aviso já é criado sozinho. Use aqui para recados avulsos.</p>
     <div class="campo"><label>Título</label><input id="avT" style="width:100%" placeholder="Ex.: Conteúdo novo disponível: Lei 5.406"></div>
     <div class="campo"><label>Texto (opcional)</label><textarea id="avX" rows="2" style="width:100%" placeholder="Ex.: 80 questões novas de processo disciplinar"></textarea></div>
     <div class="row" style="gap:10px;flex-wrap:wrap">
-      <div class="campo" style="flex:1;min-width:150px"><label>Tipo</label><select id="avTp" style="width:100%"><option value="aviso">📣 Recado</option><option value="conteudo">📖 Conteúdo novo</option><option value="questoes">🎯 Questões novas</option><option value="simulado">📝 Simulado</option><option value="apostila">📕 Apostila</option><option value="material">📄 Material</option></select></div>
+      <div class="campo" style="flex:1;min-width:150px"><label>Tipo</label><select id="avTp" style="width:100%"><option value="aviso">Recado</option><option value="conteudo">Conteúdo novo</option><option value="questoes">Questões novas</option><option value="simulado">Simulado</option><option value="apostila">Apostila</option><option value="material">Material</option></select></div>
       <div class="campo" style="flex:1;min-width:150px"><label>Publicar em</label><input type="datetime-local" id="avQ" style="width:100%"><small class="muted">Em branco: agora.</small></div>
       <div class="campo" style="flex:1;min-width:150px"><label>Link no site (opcional)</label><input id="avL" style="width:100%" placeholder="#/simulados"></div></div>
     <div class="campo"><label>Para quais cursos? (nenhum marcado = todos os alunos)</label><div class="row" style="gap:12px;flex-wrap:wrap">${CURSOS.map((c) => `<label style="font-size:14px"><input type="checkbox" class="avC" value="${c.id}"> ${esc(c.curto)}</label>`).join('')}</div></div>
@@ -264,7 +264,7 @@ async function excluidas(box, atual) {
     ${ls.map((x) => `<div class="row" style="border-top:1px solid var(--borda);padding:10px 0;gap:10px;align-items:flex-start">
       <div style="flex:1">${x.vista ? '' : '<span class="pill" style="background:var(--vermelho);color:#fff">nova</span> '}<b>${esc(x.nome || '(sem nome)')}</b> <span class="muted">${esc(x.email || '')}</span>
         <div class="muted" style="font-size:13px">Excluída em ${new Date(x.excluida_em).toLocaleString('pt-BR')}${x.curso ? ' · curso: ' + esc(cursoInfo(x.curso)?.nome || x.curso) : ''}</div>
-        ${x.motivo ? `<div style="font-size:13.5px;margin-top:4px">💬 ${esc(x.motivo)}</div>` : ''}</div>
+        ${x.motivo ? `<div style="font-size:13.5px;margin-top:4px">${esc(x.motivo)}</div>` : ''}</div>
       ${x.vista ? '' : `<button class="btn mini sec" data-vista="${x.id}">Marcar como vista</button>`}</div>`).join('') || '<p class="muted">Nenhuma conta excluída.</p>'}`;
   const marca = async (filtro) => { await db.update('contas_excluidas', filtro, { vista: true }); await carregarTudo().catch(() => {}); atual(); };
   const t = box.querySelector('#exVistas'); if (t) t.onclick = () => marca({ vista: 'eq.false' });
@@ -275,14 +275,14 @@ async function excluidas(box, atual) {
 async function backup(box) {
   box.innerHTML = `<h3 style="margin-top:0">Backup dos dados</h3>
     <p class="muted" style="font-size:14px">Baixa um arquivo (.json) com todas as tabelas do banco: alunos, cursos, compras, questões, calendários, respostas e conteúdos editados. Faça <b>uma vez por semana</b> e guarde o arquivo no Google Drive ou no computador. O plano gratuito do Supabase não guarda cópias que você possa baixar.</p>
-    <p class="muted" style="font-size:13px">⚠ O arquivo contém dados pessoais dos alunos (nome, e-mail, CPF, WhatsApp). Guarde em local protegido e não compartilhe. Os PDFs enviados (apostilas e simulados) não entram: eles ficam no Storage do Supabase.</p>
-    <button class="btn" id="bkGo">💾 Baixar backup agora</button><div id="bkRes" style="margin-top:12px"></div>`;
+    <p class="muted" style="font-size:13px">O arquivo contém dados pessoais dos alunos (nome, e-mail, CPF, WhatsApp). Guarde em local protegido e não compartilhe. Os PDFs enviados (apostilas e simulados) não entram: eles ficam no Storage do Supabase.</p>
+    <button class="btn" id="bkGo">Baixar backup agora</button><div id="bkRes" style="margin-top:12px"></div>`;
   box.querySelector('#bkGo').onclick = async (e) => {
     e.target.disabled = true; e.target.textContent = 'Gerando backup…';
     try {
       const r = await backupCompleto();
       box.querySelector('#bkRes').innerHTML = `<p class="ok">Backup baixado.</p><div class="muted" style="font-size:13px">${Object.entries(r).map(([k, v]) => `${esc(k)}: <b>${v}</b>`).join(' · ')}</div>`;
     } catch (er) { toast(er.message, 'erro'); }
-    e.target.disabled = false; e.target.textContent = '💾 Baixar backup agora';
+    e.target.disabled = false; e.target.textContent = 'Baixar backup agora';
   };
 }

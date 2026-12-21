@@ -11,28 +11,51 @@ import { temaAtual } from './temas.js';
 import { faiscas, inclinar, logo3D } from './intro.js';
 import { fundoDoCurso, resolverFundo } from './fundos.js';
 
+
+// Ícones do menu: traço fino, todos no mesmo estilo (herdam a cor do texto)
+const svg = (d) => `<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
+const IC = {
+  painel: svg('<rect x="3" y="3" width="7.5" height="9" rx="1.8"/><rect x="13.5" y="3" width="7.5" height="5.5" rx="1.8"/><rect x="13.5" y="12" width="7.5" height="9" rx="1.8"/><rect x="3" y="15.5" width="7.5" height="5.5" rx="1.8"/>'),
+  calendario: svg('<rect x="3" y="5" width="18" height="16" rx="2.5"/><path d="M3 10h18M8 3v4M16 3v4"/>'),
+  horas: svg('<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/>'),
+  registrar: svg('<path d="M4 20h4.2L19.4 8.8a2.2 2.2 0 0 0-3.1-3.1L5.1 16.9z"/><path d="M14.5 7.5l3 3"/>'),
+  questoes: svg('<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4.6"/><circle cx="12" cy="12" r="1" fill="currentColor"/>'),
+  caderno: svg('<path d="M6 3h11a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6z"/><path d="M9.5 3v18M13 8.5h3.5M13 12.5h3.5"/>'),
+  'tabela-verdade': svg('<rect x="3" y="3" width="18" height="18" rx="2.5"/><path d="M3 9h18M3 15h18M9 3v18M15 3v18"/>'),
+  leitura: svg('<path d="M3 5.8c2.6-1.1 5.6-.9 9 1 3.4-1.9 6.4-2.1 9-1V19c-2.6-1.1-5.6-.9-9 1-3.4-1.9-6.4-2.1-9-1z"/><path d="M12 6.8V20"/>'),
+  redacao: svg('<path d="M14 3H6.5A1.5 1.5 0 0 0 5 4.5v15A1.5 1.5 0 0 0 6.5 21h11a1.5 1.5 0 0 0 1.5-1.5V8z"/><path d="M14 3v5h5M8.5 13h7M8.5 17h4.5"/>'),
+  apostilas: svg('<path d="M12 3L3.5 7 12 11l8.5-4z"/><path d="M3.5 12L12 16l8.5-4M3.5 17L12 21l8.5-4"/>'),
+  materiais: svg('<path d="M3 7.5A2.5 2.5 0 0 1 5.5 5H9l2 2.2h7.5A2.5 2.5 0 0 1 21 9.7v8.8a2.5 2.5 0 0 1-2.5 2.5h-13A2.5 2.5 0 0 1 3 18.5z"/>'),
+  simulados: svg('<rect x="5.5" y="4" width="13" height="17" rx="2.2"/><path d="M9.5 2.8h5v3h-5zM9 13.2l2.2 2.3L15.5 11"/>'),
+  edital: svg('<path d="M8.5 6H21M8.5 12H21M8.5 18H21"/><circle cx="4" cy="6" r=".9" fill="currentColor"/><circle cx="4" cy="12" r=".9" fill="currentColor"/><circle cx="4" cy="18" r=".9" fill="currentColor"/>'),
+  perfil: svg('<circle cx="12" cy="8" r="4"/><path d="M4 21c.6-4 4-6 8-6s7.4 2 8 6"/>'),
+  admin: svg('<path d="M12 3l8 3v5.5c0 4.7-3.3 8.1-8 9.5-4.7-1.4-8-4.8-8-9.5V6z"/><path d="M9 12l2.2 2.2L15.5 10"/>'),
+  tema: svg('<circle cx="12" cy="12" r="8.5"/><path d="M12 3.5a8.5 8.5 0 0 1 0 17z" fill="currentColor" stroke="none"/>'),
+  sair: svg('<path d="M9 4H6a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h3M16 8l4 4-4 4M20 12H9"/>'),
+  menu: svg('<path d="M4 7h16M4 12h16M4 17h16"/>'),
+};
 const PAGINAS = {
-  painel: ['Painel', '⌂', () => import('./pages/painel.js')],
-  calendario: ['Cronograma', '▦', () => import('./pages/cronograma-hub.js')],
-  horas: ['Horas de estudo', '⏱', () => import('./pages/horas.js')],
-  registrar: ['Registrar questões', '✎', () => import('./pages/registrar.js')],
-  questoes: ['Questões', '🎯', () => import('./pages/questoes.js')],
-  caderno: ['Caderno de erros', '📕', () => import('./pages/caderno.js')],
-  'tabela-verdade': ['Tabela-verdade', '🧩', () => import('./pages/tabela-verdade.js')],
-  leitura: ['Conteúdo programático', '📖', () => import('./pages/leitura.js')],
-  redacao: ['Treino de redação', '✍️', () => import('./pages/redacao-treino.js')],
-  apostilas: ['Apostilas', '📚', () => import('./pages/apostilas.js')],
-  materiais: ['Materiais', '📄', () => import('./pages/materiais.js')],
-  simulados: ['Simulados', '📝', () => import('./pages/simulados-pdf.js')],
-  edital: ['Edital', '☰', () => import('./pages/edital.js')],
-  perfil: ['Perfil', '☺', () => import('./pages/perfil.js')],
-  admin: ['Administrador', '⚙', () => import('./pages/admin.js')],
+  painel: ['Painel', IC['painel'], () => import('./pages/painel.js')],
+  calendario: ['Cronograma', IC['calendario'], () => import('./pages/cronograma-hub.js')],
+  horas: ['Horas de estudo', IC['horas'], () => import('./pages/horas.js')],
+  registrar: ['Registrar questões', IC['registrar'], () => import('./pages/registrar.js')],
+  questoes: ['Questões', IC['questoes'], () => import('./pages/questoes.js')],
+  caderno: ['Caderno de erros', IC['caderno'], () => import('./pages/caderno.js')],
+  'tabela-verdade': ['Tabela-verdade', IC['tabela-verdade'], () => import('./pages/tabela-verdade.js')],
+  leitura: ['Conteúdo programático', IC['leitura'], () => import('./pages/leitura.js')],
+  redacao: ['Treino de redação', IC['redacao'], () => import('./pages/redacao-treino.js')],
+  apostilas: ['Apostilas', IC['apostilas'], () => import('./pages/apostilas.js')],
+  materiais: ['Materiais', IC['materiais'], () => import('./pages/materiais.js')],
+  simulados: ['Simulados', IC['simulados'], () => import('./pages/simulados-pdf.js')],
+  edital: ['Edital', IC['edital'], () => import('./pages/edital.js')],
+  perfil: ['Perfil', IC['perfil'], () => import('./pages/perfil.js')],
+  admin: ['Administrador', IC['admin'], () => import('./pages/admin.js')],
 };
 // Páginas que existem, mas não aparecem no menu (abertas por links de dentro do app)
 const OCULTAS = new Set(['tabela-verdade']);
 const root = document.getElementById('app');
 
-export function tema() { return document.documentElement.dataset.theme || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'); }
+export function tema() { return document.documentElement.dataset.theme || 'dark'; } // padrão da marca: escuro
 export function alternaTema() {
   const novo = tema() === 'dark' ? 'light' : 'dark';
   document.documentElement.dataset.theme = novo;
@@ -67,7 +90,7 @@ async function iniciar() {
 
 // Faixa do modo aluno (só o administrador vê)
 function faixaVisao(v) {
-  return `<div class="faixa-visao">👁 <b>Modo aluno</b>: você está vendo o app como um aluno do curso
+  return `<div class="faixa-visao"><b>Modo aluno</b>: você está vendo o app como um aluno do curso
     <select id="visCurso" aria-label="Curso">${CURSOS.map((c) => `<option value="${c.id}" ${c.id === v.curso ? 'selected' : ''}>${esc(c.curto)}</option>`).join('')}</select>
     banca <select id="visBanca" aria-label="Banca"><option value="">não definida</option>${Object.entries(BANCAS).map(([k, b]) => `<option value="${k}" ${k === v.banca ? 'selected' : ''}>${esc(b.nome)}</option>`).join('')}</select>
     <button class="btn mini" id="visSair">Sair do modo aluno</button>
@@ -79,7 +102,7 @@ function faixaVencimento() {
   const p = S.profile; if (!p || p.role === 'admin') return '';
   const d = diasRestantes(p);
   if (d === null || d < 0 || d > AVISO_DIAS) return '';
-  return `<div class="faixa-venc">⏳ Seu acesso ${d === 0 ? 'vence <b>hoje</b>' : `vence em <b>${d} dia${d === 1 ? '' : 's'}</b> (${fmtData(p.acesso_ate)})`}. Renove com o mesmo e-mail para continuar.</div>`;
+  return `<div class="faixa-venc">Seu acesso ${d === 0 ? 'vence <b>hoje</b>' : `vence em <b>${d} dia${d === 1 ? '' : 's'}</b> (${fmtData(p.acesso_ate)})`}. Renove com o mesmo e-mail para continuar.</div>`;
 }
 
 function layout(atual) {
@@ -89,17 +112,17 @@ function layout(atual) {
   return `${MODO_DEMO ? '<div class="demo">Modo demonstração – dados de exemplo salvos só neste navegador</div>' : ''}${vis ? faixaVisao(vis) : ''}
   <div class="shell">
     <nav class="side" id="side">
-      <a class="logo-img" href="#/painel" title="PROJETO R.I.S.K."><img src="img/logo-escuro.webp" alt="PROJETO R.I.S.K."></a>
+      <a class="logo-img" href="#/painel" title="PROJETO R.I.S.K."><img src="img/risk-logo-h.webp" alt="PROJETO R.I.S.K. Concursos" width="560" height="154"></a>
       ${ativos.length ? `<select id="selEdital" aria-label="Edital">${ativos.map((e) => `<option value="${e.id}" ${e.id === S.edital?.id ? 'selected' : ''}>${esc(e.concurso)}</option>`).join('')}</select>` : ''}
       <div class="grupo">Geral</div>
       ${itens.map(([k, [n, ic]]) => `<a class="item ${k === atual ? 'ativo' : ''}" href="#/${k}"><span>${ic}</span>${n}${k === 'admin' && S.pendentes ? `<span class="badge">${S.pendentes}</span>` : ''}</a>`).join('')}
       <div class="rodape">
         <div style="padding:0 8px 8px">${esc(S.profile.nome || S.user.email)}<br><span style="opacity:.6;font-size:12px">${S.profile.role === 'admin' ? 'Administrador' : 'Aluno'}</span></div>
-        <a class="item" href="#" id="btnTema">◐ <span>${tema() === 'dark' ? 'Modo claro' : 'Modo noturno'}</span></a>
-        <a class="item" href="#" id="btnSair">⎋ Sair</a>
+        <a class="item" href="#" id="btnTema">${IC.tema}<span>${tema() === 'dark' ? 'Modo claro' : 'Modo noturno'}</span></a>
+        <a class="item" href="#" id="btnSair">${IC.sair}<span>Sair</span></a>
       </div>
     </nav>
-    <main class="main">${faixaVencimento()}<div class="row" style="margin-bottom:8px"><button class="btn sec mini burger" id="burger">☰ Menu</button></div><div id="pagina">${loading()}</div></main>
+    <main class="main">${faixaVencimento()}<div class="row" style="margin-bottom:8px"><button class="btn sec mini burger" id="burger">${IC.menu}<span>Menu</span></button></div><div id="pagina">${loading()}</div></main>
   </div>`;
 }
 
@@ -191,7 +214,7 @@ function telaLogin(modo = 'entrar') {
   root.innerHTML = `<div class="login cinema"><canvas class="fx" aria-hidden="true"></canvas><div class="card vidro">
     ${logo3D('vivo')}
     <p class="login-frase">Organizador de estudos</p>
-    ${(() => { try { return localStorage.getItem('risk-comprar'); } catch { return null; } })() ? `<div class="aviso-compra">🛒 ${modo === 'criar' ? 'Crie a conta com o <b>e-mail que vai usar na compra</b>.' : 'Entre na sua conta.'} Em seguida você vai para o pagamento, e o acesso é liberado sozinho.</div>` : ''}
+    ${(() => { try { return localStorage.getItem('risk-comprar'); } catch { return null; } })() ? `<div class="aviso-compra">${modo === 'criar' ? 'Crie a conta com o <b>e-mail que vai usar na compra</b>.' : 'Entre na sua conta.'} Em seguida você vai para o pagamento, e o acesso é liberado sozinho.</div>` : ''}
     ${modo !== 'esqueci' ? `<button class="btn sec btn-google" id="google" type="button"><svg width="18" height="18" viewBox="0 0 48 48" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-7.9l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 38.2 44 33 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg> ${modo === 'criar' ? 'Cadastrar com Google' : 'Entrar com Google'}</button>
     <div class="ou"><span>ou com e-mail</span></div>` : '<p class="muted" style="text-align:center">Informe seu e-mail para receber o link de troca de senha.</p>'}
     <form id="f">
@@ -226,7 +249,7 @@ function telaLogin(modo = 'entrar') {
 
 function telaAviso(titulo, texto, verificar = false, corrigir = false, cursos = false) {
   root.innerHTML = `<div class="login"><div class="card" style="text-align:center">
-    <div class="login-logo"><img src="img/${tema() === 'dark' ? 'logo-escuro' : 'logo-claro'}.webp" alt="PROJETO R.I.S.K."></div>
+    <div class="login-logo"><img src="img/${tema() === 'dark' ? 'risk-logo-h' : 'risk-logo-h-claro'}.webp" alt="PROJETO R.I.S.K."></div>
     <h2>${esc(titulo)}</h2><p class="muted">${texto}</p>
     <div class="row" style="justify-content:center;margin-top:14px">${verificar ? '<button class="btn" id="avV">Verificar de novo</button>' : ''}${corrigir ? '<button class="btn sec" id="avC">Corrigir meus dados</button>' : ''}<button class="btn sec" id="avS">Sair</button></div></div></div>`;
   root.querySelector('#avS').onclick = () => { auth.signOut(); location.hash = ''; location.reload(); };
@@ -239,7 +262,7 @@ function telaAviso(titulo, texto, verificar = false, corrigir = false, cursos = 
 function telaCadastroCurso() {
   const p = S.profile;
   root.innerHTML = `<div class="login"><div class="card" style="max-width:560px">
-    <div class="login-logo"><img src="img/${tema() === 'dark' ? 'logo-escuro' : 'logo-claro'}.webp" alt="PROJETO R.I.S.K."></div>
+    <div class="login-logo"><img src="img/${tema() === 'dark' ? 'risk-logo-h' : 'risk-logo-h-claro'}.webp" alt="PROJETO R.I.S.K."></div>
     <h2 style="margin-bottom:4px">Complete o seu cadastro</h2>
     <p class="muted" style="margin-top:0">${p.status === 'aprovado' ? 'Falta pouco! Informe seus dados de contato para entrar. É por eles que avisamos sobre renovação e novidades.' : 'Escolha o curso do concurso que você vai fazer. Você só vai ver as matérias do seu edital. O administrador confere os dados e libera o acesso.'}</p>
     <form id="fc">
@@ -277,7 +300,7 @@ const CHECK_TERMOS = `<label class="check" style="font-size:13.5px;margin:4px 0 
 // Quem já tinha conta antes dos Termos aceita uma única vez
 function telaAceite() {
   root.innerHTML = `<div class="login"><div class="card" style="max-width:560px">
-    <div class="login-logo"><img src="img/${tema() === 'dark' ? 'logo-escuro' : 'logo-claro'}.webp" alt="PROJETO R.I.S.K."></div>
+    <div class="login-logo"><img src="img/${tema() === 'dark' ? 'risk-logo-h' : 'risk-logo-h-claro'}.webp" alt="PROJETO R.I.S.K."></div>
     <h2 style="margin-bottom:4px">Atualizamos nossos termos</h2>
     <p class="muted" style="margin-top:0">Para continuar usando o PROJETO R.I.S.K., leia e aceite os Termos de Uso e a Política de Privacidade. Neles explicamos quais dados guardamos, para quê, por quanto tempo e como você pode baixar ou excluir os seus dados a qualquer momento (Perfil → Privacidade e dados).</p>
     <form id="fa">${CHECK_TERMOS}<button class="btn" style="width:100%">Aceitar e continuar</button></form>

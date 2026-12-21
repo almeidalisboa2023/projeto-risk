@@ -22,7 +22,7 @@ export function materiasCursos(box) {
     const excluidasDoEdital = c.materias.filter((it) => rascunho.excluidas.includes(it.id));
     const fora = todas.filter((m) => !atual.some((it) => it.id === m.id) && !excluidasDoEdital.some((it) => it.id === m.id));
     const salvo = JSON.stringify(rascunho) === JSON.stringify({ incluidas: ajusteDe(curso).incluidas || [], excluidas: ajusteDe(curso).excluidas || [] });
-    box.innerHTML = `<div class="row"><h3 style="margin:0">🎓 Matérias dos cursos</h3><span class="sp"></span>
+    box.innerHTML = `<div class="row"><h3 style="margin:0">Matérias dos cursos</h3><span class="sp"></span>
         <select id="mcCurso">${CURSOS.map((x) => `<option value="${x.id}" ${x.id === curso ? 'selected' : ''}>${esc(x.nome)}</option>`).join('')}</select></div>
       <p class="muted" style="font-size:13px">Inclua ou exclua matérias do curso. Vale para <b>todos os alunos</b> desse curso. Para tirar uma matéria de um aluno só, use “Conferir” na lista de alunos.</p>
       <div class="campo"><label>No curso (${atual.length})</label>
@@ -36,15 +36,15 @@ export function materiasCursos(box) {
       <div class="row" style="align-items:flex-end"><div class="campo" style="flex:1;min-width:220px;margin:0"><label>Incluir outra matéria do app</label>
         <select id="mcNova" style="width:100%"><option value="">— escolha —</option>${fora.map((m) => `<option value="${esc(m.id)}">${esc(m.nome)} (${m.assuntos.length} tópicos)</option>`).join('')}</select></div>
         <button class="btn sec" id="mcInc">Incluir</button></div>
-      <div class="row" style="margin-top:12px"><span class="muted" style="font-size:13px">${salvo ? '' : '⚠ Alterações ainda não confirmadas.'}</span><span class="sp"></span>
+      <div class="row" style="margin-top:12px"><span class="muted" style="font-size:13px">${salvo ? '' : 'Alterações ainda não confirmadas.'}</span><span class="sp"></span>
         <button class="btn sec" id="mcDesf" ${salvo ? 'disabled' : ''}>Desfazer</button><button class="btn verde" id="mcOk" ${salvo ? 'disabled' : ''}>Confirmar</button></div>
-      <div class="fd-box"><div class="row"><h3 style="margin:0">🖼 Foto de fundo do curso</h3><span class="sp"></span><span class="muted" style="font-size:12.5px">Aparece no painel dos alunos de <b>${esc(c.curto)}</b>, no modo claro e no escuro.</span></div>
+      <div class="fd-box"><div class="row"><h3 style="margin:0">Foto de fundo do curso</h3><span class="sp"></span><span class="muted" style="font-size:12.5px">Aparece no painel dos alunos de <b>${esc(c.curto)}</b>, no modo claro e no escuro.</span></div>
         <div class="fd-grade">
           <button type="button" class="fd-op ${!fundoAtual ? 'on' : ''}" data-fd=""><span class="fd-mini fd-auto">Automático</span><small>Foto padrão do tema</small></button>
           ${GALERIA.map((g) => `<button type="button" class="fd-op ${fundoAtual === 'galeria:' + g.id ? 'on' : ''}" data-fd="galeria:${g.id}"><span class="fd-mini" style="background-image:url('${g.arq}')"></span><small>${esc(g.nome)}</small></button>`).join('')}
           ${/^https:|^data:|^blob:/.test(fundoAtual) ? `<button type="button" class="fd-op on" data-fd="${esc(fundoAtual)}"><span class="fd-mini" style="background-image:url('${esc(fundoAtual)}')"></span><small>Foto enviada</small></button>` : ''}
         </div>
-        <div class="row" style="margin-top:10px"><label class="btn sec" style="cursor:pointer">📤 Enviar foto do computador<input type="file" id="fdArq" accept="image/jpeg,image/png,image/webp" hidden></label>
+        <div class="row" style="margin-top:10px"><label class="btn sec" style="cursor:pointer">Enviar foto do computador<input type="file" id="fdArq" accept="image/jpeg,image/png,image/webp" hidden></label>
           <span class="muted" style="font-size:12.5px" id="fdInfo">Use foto <b>horizontal</b> com pelo menos <b>1920 px</b> de largura (de preferência de banco de imagens ou sua). Fotos pequenas ficam sem nitidez.</span></div>
       </div>`;
     const $ = (q) => box.querySelector(q);

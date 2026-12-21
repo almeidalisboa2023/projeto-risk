@@ -125,7 +125,7 @@ export function linksHTML(t, concurso) {
     ${ext(L.aula, 'Aula grátis (YouTube)')}
     ${ext(L.pdf, 'Material em PDF')}
     ${L.leis.map(([n, u]) => ext(u, 'Lei seca: ' + n)).join('')}
-    <a class="link" href="${esc(L.questoes)}">🎯 Fazer questões desse assunto →</a>
+    <a class="link" href="${esc(L.questoes)}">Fazer questões desse assunto →</a>
   </div>`;
 }
 

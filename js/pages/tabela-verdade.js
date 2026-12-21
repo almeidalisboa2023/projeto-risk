@@ -47,21 +47,21 @@ export async function render(el) {
     <div class="tvq-hero">
       <div><div class="mono up">Raciocínio Lógico · treino diário</div><h1>Quadro de tabela-verdade</h1>
         <p class="muted">Monte a tabela célula por célula, sem olhar a cola. Clique numa célula para alternar entre <b>V</b>, <b>F</b> e vazio (ou use as teclas <b>V</b> e <b>F</b> e as setas). Depois clique em <b>Conferir</b>: o que estiver certo fica verde, o errado fica vermelho e você vê o porquê.</p></div>
-      <div class="tvq-seq"><div class="tvq-fogo">🔥 <b>${seq}</b><small>dia${seq === 1 ? '' : 's'} seguido${seq === 1 ? '' : 's'}</small></div>
+      <div class="tvq-seq"><div class="tvq-fogo"><b>${seq}</b><small>dia${seq === 1 ? '' : 's'} seguido${seq === 1 ? '' : 's'}</small></div>
         <div class="tvq-dias">${ult7.map((d) => `<span class="${dias[iso(d)] ? 'feito' : ''} ${iso(d) === d0 ? 'hoje' : ''}" title="${d.toLocaleDateString('pt-BR')}">${'DSTQQSS'[d.getDay()]}</span>`).join('')}</div>
         <small class="muted">${Object.keys(dias).length} dia(s) com tabela perfeita</small></div>
     </div>
     <div class="tvq-abas">
-      <button data-modo="dia" class="${E.modo === 'dia' ? 'ativo' : ''}">📅 Desafio do dia</button>
-      <button data-modo="basicas" class="${E.modo === 'basicas' ? 'ativo' : ''}">🧠 Tabelas básicas (decorar)</button>
-      <button data-modo="livre" class="${E.modo === 'livre' ? 'ativo' : ''}">🎲 Treino livre</button>
+      <button data-modo="dia" class="${E.modo === 'dia' ? 'ativo' : ''}">Desafio do dia</button>
+      <button data-modo="basicas" class="${E.modo === 'basicas' ? 'ativo' : ''}">Tabelas básicas (decorar)</button>
+      <button data-modo="livre" class="${E.modo === 'livre' ? 'ativo' : ''}">Treino livre</button>
     </div>
     <div class="card tvq-card">
       <div class="tvq-topo">
         ${E.modo === 'dia' ? `<div><small class="muted">Desafio de ${hoje().toLocaleDateString('pt-BR', { weekday: 'long', day: '2-digit', month: '2-digit' })} · nível ${{ facil: 'fácil', medio: 'médio', dificil: 'difícil' }[nivelDia]}</small><div class="tvq-f">${esc(E.formula)}</div></div>`
           : E.modo === 'basicas' ? '<div><small class="muted">Os cinco conectivos e a negação, lado a lado. Quem decora esta tabela resolve metade das questões de lógica.</small><div class="tvq-f">~P · P ∧ Q · P ∨ Q · P ⊻ Q · P → Q · P ↔ Q</div></div>'
           : `<div class="tvq-livre"><select id="tvNivel"><option value="facil" ${E.nivel === 'facil' ? 'selected' : ''}>Fácil · 2 letras, 1 conectivo</option><option value="medio" ${E.nivel === 'medio' ? 'selected' : ''}>Médio · 2 letras, 2 conectivos</option><option value="dificil" ${E.nivel === 'dificil' ? 'selected' : ''}>Difícil · 3 letras</option></select>
-              <button class="btn sec mini" id="tvNova">🎲 Nova fórmula</button>
+              <button class="btn sec mini" id="tvNova">Nova fórmula</button>
               <input id="tvSua" placeholder="ou digite a sua: (P → Q) ∧ ~R" value=""><button class="btn sec mini" id="tvUsar">Usar</button>
               <div class="tvq-f">${esc(E.formula)}</div></div>`}
         <div class="tvq-tecl">${['~', '∧', '∨', '⊻', '→', '↔'].map((o) => `<span title="${esc(nomeOp(o))}">${o}</span>`).join('')}</div>
@@ -71,7 +71,7 @@ export async function render(el) {
       <div class="row tvq-bts"><button class="btn" id="tvConf">✔ Conferir</button><button class="btn sec" id="tvLimpar">Limpar</button><button class="btn sec" id="tvVer">Mostrar resposta</button><span class="sp"></span><span class="muted" id="tvCont"></span></div>
       <div id="tvMsg" aria-live="polite"></div>
     </div>
-    <details class="card tvq-cola"><summary>📌 Cola rápida dos conectivos (abra só se travar)</summary>
+    <details class="card tvq-cola"><summary>Cola rápida dos conectivos (abra só se travar)</summary>
       <ul>${['~', '∧', '∨', '⊻', '→', '↔'].map((o) => `<li><b>${o} ${esc(nomeOp(o))}</b>: ${esc(regra(o))}.</li>`).join('')}</ul>
       <p class="muted">Ordem das letras: com 2 letras, P = V V F F e Q = V F V F. Com 3 letras, P = 4 V e 4 F; Q = 2 V, 2 F, 2 V, 2 F; R alterna V, F.</p></details>
   </div>`;
@@ -151,7 +151,7 @@ function conferir(el, cels, vs, cols, L) {
   if (ok === tot && el.querySelector('#tvGrade').dataset.revelado) { msg.innerHTML = '<div class="tvq-aviso">A resposta foi mostrada, então esta não conta na sequência. Clique em Limpar e monte de cabeça.</div>'; return; }
   if (ok === tot) {
     const dias = lerDias(); dias[iso(hoje())] = (dias[iso(hoje())] || 0) + 1; gravarDias(dias);
-    msg.innerHTML = `<div class="tvq-aviso ok">🎉 <b>Tabela perfeita!</b> ${tot} de ${tot} células certas. O dia de hoje entrou na sua sequência. ${E.modo === 'dia' ? 'Amanhã tem um desafio novo; quer mais agora? Vá ao Treino livre.' : 'Tente outra no nível acima.'}</div>`;
+    msg.innerHTML = `<div class="tvq-aviso ok"><b>Tabela perfeita!</b> ${tot} de ${tot} células certas. O dia de hoje entrou na sua sequência. ${E.modo === 'dia' ? 'Amanhã tem um desafio novo; quer mais agora? Vá ao Treino livre.' : 'Tente outra no nível acima.'}</div>`;
     const seq = el.querySelector('.tvq-fogo b'); if (seq) seq.textContent = sequencia(dias);
     return;
   }

@@ -15,10 +15,10 @@ export async function cursosVenda(box) {
   box.innerHTML = `<div class="row"><h3 style="margin:0">Cursos preparatórios (${lista.length})</h3><span class="sp"></span><button class="btn mini" id="cvNovo">+ Novo curso</button></div>
     <p class="muted" style="font-size:13px">A vitrine aparece para qualquer pessoa, mesmo sem conta. Só os cursos <b>publicados</b> aparecem. Ao comprar, a pessoa cria a conta e é levada à Hotmart com o mesmo e-mail; o acesso é liberado sozinho com o prazo do curso.</p>
     <div class="cv-lista">${lista.map((c) => `<div class="cv-item">
-      <div class="cv-mini" style="${c.foto_url ? `background-image:url('${esc(c.foto_url)}')` : ''}">${c.foto_url ? '' : '📷'}</div>
+      <div class="cv-mini" style="${c.foto_url ? `background-image:url('${esc(c.foto_url)}')` : ''}">${c.foto_url ? '' : ''}</div>
       <div style="flex:1;min-width:0"><b>${esc(c.titulo)}</b> ${c.publicado ? '<span class="pill verde">Publicado</span>' : '<span class="pill">Rascunho</span>'}
         <div class="muted" style="font-size:12.5px">${esc([c.orgao, c.preco, cursoInfo(c.curso)?.curto && 'libera: ' + cursoInfo(c.curso).curto, c.duracao_dias && c.duracao_dias + ' dias'].filter(Boolean).join(' · '))}</div>
-        ${!c.hotmart_produto || !c.curso ? '<div class="bad" style="font-size:12px">⚠ Falta o ID do produto da Hotmart ou o curso liberado: a liberação automática não vai funcionar.</div>' : ''}</div>
+        ${!c.hotmart_produto || !c.curso ? '<div class="bad" style="font-size:12px">Falta o ID do produto da Hotmart ou o curso liberado: a liberação automática não vai funcionar.</div>' : ''}</div>
       <div class="row" style="gap:4px"><button class="btn mini sec" data-ed="${c.id}">Editar</button><button class="btn mini ${c.publicado ? 'sec' : 'verde'}" data-pub="${c.id}">${c.publicado ? 'Despublicar' : 'Publicar'}</button><button class="btn mini sec" data-del="${c.id}">Excluir</button></div></div>`).join('') || '<p class="muted">Nenhum curso cadastrado. Clique em “+ Novo curso”.</p>'}</div>`;
   const reabre = () => cursosVenda(box);
   box.querySelector('#cvNovo').onclick = () => editor({ duracao_dias: 365, publicado: false, ordem: lista.length }, reabre);

@@ -15,9 +15,9 @@ const tam = (b) => (b > 1048576 ? (b / 1048576).toFixed(1) + ' MB' : Math.max(1,
 
 // Três seções que usam a mesma tabela (coluna "tipo"): Apostilas, Materiais e Simulados.
 export const SECOES = {
-  apostila: { rota: 'apostilas', nome: 'Apostilas', um: 'apostila', ico: '📕', novo: 'nova apostila' },
-  material: { rota: 'materiais', nome: 'Materiais', um: 'material', ico: '📄', novo: 'novo material' },
-  simulado: { rota: 'simulados', nome: 'Simulados', um: 'simulado', ico: '📝', novo: 'novo simulado' },
+  apostila: { rota: 'apostilas', nome: 'Apostilas', um: 'apostila', ico: '', novo: 'nova apostila' },
+  material: { rota: 'materiais', nome: 'Materiais', um: 'material', ico: '', novo: 'novo material' },
+  simulado: { rota: 'simulados', nome: 'Simulados', um: 'simulado', ico: '', novo: 'novo simulado' },
 };
 const tipoDe = (a) => (SECOES[a.tipo] ? a.tipo : 'apostila');
 
@@ -57,7 +57,7 @@ function pagina(el, lista, tipo, todas) {
         <div class="ap-ico">${sec.ico}</div>
         <div style="flex:1;min-width:0"><b>${ehAdmin() ? `<span class="muted">${i + 1}.</span> ` : ''}${esc(a.titulo)}</b>
           ${a.descricao ? `<p class="muted" style="margin:4px 0 0;font-size:13.5px">${esc(a.descricao)}</p>` : ''}
-          <p class="muted" style="margin:4px 0 0;font-size:12.5px">${a.categoria ? '🏷 ' + esc(a.categoria) + ' · ' : ''}${a.liberar_em ? (bloqueado(a) ? '🔒 libera em ' : '🔓 liberado em ') + dataBR(a.liberar_em) + ' · ' : ''}${a.quiz?.length ? '🎯 ' + a.quiz.length + ' questões · ' : ''}${a.paginas ? a.paginas + ' páginas · ' : ''}${a.tamanho ? tam(a.tamanho) + ' · ' : ''}${new Date(a.created_at).toLocaleDateString('pt-BR')}</p>
+          <p class="muted" style="margin:4px 0 0;font-size:12.5px">${a.categoria ? '' + esc(a.categoria) + ' · ' : ''}${a.liberar_em ? (bloqueado(a) ? 'libera em ' : 'liberado em ') + dataBR(a.liberar_em) + ' · ' : ''}${a.quiz?.length ? '' + a.quiz.length + ' questões · ' : ''}${a.paginas ? a.paginas + ' páginas · ' : ''}${a.tamanho ? tam(a.tamanho) + ' · ' : ''}${new Date(a.created_at).toLocaleDateString('pt-BR')}</p>
           ${ehAdmin() ? `<p style="margin:6px 0 0">${(a.cursos || []).map((k) => `<span class="pill">${esc(cursoInfo(k)?.curto || k)}</span>`).join(' ') || '<span class="pill" style="background:var(--vermelho);color:#fff">sem curso</span>'}${a.ativo === false ? ' <span class="pill">oculto</span>' : ''}</p>` : ''}
           <div class="row" style="margin-top:10px;flex-wrap:wrap;gap:6px"><a class="btn mini" href="#/${sec.rota}?ver=${a.id}">Abrir</a>
             ${ehAdmin() ? `<button class="btn mini sec" data-mv="${a.id}" data-d="-1" title="Subir" ${i === 0 ? 'disabled' : ''}>↑</button><button class="btn mini sec" data-mv="${a.id}" data-d="1" title="Descer" ${i === lista.length - 1 ? 'disabled' : ''}>↓</button>
@@ -104,7 +104,7 @@ function formulario(el, ap, tipoPagina, todas) {
   const daSecao = (t) => todas.filter((x) => tipoDe(x) === t && x.id !== ap?.id);
   const opPos = (t) => { const l = daSecao(t); const atual = ap && tipoDe(ap) === t ? todas.filter((x) => tipoDe(x) === t).indexOf(ap) : l.length;
     return Array.from({ length: l.length + 1 }, (_, k) => `<option value="${k}" ${k === atual ? 'selected' : ''}>${k === 0 ? '1º (no topo)' : k === l.length ? `${k + 1}º (no fim)` : `${k + 1}º (antes de “${esc(l[k].titulo.slice(0, 40))}”)`}</option>`).join(''); };
-  box.innerHTML = `<h3 style="margin-top:0">${ap ? 'Editar' : '📤 Enviar PDF'}</h3>
+  box.innerHTML = `<h3 style="margin-top:0">${ap ? 'Editar' : 'Enviar PDF'}</h3>
     ${ap ? '' : `<label class="btn sec" style="margin:0">Escolher PDF<input type="file" id="apF" accept="application/pdf,.pdf" hidden></label> <span class="muted" id="apArq" style="font-size:13px"></span>`}
     <div class="row" style="margin-top:10px"><div class="campo" style="flex:1;min-width:160px"><label>Enviar para</label><select id="apTipo" style="width:100%">${Object.entries(SECOES).map(([k, v]) => `<option value="${k}" ${k === tipoIni ? 'selected' : ''}>${v.ico} ${v.nome}</option>`).join('')}</select></div>
       <div class="campo" style="flex:2;min-width:220px"><label>Posição na lista</label><select id="apPos" style="width:100%">${opPos(tipoIni)}</select></div></div>
@@ -115,7 +115,7 @@ function formulario(el, ap, tipoPagina, todas) {
       <div class="campo" style="flex:1;min-width:160px"><label>Liberar para os alunos em</label><input type="date" id="apLib" style="width:100%" value="${esc(ap?.liberar_em || '')}"><small class="muted">Em branco: libera na hora. Até a data, o aluno vê o quadro com o cadeado.</small></div></div>
     <div class="campo"><label>Cursos que vão receber</label>
       <div class="row" style="flex-wrap:wrap;gap:6px 14px">${CURSOS.map((c) => `<label style="font-size:14px"><input type="checkbox" class="apC" value="${c.id}" ${marcados.has(c.id) ? 'checked' : ''}> ${esc(c.curto)}</label>`).join('')}</div></div>
-    ${ap ? `<div class="row" style="margin:4px 0 8px"><button type="button" class="btn sec mini" id="apReq">🔎 Procurar questões neste PDF</button><span class="muted" style="font-size:12.5px">${ap.quiz?.length ? ap.quiz.length + ' questões já ativas. Procurar de novo substitui a lista.' : 'Transforma as questões do PDF em questões para responder.'}</span></div>` : ''}
+    ${ap ? `<div class="row" style="margin:4px 0 8px"><button type="button" class="btn sec mini" id="apReq">Procurar questões neste PDF</button><span class="muted" style="font-size:12.5px">${ap.quiz?.length ? ap.quiz.length + ' questões já ativas. Procurar de novo substitui a lista.' : 'Transforma as questões do PDF em questões para responder.'}</span></div>` : ''}
     <div id="apQs"></div>
     <div class="row"><span class="sp"></span>${ap ? '<button class="btn sec" id="apCanc">Cancelar</button>' : ''}<button class="btn verde" id="apOk">${ap ? 'Salvar' : 'Enviar'}</button></div>`;
   box.querySelector('#apTipo').onchange = (e) => { box.querySelector('#apPos').innerHTML = opPos(e.target.value); };
@@ -142,8 +142,8 @@ function formulario(el, ap, tipoPagina, todas) {
     try {
       const r = await lerPdf(await storage.download('apostilas', ap.arquivo), (n, t) => (ev.target.textContent = `Lendo página ${n} de ${t}…`));
       achou = acharQuestoes(r.paginas); escolhidas = painelQuestoes(box.querySelector('#apQs'), achou.questoes, esc);
-      ev.target.textContent = '🔎 Procurar de novo';
-    } catch (e) { toast(e.message, 'erro'); ev.target.textContent = '🔎 Procurar questões neste PDF'; }
+      ev.target.textContent = 'Procurar de novo';
+    } catch (e) { toast(e.message, 'erro'); ev.target.textContent = 'Procurar questões neste PDF'; }
     ev.target.disabled = false;
   };
   box.querySelector('#apOk').onclick = async (ev) => {
@@ -185,9 +185,9 @@ async function leitor(el, a0) {
   const sec = SECOES[tipoDe(a)];
   el.innerHTML = `<div class="row"><a class="btn sec mini" href="#/${sec.rota}">‹ ${sec.nome}</a><span class="sp"></span>
       <button class="btn sec mini" id="lzMenos" title="Diminuir">−</button><span class="muted" id="lzZoom" style="font-size:13px;min-width:44px;text-align:center"></span><button class="btn sec mini" id="lzMais" title="Aumentar">+</button></div>
-    <h1 style="margin:10px 0 2px">${esc(a.titulo)}</h1>${tipoDe(a) === 'simulado' ? `<div class="row" style="gap:6px;margin:4px 0;flex-wrap:wrap">${ehAdmin() ? '' : '<button class="btn sec mini" id="lzFeito">…</button>'}<button class="btn sec mini" id="lzBaixar" disabled>⬇ Baixar PDF</button></div>` : ''}
+    <h1 style="margin:10px 0 2px">${esc(a.titulo)}</h1>${tipoDe(a) === 'simulado' ? `<div class="row" style="gap:6px;margin:4px 0;flex-wrap:wrap">${ehAdmin() ? '' : '<button class="btn sec mini" id="lzFeito">…</button>'}<button class="btn sec mini" id="lzBaixar" disabled>Baixar PDF</button></div>` : ''}
     <p class="muted" style="margin:0 0 10px;font-size:13px">${a.materia ? esc(a.materia) + ' · ' : ''}<span id="lzPag">Carregando…</span></p>
-    ${a.quiz?.length ? `<div class="abas lt-abas" id="lzAbas" style="margin-bottom:10px"><button data-aba="pdf" class="on">📖 ${tipoDe(a) === 'simulado' ? 'Prova' : 'PDF'}</button><button data-aba="qst">🎯 Questões (${a.quiz.length})</button></div>` : ''}
+    ${a.quiz?.length ? `<div class="abas lt-abas" id="lzAbas" style="margin-bottom:10px"><button data-aba="pdf" class="on">${tipoDe(a) === 'simulado' ? 'Prova' : 'PDF'}</button><button data-aba="qst">Questões (${a.quiz.length})</button></div>` : ''}
     <div class="ap-leitor" id="lz"></div>
     ${a.quiz?.length ? `<div id="lzQ" hidden>${blocoQuiz(a)}</div>` : ''}
     <p class="muted" style="font-size:12px;text-align:center;margin-top:10px">Material de uso exclusivo dos alunos do Projeto R.I.S.K.${S.user?.email ? ' · ' + esc(S.user.email) : ''}</p>`;
@@ -195,7 +195,7 @@ async function leitor(el, a0) {
   const bF = el.querySelector('#lzFeito');
   if (bF) {
     let feito = (await feitos()).has(a.id);
-    const pinta = () => { bF.textContent = feito ? '✅ Resolvido (clique para desmarcar)' : '☐ Marcar como resolvido'; };
+    const pinta = () => { bF.textContent = feito ? '✓ Resolvido (clique para desmarcar)' : 'Marcar como resolvido'; };
     pinta();
     bF.onclick = async () => { try { if (feito) await db.remove('apostilas_feitas', { apostila_id: 'eq.' + a.id, user_id: 'eq.' + S.user.id }); else await db.insert('apostilas_feitas', [{ apostila_id: a.id, user_id: S.user.id }]); feito = !feito; pinta(); } catch (e) { toast(e.message, 'erro'); } };
   }
@@ -244,7 +244,7 @@ async function leitor(el, a0) {
       document.body.appendChild(lk); lk.click(); lk.remove(); setTimeout(() => URL.revokeObjectURL(url), 4000);
       toast('PDF baixado.');
     } catch (e) { toast('Não consegui gerar o PDF: ' + e.message, 'erro'); }
-    bB.disabled = false; bB.textContent = '⬇ Baixar PDF';
+    bB.disabled = false; bB.textContent = 'Baixar PDF';
   };
   const obs = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) desenha(e.target); }), { rootMargin: '600px 0px' });
   paginas.forEach((d) => obs.observe(d));
@@ -318,7 +318,7 @@ async function quadroSimulados(el, lista) {
   el.innerHTML = `<div class="sm-quadro">
     <div class="sm-topo"><div><div class="mono up">${c ? esc(c.curto) : 'Seu curso'}</div><h1 class="sm-h1">SIMULADOS</h1></div>
       <div class="sm-seg">${[['todos', 'Todos'], ['feitos', 'Resolvidos'], ['abertos', 'Não resolvidos']].map(([k, n]) => `<button data-f="${k}">${n}</button>`).join('')}</div></div>
-    <label class="sm-busca"><span>🔎</span><input id="smB" type="search" placeholder="Pesquisar simulado…"></label>
+    <label class="sm-busca"><span><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg></span><input id="smB" type="search" placeholder="Pesquisar simulado…"></label>
     <div id="smL"></div></div>`;
   const desenha = () => {
     el.querySelectorAll('.sm-seg [data-f]').forEach((b) => b.classList.toggle('on', b.dataset.f === filtro));
@@ -327,8 +327,8 @@ async function quadroSimulados(el, lista) {
     el.querySelector('#smL').innerHTML = vis.map((a) => {
       const lock = bloqueado(a), ok = F.has(a.id);
       return `<a class="sm-card ${lock ? 'lock' : ''} ${ok ? 'ok' : ''}" href="${lock ? '#/simulados' : '#/simulados?ver=' + a.id}" data-id="${a.id}">
-        <div class="sm-info"><b>${esc(a.titulo)}</b><small>${esc(a.categoria || a.materia || 'Simulado')}${a.quiz?.length ? ' · ' + a.quiz.length + ' questões' : ''}${ok ? ' · ✅ resolvido' : ''}</small></div>
-        <div class="sm-data"><i></i><span>${lock ? '🔒 ' : ''}${a.liberar_em ? dataBR(a.liberar_em) : 'Liberado'}</span></div></a>`;
+        <div class="sm-info"><b>${esc(a.titulo)}</b><small>${esc(a.categoria || a.materia || 'Simulado')}${a.quiz?.length ? ' · ' + a.quiz.length + ' questões' : ''}${ok ? ' · ✓ resolvido' : ''}</small></div>
+        <div class="sm-data"><i></i><span>${lock ? '' : ''}${a.liberar_em ? dataBR(a.liberar_em) : 'Liberado'}</span></div></a>`;
     }).join('') || `<div class="card"><p class="muted" style="margin:0">${lista.length ? 'Nenhum simulado neste filtro.' : 'Os simulados do seu curso aparecem aqui assim que forem disponibilizados.'}</p></div>`;
     el.querySelectorAll('.sm-card.lock').forEach((x) => (x.onclick = (e) => { e.preventDefault(); const a = lista.find((y) => y.id === x.dataset.id); toast(`Este simulado será liberado em ${dataBR(a.liberar_em)}.`); }));
   };

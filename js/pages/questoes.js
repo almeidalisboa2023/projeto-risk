@@ -125,22 +125,27 @@ export async function render(el, query) {
         <p class="muted">Todas as questões do R.I.S.K. em um só lugar, de todas as matérias. Filtre por matéria, assunto, banca e modo; cada resposta vem com o gabarito comentado e entra no seu histórico.</p></div>
       <div class="qb-total" title="Total de questões no banco"><b>${parcial ? '≈ ' : ''}${num(tot)}</b><span>questões no banco</span><small>${parcial ? 'Escolha a matéria (ou Todas) para carregar as questões' : `${num(tot - nME)} Certo/Errado · ${num(nME)} múltipla escolha`}</small></div>
     </div>
-    ${daCal ? `<div class="qb-cal"><span>📅</span><div><small>Do seu cronograma</small><b>${esc(tp.topico)}</b></div><span class="sp"></span><a class="btn sec mini" href="#/calendario">← Voltar ao calendário</a></div>` : ''}
-    <div class="qb-filtros">
+    ${daCal ? `<div class="qb-cal"><span></span><div><small>Do seu cronograma</small><b>${esc(tp.topico)}</b></div><span class="sp"></span><a class="btn sec mini" href="#/calendario">← Voltar ao calendário</a></div>` : ''}
+    <div class="qb-filtros qc-pan">
+      <div class="qc-pan-t">FILTROS</div>
+      <div class="qc-chips" id="fChips">${[['', 'Todas'], ['resolvidas', 'Resolvidas'], ['novas', 'Não resolvidas'], ['certas', 'Acertei'], ['erradas', 'Errei']].map(([v, n]) => `<button type="button" data-v="${v}" class="${F.status === v ? 'on' : ''}">${n}</button>`).join('')}</div>
       <div class="qb-f"><label>Matéria</label><select id="fM"><option value="">Todas as matérias</option>${BANCO.meta.map((m) => `<option value="${m.id}" ${m.id === F.m ? 'selected' : ''}>${esc(m.nome)} (${num(m.n)})</option>`).join('')}</select></div>
       <div class="qb-f"><label>Assunto</label><select id="fA" ${F.m ? '' : 'disabled'}><option value="">${F.m ? 'Todos os assuntos' : 'Escolha a matéria primeiro'}</option>${(BANCO.meta.find((m) => m.id === F.m)?.assuntos || []).map((a) => `<option value="${a.id}" ${a.id === F.a ? 'selected' : ''}>${esc(a.titulo)} (${num(a.n)})</option>`).join('')}</select></div>
       <div class="qb-f"><label>Banca</label><select id="fBanca"><option value="">Todas as bancas</option>${bancas.map(([b, n]) => `<option value="${esc(b)}" ${b === F.banca ? 'selected' : ''} ${n || b === F.banca ? '' : 'disabled'}>${esc(nomeBanca(b))} (${num(n)})</option>`).join('')}</select></div>
       <div class="qb-f"><label>Concurso</label><select id="fConc" ${concs.length ? '' : 'disabled'}><option value="">${F.banca ? (concs.length ? 'Todos os concursos' : 'Sem concurso informado') : 'Escolha a banca primeiro'}</option>${concs.map(([c, n]) => `<option value="${esc(c)}" ${c === F.conc ? 'selected' : ''}>${esc(c)} (${num(n)})</option>`).join('')}</select></div>
       <div class="qb-f qb-fmodo"><label>Modo</label><div class="qb-seg" id="fModo">${[['', 'Todos'], ['ce', 'Certo ou errado'], ['me', 'Múltipla escolha']].map(([v, n]) => `<button data-v="${v}" class="${F.modo === v ? 'ativo' : ''}">${n}</button>`).join('')}</div></div>
-      <div class="qb-f"><label>Situação</label><select id="fS">${[['', 'Todas'], ['novas', 'Nunca respondi'], ['erradas', 'Errei da última vez'], ['certas', 'Acertei da última vez']].map(([v, n]) => `<option value="${v}" ${F.status === v ? 'selected' : ''}>${n}</option>`).join('')}</select></div>
       <div class="qb-f qb-busca"><label>Buscar no enunciado</label><input id="fB" value="${esc(F.busca)}" placeholder="Ex.: crase, contrapositiva, flagrante"></div>
-      <button class="btn sec mini qb-limpa" id="fLimpa" type="button">🧹 Limpar filtros</button>
+      <button class="btn sec mini qb-limpa" id="fLimpa" type="button">Limpar filtros</button>
+      <div class="qc-aplic">${(() => { const nm = BANCO.meta.find((x) => x.id === F.m), asn = nm?.assuntos.find((x) => x.id === F.a);
+        const it = [['m', 'Disciplina', nm?.nome], ['a', 'Assunto', asn?.titulo], ['banca', 'Banca', F.banca && nomeBanca(F.banca)], ['conc', 'Concurso', F.conc], ['modo', 'Modo', F.modo === 'ce' ? 'Certo ou errado' : F.modo === 'me' ? 'Múltipla escolha' : ''], ['status', 'Situação', ({ resolvidas: 'Resolvidas', novas: 'Não resolvidas', certas: 'Acertei', erradas: 'Errei' })[F.status]], ['busca', 'Palavra-chave', F.busca]].filter((x) => x[2]);
+        return it.length ? `<span class="qc-aplic-t">Filtros aplicados:</span>` + it.map(([k, t, v]) => `<span class="qc-ap"><button type="button" data-x="${k}" aria-label="Remover filtro ${t}">✕</button><b>${t}</b><em>${esc(v)}</em></span>`).join('') : ''; })()}</div>
+      <div class="qc-acoes"><button type="button" class="qc-link" id="fLimpa2">↺ Limpar filtros</button><button type="button" class="qc-filtrar" id="fFiltrar">FILTRAR</button></div>
     </div>
     <div id="qbRlm"></div>
     <div class="qb-barra">
-      <div><b id="qbN">0</b> <span class="muted">questões encontradas</span></div>
+      <div class="qc-conta"><b id="qbN">0</b> <span>QUESTÕES</span></div>
       <span class="sp"></span>
-      <div class="qb-seg mini" id="fOrd"><button data-v="mix" class="${F.ordem === 'mix' ? 'ativo' : ''}" title="Certo e Errado intercalados">Intercaladas</button><button data-v="rand" class="${F.ordem === 'rand' ? 'ativo' : ''}">🔀 Embaralhar</button></div>
+      <div class="qb-seg mini" id="fOrd"><button data-v="mix" class="${F.ordem === 'mix' ? 'ativo' : ''}" title="Certo e Errado intercalados">Intercaladas</button><button data-v="rand" class="${F.ordem === 'rand' ? 'ativo' : ''}">Embaralhar</button></div>
     </div>
     <div id="qbLista"></div>
     <div class="qb-pags" id="qbPags"></div>
@@ -151,12 +156,14 @@ export async function render(el, query) {
   $('#fBanca').onchange = (e) => { F.banca = e.target.value; F.conc = ''; F.pag = 0; render(el, null); };
   $('#fConc').onchange = (e) => { F.conc = e.target.value; F.pag = 0; lista(el); };
   $('#fA').onchange = (e) => { F.a = e.target.value; F.pag = 0; lista(el); };
-  $('#fS').onchange = (e) => { F.status = e.target.value; F.pag = 0; lista(el); };
   let tb; $('#fB').oninput = (e) => { clearTimeout(tb); tb = setTimeout(() => { F.busca = e.target.value.trim(); F.pag = 0; lista(el); }, 250); };
   el.querySelectorAll('#fModo button').forEach((b) => (b.onclick = () => { F.modo = b.dataset.v; F.pag = 0; el.querySelectorAll('#fModo button').forEach((x) => x.classList.toggle('ativo', x === b)); lista(el); }));
   el.querySelectorAll('#fOrd button').forEach((b) => (b.onclick = () => { F.ordem = b.dataset.v; F.semente = Math.random(); F.pag = 0; el.querySelectorAll('#fOrd button').forEach((x) => x.classList.toggle('ativo', x === b)); lista(el); }));
+  el.querySelectorAll('#fChips button').forEach((b) => (b.onclick = () => { F.status = b.dataset.v; F.pag = 0; render(el, null); }));
+  el.querySelectorAll('.qc-ap [data-x]').forEach((b) => (b.onclick = () => { const k = b.dataset.x; F[k] = ''; if (k === 'm') { F.a = ''; F.banca = ''; F.conc = ''; topicoFixo = null; history.replaceState(null, '', '#/questoes'); } if (k === 'banca') F.conc = ''; F.pag = 0; render(el, null); }));
+  const bf = $('#fFiltrar'); if (bf) bf.onclick = () => { F.pag = 0; lista(el); el.querySelector('#qbLista')?.scrollIntoView({ behavior: 'smooth', block: 'start' }); };
   const limpar = () => { F = { ...F0 }; topicoFixo = null; history.replaceState(null, '', '#/questoes'); render(el, null); };
-  $('#fLimpa').onclick = limpar;
+  $('#fLimpa').onclick = limpar; const l2 = $('#fLimpa2'); if (l2) l2.onclick = limpar;
   window.__qbLimpar = limpar;
   lista(el);
 }
@@ -166,7 +173,7 @@ function filtrar() {
   const b = F.busca ? semAcento(F.busca) : '';
   let L = BANCO.lista.filter((it) => (!F.m || it.mat.id === F.m) && (!F.a || it.a.id === F.a) && (!F.banca || it.banca === F.banca) && (!F.conc || it.conc === F.conc)
     && (!F.modo || (F.modo === 'me') === !!it.q.alts)
-    && (!F.status || (() => { const h = HIST.get(it.id); return F.status === 'novas' ? !h : F.status === 'erradas' ? h && !h.acertou : h && h.acertou; })())
+    && (!F.status || (() => { const h = HIST.get(it.id); return F.status === 'novas' ? !h : F.status === 'resolvidas' ? !!h : F.status === 'erradas' ? h && !h.acertou : h && h.acertou; })())
     && (!b || semAcento(it.q.p).includes(b)));
   if (F.ordem === 'rand') { let s = Math.floor((F.semente || 0.5) * 1e9) >>> 0; L = L.map((x) => { s = (Math.imul(s, 1103515245) + 12345) >>> 0; return [s, x]; }).sort((x, y) => x[0] - y[0]).map((x) => x[1]); }
   else { const qs = L.map((x) => x.q); L = intercalar(qs, qs.map((_, i) => i)).map((i) => L[i]); }
@@ -191,10 +198,10 @@ function lista(el) {
   guardarQb();
   const L = filtrar(), N = L.length, box = el.querySelector('#qbLista'), P = 10;
   el.querySelector('#qbN').textContent = num(N);
-  el.querySelector('#qbRlm').innerHTML = F.m === 'rlm' ? `<a class="qb-tv" href="#/tabela-verdade"><span>🧩</span><div><b>Quadro interativo de tabela-verdade</b><small>Monte a tabela célula por célula e veja em verde o que acertou.</small></div><span class="qb-tv-ir">Abrir →</span></a>` : '';
+  el.querySelector('#qbRlm').innerHTML = F.m === 'rlm' ? `<a class="qb-tv" href="#/tabela-verdade"><span></span><div><b>Quadro interativo de tabela-verdade</b><small>Monte a tabela célula por célula e veja em verde o que acertou.</small></div><span class="qb-tv-ir">Abrir →</span></a>` : '';
   const pgs = el.querySelector('#qbPags'); pgs.innerHTML = '';
   if (!N) {
-    box.innerHTML = `<div class="qb-vazio"><b>Nenhuma questão com esses filtros.</b><p class="muted">Troque a banca, o modo ou a situação, ou limpe os filtros.</p><button class="btn sec mini" type="button" id="qbVazioLimpa">🧹 Limpar filtros</button></div>`;
+    box.innerHTML = `<div class="qb-vazio"><b>Nenhuma questão com esses filtros.</b><p class="muted">Troque a banca, o modo ou a situação, ou limpe os filtros.</p><button class="btn sec mini" type="button" id="qbVazioLimpa">Limpar filtros</button></div>`;
     box.querySelector('#qbVazioLimpa')?.addEventListener('click', () => window.__qbLimpar?.());
     return;
   }
@@ -204,8 +211,7 @@ function lista(el) {
   const cards = []; for (let i = ps; i < pe; i++) {
     const it = L[i], add = ADDS.has(it.id);
     cards.push(`<section class="qb-main qb-q lt-q${i === sel ? ' foco' : ''}" data-i="${i}" style="--c:${it.mat.cor}">
-      <header class="qb-mcab"><div><div class="qb-mt">Questão <b>${i + 1}</b></div><div class="qb-ms">${esc(it.mat.nome)} <i>|</i> ${esc(it.a.titulo)}</div></div><button type="button" class="qb-mark ${add ? 'on' : ''}" data-add="${i}" title="Adicionar ao Caderno de erros" aria-label="Adicionar ao Caderno de erros">🔖</button></header>
-      <div class="qb-corpo">${htmlQuestao(it.q, ctxDe(it))}</div></section>`);
+      <div class="qb-corpo">${htmlQuestao(it.q, ctxDe(it), i + 1, `<button type="button" class="qb-mark ${add ? 'on' : ''}" data-add="${i}" title="Adicionar ao Caderno de erros" aria-label="Adicionar ao Caderno de erros"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h12a1 1 0 0 1 1 1v17l-7-4.5L5 21V4a1 1 0 0 1 1-1z"/></svg></button>`)}</div></section>`);
   }
   const selAdd = ADDS.has(L[sel].id);
   box.innerHTML = `<div class="qb-prova">
@@ -213,7 +219,7 @@ function lista(el) {
       <div class="qb-gab-top"><span class="qb-gab-t">◎ Questões</span><span class="qb-gab-n">${sel + 1} / ${num(N)}</span></div>
       <div class="qb-bolas">${bolas.join('')}</div>
       <div class="qb-leg"><span><i class="ok"></i>Acerto</span><span><i class="erro"></i>Erro</span><span><i class="nao"></i>Não respondida</span></div>
-      <button type="button" class="qb-add" id="qbAdd">${selAdd ? '✓ No caderno de erros' : '🔖 Adicionar ao Caderno de erros'}</button>
+      <button type="button" class="qb-add" id="qbAdd">${selAdd ? '✓ No caderno de erros' : 'Adicionar ao Caderno de erros'}</button>
     </aside>
     <div class="qb-lista">${cards.join('')}</div>
     <aside class="qb-st">
@@ -227,7 +233,7 @@ function lista(el) {
     pgs.querySelectorAll('[data-p]').forEach((b) => (b.onclick = () => { F.pag = +b.dataset.p; lista(el); el.querySelector('.qb-prova').scrollIntoView({ behavior: 'smooth', block: 'start' }); }));
   }
   painelStats(el);
-  const foco = (i) => { F.pag = i; box.querySelectorAll('.qb-bola.sel').forEach((b) => b.classList.remove('sel')); box.querySelector(`.qb-bola[data-i="${i}"]`)?.classList.add('sel'); box.querySelectorAll('.qb-q').forEach((c) => c.classList.toggle('foco', +c.dataset.i === i)); box.querySelector('.qb-gab-n').textContent = `${i + 1} / ${num(N)}`; box.querySelector('#qbAdd').textContent = ADDS.has(L[i].id) ? '✓ No caderno de erros' : '🔖 Adicionar ao Caderno de erros'; guardarQb(); };
+  const foco = (i) => { F.pag = i; box.querySelectorAll('.qb-bola.sel').forEach((b) => b.classList.remove('sel')); box.querySelector(`.qb-bola[data-i="${i}"]`)?.classList.add('sel'); box.querySelectorAll('.qb-q').forEach((c) => c.classList.toggle('foco', +c.dataset.i === i)); box.querySelector('.qb-gab-n').textContent = `${i + 1} / ${num(N)}`; box.querySelector('#qbAdd').textContent = ADDS.has(L[i].id) ? '✓ No caderno de erros' : 'Adicionar ao Caderno de erros'; guardarQb(); };
   box.querySelectorAll('.qb-bola').forEach((b) => (b.onclick = () => {
     const i = +b.dataset.i;
     if (i >= ps && i < pe) { foco(i); box.querySelector(`.qb-q[data-i="${i}"]`)?.scrollIntoView({ behavior: 'smooth', block: 'start' }); }

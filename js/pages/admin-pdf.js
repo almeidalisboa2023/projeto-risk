@@ -31,7 +31,7 @@ function montarHtml(paginas, pular = new Set(), marcas = new Map()) {
   for (const l of todas) {
     // linhas de questões, gabaritos e comentários saem do texto: viram questões respondíveis
     // cada questão vira um marcador no mesmo lugar; na leitura ele é trocado pela questão para responder
-    if (pular.has(l)) { if (marcas.has(l)) { fechaPar(); fechaLista(); out.push(`<div class="lt-qpdf" data-k="${marcas.get(l)}"></div>`); } else if (!marcas.size && !avisou) { fechaPar(); fechaLista(); out.push('<p class="lt-q-aviso">🎯 As questões deste material estão na aba <b>Questões</b>, para responder. O gabarito aparece depois da resposta.</p>'); avisou = true; } antY = null; continue; }
+    if (pular.has(l)) { if (marcas.has(l)) { fechaPar(); fechaLista(); out.push(`<div class="lt-qpdf" data-k="${marcas.get(l)}"></div>`); } else if (!marcas.size && !avisou) { fechaPar(); fechaLista(); out.push('<p class="lt-q-aviso">As questões deste material estão na aba <b>Questões</b>, para responder. O gabarito aparece depois da resposta.</p>'); avisou = true; } antY = null; continue; }
     const quebra = antY !== null && antY - l.y > Math.max(antH, l.h) * 1.7;
     antY = l.y; antH = l.h;
     if (titulo(l)) { fechaPar(); fechaLista(); out.push(`<h3>${esc(l.t)}</h3>`); if (!primeiro) primeiro = l.t; continue; }
@@ -112,20 +112,20 @@ export function conteudoPdf(box) {
   const desenha = () => {
     const lista = (S.conteudos || []).slice().reverse();
     const mats = comConteudos(MATERIAS_TODAS);
-    box.innerHTML = `<div class="row"><h3 style="margin:0">📄 Conteúdo em PDF</h3></div>
+    box.innerHTML = `<div class="row"><h3 style="margin:0">Conteúdo em PDF</h3></div>
       <p class="muted" style="font-size:13px">Envie um PDF de conteúdo (lei, apostila, diretriz). O app lê o texto, sugere a matéria e o tópico, e você confirma.
       Ao confirmar, o texto vai para a leitura da matéria: vira um <b>tópico novo</b> ou <b>complementa</b> um tópico que já existe. Nos tópicos “em produção”, o aviso é trocado pelo texto.</p>
       <label class="btn" style="margin:0">Escolher PDF<input type="file" id="pdfF" accept="application/pdf,.pdf" hidden></label>
       <span class="muted" id="pdfSt" style="margin-left:8px;font-size:13px"></span>
       <div id="pdfForm"></div>
       <div class="row" style="margin-top:18px"><h3 style="margin:0">Conteúdos enviados (${lista.length})</h3><span class="sp"></span>
-        ${lista.length ? '<button class="btn sec mini" id="pdfTodos" title="Lê de novo os PDFs guardados: aplica o padrão visual, põe as questões no meio do texto e manda para o banco">🔄 Reaplicar padrão em todos</button>' : ''}</div>
+        ${lista.length ? '<button class="btn sec mini" id="pdfTodos" title="Lê de novo os PDFs guardados: aplica o padrão visual, põe as questões no meio do texto e manda para o banco">Reaplicar padrão em todos</button>' : ''}</div>
       <p class="muted" style="font-size:12.5px;margin:4px 0 8px">“Reaplicar padrão” lê o PDF original de novo: as questões que estão no meio do texto viram questões para responder no mesmo lugar e vão para o <b>banco de questões</b>. Se você editou o texto pelo botão “Editar conteúdo” da leitura, a sua edição continua valendo.</p>
       ${lista.length ? `<div style="overflow-x:auto"><table class="tab"><tr><th>Matéria</th><th>Tópico</th><th>Enviado em</th><th></th></tr>
         ${lista.map((c) => { const m = mats.find((x) => x.id === c.materia_id); const a = c.assunto_id ? m?.assuntos.find((x) => x.id === c.assunto_id) : null;
           return `<tr><td>${esc(m?.nome || c.materia_nome || c.materia_id)}</td><td>${a ? 'Complemento de <b>' + esc(a.titulo) + '</b>: ' : '<b>Tópico novo:</b> '}${esc(c.titulo)}</td>
           <td>${c.created_at ? new Date(c.created_at).toLocaleDateString('pt-BR') : ''}</td>
-          <td style="white-space:nowrap"><a class="btn mini sec" href="#/leitura?a=${encodeURIComponent(c.materia_id)}/${encodeURIComponent(c.assunto_id || 'pdf-' + c.id)}">Ver</a> <button class="btn mini sec" data-repro="${c.id}" title="Reaplicar padrão">🔄</button> <button class="btn mini sec" data-apaga="${c.id}">Remover</button></td></tr>`; }).join('')}</table></div>`
+          <td style="white-space:nowrap"><a class="btn mini sec" href="#/leitura?a=${encodeURIComponent(c.materia_id)}/${encodeURIComponent(c.assunto_id || 'pdf-' + c.id)}">Ver</a> <button class="btn mini sec" data-repro="${c.id}" title="Reaplicar padrão">↻</button> <button class="btn mini sec" data-apaga="${c.id}">Remover</button></td></tr>`; }).join('')}</table></div>`
         : '<p class="muted">Nenhum conteúdo enviado ainda.</p>'}`;
     box.querySelector('#pdfF').onchange = (e) => abrir(e.target.files[0]);
     box.querySelectorAll('[data-apaga]').forEach((b) => (b.onclick = async () => {
@@ -141,7 +141,7 @@ export function conteudoPdf(box) {
     box.querySelectorAll('[data-repro]').forEach((b) => (b.onclick = async () => {
       const c = S.conteudos.find((x) => x.id === b.dataset.repro); b.disabled = true; b.textContent = '…';
       try { const r = await um(c); toast(`Padrão aplicado: ${r.inline} questões no meio do texto, ${r.banco} no banco de questões.`); desenha(); }
-      catch (er) { toast(er.message, 'erro'); b.disabled = false; b.textContent = '🔄'; }
+      catch (er) { toast(er.message, 'erro'); b.disabled = false; b.textContent = ''; }
     }));
     const todos = box.querySelector('#pdfTodos');
     if (todos) todos.onclick = async () => {
@@ -185,7 +185,7 @@ export function conteudoPdf(box) {
     const tituloPadrao = (lido.titulo || lido.file.name.replace(/\.pdf$/i, '').replace(/[_-]+/g, ' ')).slice(0, 140);
     f.innerHTML = `<div class="card" style="margin-top:12px;background:var(--hero)">
       <div class="row"><div class="campo" style="flex:2;min-width:220px"><label>Matéria ${sm ? '<span class="pill">sugerida pelo app</span>' : ''}</label>
-        <select id="pM" style="width:100%"><option value="">— escolha a matéria —</option>${mats.map((m) => `<option value="${esc(m.id)}" ${m.id === sm ? 'selected' : ''}>${esc(m.nome)}</option>`).join('')}<option value="__nova">➕ Nova matéria…</option></select></div>
+        <select id="pM" style="width:100%"><option value="">— escolha a matéria —</option>${mats.map((m) => `<option value="${esc(m.id)}" ${m.id === sm ? 'selected' : ''}>${esc(m.nome)}</option>`).join('')}<option value="__nova">Nova matéria…</option></select></div>
         <div class="campo" style="flex:2;min-width:220px" id="pNovaBox" hidden><label>Nome da nova matéria</label><input id="pNova" style="width:100%" placeholder="Ex.: Direito Tributário"></div></div>
       <div class="campo" id="pCursosBox" hidden><label>Cursos que vão receber a nova matéria</label>
         <div class="row" style="flex-wrap:wrap;gap:6px 14px">${CURSOS.map((c) => `<label style="font-size:14px"><input type="checkbox" value="${c.id}" class="pCur"> ${esc(c.curto)}</label>`).join('')}</div>

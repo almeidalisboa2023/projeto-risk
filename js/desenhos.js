@@ -65,5 +65,5 @@ export const DESENHOS = {
 // Figura pronta para inserir no texto ou no gabarito
 export function figura(id, legenda = '') {
   const d = DESENHOS[id]; if (!d) return '';
-  return `<figure class="lt-fig">${d.svg}<figcaption>🖍 ${legenda || d.t}</figcaption></figure>`;
+  return `<figure class="lt-fig">${d.svg}<figcaption>${legenda || d.t}</figcaption></figure>`;
 }

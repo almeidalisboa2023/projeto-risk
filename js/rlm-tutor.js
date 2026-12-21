@@ -69,12 +69,12 @@ function simbolico(q) {
     return comparar(base, cands, nega ? `negação de ${fs[0].s}` : fs[0].s);
   }
   const f = fs.sort((a, b) => b.s.length - a.s.length)[0].f, vs = ordemVars(f);
-  if (vs.length > 4) return `<div class="tv-box"><b class="tv-tit">📐 Tabela-verdade</b><p>${regraLinhas(vs.length)} Com ${vs.length} letras ela ficaria grande demais para montar aqui, mas a regra é a mesma: 2 multiplicado por ele mesmo ${vs.length} vezes.</p></div>`;
+  if (vs.length > 4) return `<div class="tv-box"><b class="tv-tit">Tabela-verdade</b><p>${regraLinhas(vs.length)} Com ${vs.length} letras ela ficaria grande demais para montar aqui, mas a regra é a mesma: 2 multiplicado por ele mesmo ${vs.length} vezes.</p></div>`;
   const val = valoresDados(q.p), temVal = vs.every((v) => val[v] !== undefined);
   const C = cols(f);
-  const fim = temVal ? `<p class="tv-res">➡ Linha ${linhaDe(vs, val)} (destacada) é a situação do enunciado: ${vs.map((v) => `${v} = ${VF(val[v])}`).join(', ')}. Resultado na última coluna: <b>${VF(ev(f, val))}</b>.</p>`
-    : `<p class="tv-res">➡ Olhe a última coluna: ${classificar(f) === 'tautologia' ? 'só tem V, então é <b>tautologia</b>' : classificar(f) === 'contradição' ? 'só tem F, então é <b>contradição</b>' : 'tem V e F, então é <b>contingência</b>'}.</p>`;
-  return `<div class="tv-box"><b class="tv-tit">📐 Tabela-verdade pronta de ${esc(txt(f))}</b>${tabelaHTML(vs, C, { destaque: temVal ? casa(vs, val) : null })}${fim}<details class="tv-det" open><summary>Como preencher cada coluna</summary>${comoPreencher(vs, C)}</details></div>`;
+  const fim = temVal ? `<p class="tv-res">Linha ${linhaDe(vs, val)} (destacada) é a situação do enunciado: ${vs.map((v) => `${v} = ${VF(val[v])}`).join(', ')}. Resultado na última coluna: <b>${VF(ev(f, val))}</b>.</p>`
+    : `<p class="tv-res">Olhe a última coluna: ${classificar(f) === 'tautologia' ? 'só tem V, então é <b>tautologia</b>' : classificar(f) === 'contradição' ? 'só tem F, então é <b>contradição</b>' : 'tem V e F, então é <b>contingência</b>'}.</p>`;
+  return `<div class="tv-box"><b class="tv-tit">Tabela-verdade pronta de ${esc(txt(f))}</b>${tabelaHTML(vs, C, { destaque: temVal ? casa(vs, val) : null })}${fim}<details class="tv-det" open><summary>Como preencher cada coluna</summary>${comoPreencher(vs, C)}</details></div>`;
 }
 function comparar(base, cands, rotBase, at) {
   if (!cands.length) return '';
@@ -84,10 +84,10 @@ function comparar(base, cands, rotBase, at) {
   const iguais = cands.map((c) => L.every((v) => ev(c.f, v) === ev(base, v)));
   const cc = cands.map((c, k) => ({ titulo: `${esc(txt(c.f))}<small>${esc(c.rot)}</small>`, f: c.f, cls: iguais[k] ? 'tv-igual' : '' }));
   const linhasDif = (c) => L.map((v, i) => (ev(c.f, v) !== ev(base, v) ? i + 1 : 0)).filter(Boolean);
-  const concl = cands.map((c, k) => `<li>${esc(c.rot)} (${esc(txt(c.f))}): ${iguais[k] ? '✅ coluna idêntica à da frase original em todas as linhas: <b>equivalente</b>.' : `❌ difere nas linhas ${linhasDif(c).join(', ')}: <b>não é equivalente</b>.`}</li>`).join('');
-  return `<div class="tv-box"><b class="tv-tit">📐 Conferência pela tabela-verdade</b>${at ? `<p class="tv-leg">${legenda(at)}</p>` : ''}
+  const concl = cands.map((c, k) => `<li>${esc(c.rot)} (${esc(txt(c.f))}): ${iguais[k] ? '✓ coluna idêntica à da frase original em todas as linhas: <b>equivalente</b>.' : `✕ difere nas linhas ${linhasDif(c).join(', ')}: <b>não é equivalente</b>.`}</li>`).join('');
+  return `<div class="tv-box"><b class="tv-tit">Conferência pela tabela-verdade</b>${at ? `<p class="tv-leg">${legenda(at)}</p>` : ''}
     ${tabelaHTML(vs, [...Cb.slice(0, -1), { ...Cb[Cb.length - 1], titulo: `${esc(Cb[Cb.length - 1].titulo)}<small>${esc(rotBase)}</small>`, cls: 'tv-base' }, ...cc])}
-    <p class="tv-res">➡ Duas proposições são equivalentes quando a última coluna de uma é igual à da outra em <b>todas</b> as linhas.</p><ul class="tv-concl">${concl}</ul>
+    <p class="tv-res">Duas proposições são equivalentes quando a última coluna de uma é igual à da outra em <b>todas</b> as linhas.</p><ul class="tv-concl">${concl}</ul>
     <details class="tv-det"><summary>Como preencher cada coluna</summary>${comoPreencher(vs, [...Cb, ...cc])}</details></div>`;
 }
 
@@ -126,8 +126,8 @@ function emPortugues(q) {
   const cen = q.p.match(/Em certo dia,\s*([^.]+)\./i);
   let val = null; if (cen) val = ok1(() => literais(lerFrase(cen[1], at)));
   const fim = val && vs.every((v) => val[v] !== undefined)
-    ? `<p class="tv-res">➡ A linha ${linhaDe(vs, val)} (destacada) é o dia descrito: ${vs.map((v) => `${v} = ${VF(val[v])}`).join(', ')}. Na última coluna: <b>${VF(ev(f, val))}</b>, ou seja, a proposição é <b>${ev(f, val) ? 'verdadeira' : 'falsa'}</b> nesse dia.</p>` : '';
-  return `<div class="tv-box"><b class="tv-tit">📐 Tabela-verdade pronta</b><p class="tv-leg">${legenda(at)}</p><p class="tv-leg">Em símbolos: <b>${esc(txt(f))}</b></p>${tabelaHTML(vs, C, { destaque: val ? casa(vs, val) : null })}${fim}<details class="tv-det" open><summary>Como preencher cada coluna</summary>${comoPreencher(vs, C)}</details></div>`;
+    ? `<p class="tv-res">A linha ${linhaDe(vs, val)} (destacada) é o dia descrito: ${vs.map((v) => `${v} = ${VF(val[v])}`).join(', ')}. Na última coluna: <b>${VF(ev(f, val))}</b>, ou seja, a proposição é <b>${ev(f, val) ? 'verdadeira' : 'falsa'}</b> nesse dia.</p>` : '';
+  return `<div class="tv-box"><b class="tv-tit">Tabela-verdade pronta</b><p class="tv-leg">${legenda(at)}</p><p class="tv-leg">Em símbolos: <b>${esc(txt(f))}</b></p>${tabelaHTML(vs, C, { destaque: val ? casa(vs, val) : null })}${fim}<details class="tv-det" open><summary>Como preencher cada coluna</summary>${comoPreencher(vs, C)}</details></div>`;
 }
 function argumento(P, cands, at) {
   const todos = [...P, ...cands.map((c) => c.f)];
@@ -138,10 +138,10 @@ function argumento(P, cands, at) {
   const colsP = P.map((p, k) => ({ titulo: `${esc(txt(p))}<small>premissa ${k + 1}</small>`, f: p }));
   const colsC = cands.map((c) => ({ titulo: `${esc(txt(c.f))}<small>${esc(c.rot)}</small>`, f: c.f, cls: 'tv-base' }));
   const veredito = cands.map((c) => { const bad = L.map((v, i) => (crit(v) && !ev(c.f, v) ? i + 1 : 0)).filter(Boolean);
-    return `<li>${esc(c.rot)} (${esc(txt(c.f))}): ${bad.length ? `❌ na linha ${bad.join(', ')} as premissas são todas V e ela é F: <b>não decorre das premissas</b> (argumento inválido).` : '✅ é V em todas as linhas em que as premissas são V: <b>decorre das premissas</b> (argumento válido).'}</li>`; }).join('');
-  return `<div class="tv-box"><b class="tv-tit">📐 Tabela-verdade do argumento</b><p class="tv-leg">${legenda(at)}</p>
+    return `<li>${esc(c.rot)} (${esc(txt(c.f))}): ${bad.length ? `✕ na linha ${bad.join(', ')} as premissas são todas V e ela é F: <b>não decorre das premissas</b> (argumento inválido).` : '✓ é V em todas as linhas em que as premissas são V: <b>decorre das premissas</b> (argumento válido).'}</li>`; }).join('');
+  return `<div class="tv-box"><b class="tv-tit">Tabela-verdade do argumento</b><p class="tv-leg">${legenda(at)}</p>
     ${tabelaHTML(vs, [...colsP, ...colsC], { destaque: (v) => (crit(v) ? 'tv-hl' : '') })}
-    <p class="tv-res">➡ As linhas destacadas (${nCrit.join(', ') || 'nenhuma'}) são as únicas em que <b>todas as premissas são V</b>. É só nelas que se olha a conclusão.</p><ul class="tv-concl">${veredito}</ul>
+    <p class="tv-res">As linhas destacadas (${nCrit.join(', ') || 'nenhuma'}) são as únicas em que <b>todas as premissas são V</b>. É só nelas que se olha a conclusão.</p><ul class="tv-concl">${veredito}</ul>
     <details class="tv-det"><summary>Como preencher cada coluna</summary>${comoPreencher(vs, [...colsP, ...colsC])}</details></div>`;
 }
 function suspeitos(q) {
@@ -159,10 +159,10 @@ function suspeitos(q) {
   if (alvo === null) return '';
   const tab = nomes.map((c) => ({ c, r: dec.map((d) => avalia(d, c)) }));
   const certo = tab.filter((t) => t.r.filter(Boolean).length === alvo);
-  return `<div class="tv-box"><b class="tv-tit">📐 Quadro de hipóteses</b><p class="tv-leg">Teste um culpado por linha e marque se cada frase fica V ou F. Serve a linha em que há exatamente <b>${alvo}</b> frase${alvo > 1 ? 's' : ''} verdadeira${alvo > 1 ? 's' : ''}.</p>
+  return `<div class="tv-box"><b class="tv-tit">Quadro de hipóteses</b><p class="tv-leg">Teste um culpado por linha e marque se cada frase fica V ou F. Serve a linha em que há exatamente <b>${alvo}</b> frase${alvo > 1 ? 's' : ''} verdadeira${alvo > 1 ? 's' : ''}.</p>
     <div class="tv-wrap"><table class="tv"><thead><tr><th>Se o culpado for…</th>${dec.map((d) => `<th>${esc(d.quem)}: “${esc(d.frase)}”</th>`).join('')}<th>Nº de V</th></tr></thead><tbody>
     ${tab.map((t) => `<tr class="${certo.includes(t) ? 'tv-hl' : ''}"><td><b>${esc(t.c)}</b></td>${t.r.map((r) => `<td class="${r ? 'tv-t' : 'tv-f'}">${VF(r)}</td>`).join('')}<td><b>${t.r.filter(Boolean).length}</b></td></tr>`).join('')}</tbody></table></div>
-    <p class="tv-res">➡ ${certo.length === 1 ? `Só a hipótese <b>${esc(certo[0].c)}</b> deixa exatamente ${alvo} frase${alvo > 1 ? 's' : ''} verdadeira${alvo > 1 ? 's' : ''}: é ${esc(certo[0].c)}.` : 'Mais de uma hipótese atende: confira a condição do enunciado.'}</p></div>`;
+    <p class="tv-res">${certo.length === 1 ? `Só a hipótese <b>${esc(certo[0].c)}</b> deixa exatamente ${alvo} frase${alvo > 1 ? 's' : ''} verdadeira${alvo > 1 ? 's' : ''}: é ${esc(certo[0].c)}.` : 'Mais de uma hipótese atende: confira a condição do enunciado.'}</p></div>`;
 }
 
 // Números do enunciado (para as questões de cálculo)
@@ -175,7 +175,7 @@ function dados(p) {
 // Trava de segurança: se o quadro calculado não bate com o gabarito oficial da questão, ele não é mostrado
 function confere(q, h) {
   const t = h.replace(/<[^>]+>/g, ''), p = String(q.p).trim(), me = Array.isArray(q.alts) && q.alts.length;
-  const letrasOk = [...t.matchAll(/letra ([A-E]) \([^)]*\): ✅/g)].map((x) => x[1]);
+  const letrasOk = [...t.matchAll(/letra ([A-E]) \([^)]*\): ✓/g)].map((x) => x[1]);
   if (me) {
     if (/Conferência|argumento/.test(t)) { const tem = /letra [A-E] \(/.test(t); return !tem || letrasOk.includes('ABCDE'[q.r]); }
     const certa = String(q.alts[q.r] || '');
@@ -183,10 +183,10 @@ function confere(q, h) {
     return true;
   }
   if (/Em certo dia/.test(p) && /é (verdadeira|falsa)\.?$/.test(p)) return ((/verdadeira\.?$/.test(p)) === /é verdadeira nesse dia/.test(t)) === !!q.c;
-  if (/Conferência pela/.test(t) && /equival|nega/i.test(p)) return /✅/.test(t) === !!q.c;
+  if (/Conferência pela/.test(t) && /equival|nega/i.test(p)) return /✓/.test(t) === !!q.c;
   if (/do argumento/.test(t)) {
     const val = /argumento é válido|pode-se concluir|conclui-se/i.test(p), inval = /argumento é inválido|não se pode concluir/i.test(p);
-    const okk = /✅/.test(t) && !/❌/.test(t);
+    const okk = /✓/.test(t) && !/✕/.test(t);
     if (val || inval) return (val ? okk : !okk) === !!q.c;
   }
   if (/Resultado na última coluna: ([VF])/.test(t) && /é (verdadeir[oa]|fals[oa])\.?$/.test(p)) return ((/verdadeir[oa]\.?$/.test(p)) === (t.match(/Resultado na última coluna: ([VF])/)[1] === 'V')) === !!q.c;
@@ -205,12 +205,12 @@ export function passoAPasso(q) {
   const me = Array.isArray(q.alts) && q.alts.length, r = Number(q.r) || 0;
   const conclusao = me ? `Resposta: letra <b>${'ABCDE'[r]}</b> (${esc(String(q.alts[r]).slice(0, 160).replace(/[.;]\s*$/, ''))}).` : `Logo, o item está <b>${q.c ? 'CERTO' : 'ERRADO'}</b>.`;
   return `<div class="pp">
-    <div class="pp-cab">🧭 <b>Resolução passo a passo</b><small>siga na ordem, como na prova</small></div>
+    <div class="pp-cab"><b>Resolução passo a passo</b><small>siga na ordem, como na prova</small></div>
     <div class="pp-sec"><span class="pp-n">1</span><div><b>Como pensar nesta questão</b><ul>${metodo.map((m) => `<li>${esc(m)}</li>`).join('')}</ul>${LOGICA.has(tid) ? '' : dados(q.p)}</div></div>
     ${tabela ? `<div class="pp-sec"><span class="pp-n">2</span><div><b>Monte o quadro</b>${tabela}</div></div>` : ''}
     ${passos.length ? `<div class="pp-sec"><span class="pp-n">${tabela ? 3 : 2}</span><div><b>Resolvendo</b><ol class="pp-passos">${passos.map((s) => `<li>${esc(s)}</li>`).join('')}</ol></div></div>` : ''}
     <div class="pp-sec pp-fim"><span class="pp-n">✓</span><div>${conclusao}</div></div>
-    ${LOGICA.has(tid) ? '<a class="pp-treino" href="#/tabela-verdade">🧩 Treinar tabela-verdade no quadro interativo →</a>' : ''}
+    ${LOGICA.has(tid) ? '<a class="pp-treino" href="#/tabela-verdade">Treinar tabela-verdade no quadro interativo →</a>' : ''}
   </div>`;
 }
 export const _bruto = (q) => ok1(() => simbolico(q)) || ok1(() => emPortugues(q));

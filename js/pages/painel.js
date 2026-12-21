@@ -67,34 +67,31 @@ export async function render(el) {
     <span class="pill">${esc(ed ? ed.concurso : 'Sem edital')} · plano de estudos</span>
     <div class="row">
       ${ed ? `<span class="pill ouro" id="faltam">${faltam != null ? `Faltam <b>${faltam}</b> dias para a prova` : 'Defina a data da prova'}</span><input type="date" id="dp" value="${esc(ed.data_prova || '')}" min="${iso(h)}" max="2100-12-31" aria-label="Data da prova"><button class="btn sec mini" id="dpOk">Salvar data</button>` : ''}
-      <button class="btn" id="tema">${tema() === 'dark' ? '☀ Modo claro' : '☾ Modo noturno'}</button>
+      <button class="btn" id="tema">${tema() === 'dark' ? 'Modo claro' : 'Modo noturno'}</button>
     </div>
   </div>
   ${meuCurso() && (!ed || !S.tarefas.length) ? convite(meuCurso()) : ''}
   <div id="avisosBox" style="margin-bottom:16px"></div>
   <div class="mesa">
   <section class="hero-mesa">
-    <img class="hm-esq" src="img/painel/esq.webp" alt="" aria-hidden="true" decoding="async">
-    <img class="hm-dir" src="img/painel/dir.webp" alt="" aria-hidden="true" decoding="async">
     <div class="hm-centro">
       <h1>Bem-vindo, <span class="hm-nome">${esc(nome)}!</span></h1>
       <div class="hm-sub">Vamos em busca do <b>seu sonho.</b></div>
       <div id="relogio" class="hm-relogio"></div>
       <div class="hm-data">${ICO.cal}<span>${dataMesa(h)}</span></div>
       <p class="hm-frase" id="frase"></p><div class="hm-autor" id="autor"></div>
-      ${faltam != null ? `<div class="hm-prova">⏳ <b>${faltam}</b> ${faltam === 1 ? 'dia' : 'dias'} para a prova <span>(${prova.toLocaleDateString('pt-BR')})</span></div>` : ''}
+      ${faltam != null ? `<div class="hm-prova"><b>${faltam}</b> ${faltam === 1 ? 'dia' : 'dias'} para a prova <span>(${prova.toLocaleDateString('pt-BR')})</span></div>` : ''}
       <div class="hm-prog"><span class="hm-prog-ic">${ICO.barras}</span><span class="hm-prog-t">Tópicos finalizados</span><div class="hm-prog-bar"><i style="width:${pct(fin, validos.length) || 0}%"></i></div><b><em>${fin}</em>/${validos.length}</b></div>
     </div>
   </section>
   <section class="mesa-bloco">
-    <img class="mb-cafe" src="img/painel/cafe.webp" alt="" aria-hidden="true" decoding="async">
-    <div class="mb-lema" aria-hidden="true">Disciplina hoje,<br><span>aprovação amanhã!</span></div>
+    <div class="mb-lema" aria-hidden="true">Disciplina hoje,<br><span>aprovação amanhã.</span></div>
     <div id="cronoSem"></div>
     <div class="mstats">
       ${mstat(ICO.grafico, 'Progresso do edital', `${pct(praticados, validos.length) ?? 0}%`, `<div class="mst-bar"><i style="width:${pct(praticados, validos.length) || 0}%"></i></div>${praticados} de ${validos.length} tópicos praticados`, ICO.alvo)}
       ${mstat(ICO.cal, 'Questões na semana', fs, `${as} acertos`, ICO.check)}
       ${mstat(ICO.barras, 'Total de questões', br0(totQ), `${br0(totA)} acertos${totQ ? ` · ${pct(totA, totQ)}%` : ''}`, ICO.lista)}
-      ${mstat(ICO.ampulheta, 'Tempo de estudo', fmtMin(minTotal), `desde o início · <a href="#/horas">por matéria</a><br><button type="button" class="mst-btn" id="abrirEst">📊 Clique aqui e veja as estatísticas</button>`, ICO.relogio)}
+      ${mstat(ICO.ampulheta, 'Tempo de estudo', fmtMin(minTotal), `desde o início · <a href="#/horas">por matéria</a><br><button type="button" class="mst-btn" id="abrirEst">Clique aqui e veja as estatísticas</button>`, ICO.relogio)}
       ${mstat(ICO.alvo, 'Taxa de acerto', `<span class="${corPct(tx)}">${tx ?? '—'}${tx != null ? '%' : ''}</span>`, tx != null && txa != null ? `${tx - txa >= 0 ? '+' : ''}${tx - txa} pp vs semana anterior` : 'semana atual', '', anel(tx))}
     </div>
   </section>
@@ -102,7 +99,7 @@ export async function render(el) {
   <div class="mesa" style="margin-top:16px">
   <section class="mesa-bloco mesa-resto">
     <div class="mr-mini">
-      <div class="mr-m"><div class="mst-h"><span class="mst-ic">${ICO.alvo}</span><span class="mst-t">Meta de hoje</span></div><div class="mst-num">${qHoje}<small> / ${meta}</small></div><div class="mst-bar"><i style="width:${Math.min(100, pct(qHoje, meta) || 0)}%"></i></div><div class="mst-sub">${qHoje >= meta ? 'Meta batida! 🎯' : `Faltam ${meta - qHoje} questões`}</div></div>
+      <div class="mr-m"><div class="mst-h"><span class="mst-ic">${ICO.alvo}</span><span class="mst-t">Meta de hoje</span></div><div class="mst-num">${qHoje}<small> / ${meta}</small></div><div class="mst-bar"><i style="width:${Math.min(100, pct(qHoje, meta) || 0)}%"></i></div><div class="mst-sub">${qHoje >= meta ? 'Meta batida! ' : `Faltam ${meta - qHoje} questões`}</div></div>
       <div class="mr-m"><div class="mst-h"><span class="mst-ic">${ICO.fogo}</span><span class="mst-t">Sequência</span></div><div class="mst-corpo"><div class="mst-num">${seq}<small> ${seq === 1 ? 'dia' : 'dias'}</small></div>${miniBarras(ult7.map((d) => (ativ.has(iso(d)) ? 1 : 0.15)))}</div><div class="mst-sub">${seq ? 'estudando sem parar' : 'registre algo hoje para começar'}</div></div>
       <div class="mr-m"><div class="mst-h"><span class="mst-ic">${ICO.relogio}</span><span class="mst-t">Tempo de estudo hoje</span></div><div class="mst-corpo"><div class="mst-num">${fmtMin(minHoje)}</div>${linha(ult7.map((d) => minEntre(d, d)))}</div><div class="mst-sub">${fmtMin(minSem)} nesta semana</div></div>
       <div class="mr-m"><div class="mst-h"><span class="mst-ic">${ICO.bussola}</span><span class="mst-t">Ritmo até a prova</span></div><div class="mr-ritmo">${ritmo}</div></div>
@@ -118,7 +115,7 @@ export async function render(el) {
         <div class="row" id="visoes"><button class="btn mini" data-v="hoje">Hoje</button><button class="btn mini sec" data-v="semana">Semana</button><button class="btn mini sec" data-v="30">30 dias</button></div></div>
         <div id="grafico" style="margin-top:14px"></div>
         <div class="mr-nota">Linha tracejada: meta de 70%. Verde: 70% ou mais. Vermelho: abaixo.</div></div>
-      <div class="mr-sec"><h3>Tarefas de hoje</h3>${tarefasHoje.length ? tarefasHoje.map((t) => `<div class="check"><span>${t.concluido ? '✅' : '⬜'}</span><span><b>${esc(t.materia)}</b> — ${esc(t.topico)}</span></div>`).join('') : '<p class="mr-nota">Sem tarefas para hoje.</p>'}
+      <div class="mr-sec"><h3>Tarefas de hoje</h3>${tarefasHoje.length ? tarefasHoje.map((t) => `<div class="check"><span>${t.concluido ? '✓' : '○'}</span><span><b>${esc(t.materia)}</b> — ${esc(t.topico)}</span></div>`).join('') : '<p class="mr-nota">Sem tarefas para hoje.</p>'}
         <a class="mr-link" href="#/calendario">Abrir o dia →</a></div>
     </div>
     <div class="mr-sec mr-ult"><h3>Desempenho por matéria</h3><div id="pormat"></div></div>
@@ -153,7 +150,7 @@ export async function render(el) {
       <div><div class="mono up">Tempo</div><b>${fmtMin(min)}</b></div>
       <div><div class="mono up">Atrasados</div><b class="${atr ? 'bad' : ''}">${atr}</b></div></div>
       ${ord.length ? `<div style="margin-top:10px;font-size:14px">Melhor: <b class="ok">${esc(ord[0][0])} ${ord[0][1]}%</b>${ord.length > 1 ? ` · Pior: <b class="${corPct(ord[ord.length - 1][1])}">${esc(ord[ord.length - 1][0])} ${ord[ord.length - 1][1]}%</b>` : ''}</div>` : ''}
-      <div class="pill ouro" style="margin-top:10px;white-space:normal">💡 ${esc(dica)}</div>`;
+      <div class="pill ouro" style="margin-top:10px;white-space:normal">${esc(dica)}</div>`;
   };
   el.querySelectorAll('#rs button').forEach((b) => (b.onclick = () => resumo(Number(b.dataset.s))));
   calendarioCrono(el.querySelector('#cronoSem'), 0);
@@ -219,13 +216,13 @@ function calendarioCrono(box, desl) {
   const tot = dias.reduce((x, [, m]) => x + m, 0), max = Math.max(60, ...dias.map(([, m]) => m));
   const melhor = dias.reduce((a, b) => (b[1] > a[1] ? b : a));
   const fmtH = (m) => `${Math.floor(m / 60)}h${String(Math.round(m % 60)).padStart(2, '0')}`;
-  box.innerHTML = `<div class="row"><h3 style="margin:0">⏱ Calendário do cronômetro</h3><span class="sp"></span>
+  box.innerHTML = `<div class="row"><h3 style="margin:0">Calendário do cronômetro</h3><span class="sp"></span>
       <span class="cs-nav"><button class="cs-seta" data-cs="-1" aria-label="Semana anterior">‹</button><button class="cs-esta" data-cs="0">Esta semana</button><button class="cs-seta" data-cs="1" aria-label="Próxima semana">›</button></span></div>
     <div class="muted" style="font-size:13px;margin:4px 0 12px">${ddmm(seg)} a ${ddmm(addDias(seg, 6))} · total <b>${fmtH(tot)}</b> · média <b>${fmtH(tot / 7)}</b> por dia${melhor[1] ? ` · melhor dia: ${DIAS_C[idxDia(melhor[0])]} (${fmtH(melhor[1])})` : ''}</div>
     <div class="crono-sem">${dias.map(([d, m]) => `<div class="cs-dia ${iso(d) === iso(h) ? 'hoje' : ''} ${iso(d) > iso(h) ? 'futuro' : ''} ${m && d === melhor[0] ? 'melhor' : ''}">${m && d === melhor[0] ? '<i class="cs-ok">✓</i>' : ''}
         <div class="cs-barra"><div style="height:${m ? Math.max(6, Math.round((m / max) * 100)) : 0}%"></div></div>
         <b>${m ? fmtH(m) : '—'}</b><span>${DIAS_C[idxDia(d)]} <small>${ddmm(d)}</small></span></div>`).join('')}</div>
-    <div class="row" style="margin-top:10px"><a class="btn sec mini cs-abrir" href="#/horas">⏱ Abrir horas de estudo</a><span class="muted" style="font-size:12.5px">Use o cronômetro dos blocos ou lance horas manualmente.</span></div>`;
+    <div class="row" style="margin-top:10px"><a class="btn sec mini cs-abrir" href="#/horas">Abrir horas de estudo</a><span class="muted" style="font-size:12.5px">Use o cronômetro dos blocos ou lance horas manualmente.</span></div>`;
   box.querySelectorAll('[data-cs]').forEach((b) => (b.onclick = () => calendarioCrono(box, b.dataset.cs === '0' ? 0 : semCrono + Number(b.dataset.cs))));
 }
 const DIAS_C = ['Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb', 'Dom'];
@@ -247,7 +244,7 @@ function faixaCurso(c, ed) {
   const nome = c ? c.nome : ed?.concurso;
   if (!nome) return '';
   return `<a class="faixa-curso" href="#/leitura"><div><div class="mono up">Curso preparatório</div><b>${esc(nome)}</b>
-    <div class="fc-chips"><span>📚 Conteúdo completo</span><span>📝 Questões comentadas</span><span>🎯 Estratégias da banca</span></div></div><span class="btn">Acessar conteúdo →</span></a>`;
+    <div class="fc-chips"><span>Conteúdo completo</span><span>Questões comentadas</span><span>Estratégias da banca</span></div></div><span class="btn">Acessar conteúdo →</span></a>`;
 }
 
 // ---------- Painel "mesa de estudos" (visual escuro com dourado) ----------

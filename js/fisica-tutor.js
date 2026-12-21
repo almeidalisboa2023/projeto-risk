@@ -26,9 +26,9 @@ const FORMULAS = {
 };
 
 const ROT = {
-  ideia: ['💡', 'A ideia-chave'], dados: ['📋', 'Dados do problema'], converta: ['🔁', 'Converta as unidades'], pede: ['🎯', 'O que a questão pede'],
-  'fórmula': ['📐', 'Escolha a fórmula'], formula: ['📐', 'Escolha a fórmula'], conta: ['🧮', 'Substitua e calcule'],
-  resultado: ['✅', 'Resultado'], confere: ['🔍', 'Confira'], 'atenção': ['⚠', 'Cuidado'], atencao: ['⚠', 'Cuidado'],
+  ideia: ['', 'A ideia-chave'], dados: ['', 'Dados do problema'], converta: ['', 'Converta as unidades'], pede: ['', 'O que a questão pede'],
+  'fórmula': ['', 'Escolha a fórmula'], formula: ['', 'Escolha a fórmula'], conta: ['', 'Substitua e calcule'],
+  resultado: ['✓', 'Resultado'], confere: ['', 'Confira'], 'atenção': ['', 'Cuidado'], atencao: ['', 'Cuidado'],
 };
 
 function etapas(x) {
@@ -56,7 +56,7 @@ export function resolucaoFisica(q) {
   const secs = [`<div class="pp-sec"><span class="pp-n">${n++}</span><div><b>Como pensar nesta questão</b><ul>${metodo.map((m) => `<li>${esc(m)}</li>`).join('')}</ul></div></div>`];
   // etapas sem rótulo seguidas são agrupadas em "Raciocínio"
   let soltas = [];
-  const fecha = () => { if (soltas.length) { secs.push(`<div class="pp-sec fz-passo"><span class="pp-n">${n++}</span><div><b>🧠 Raciocínio</b><ol class="pp-passos">${soltas.map((s) => `<li>${esc(s)}</li>`).join('')}</ol></div></div>`); soltas = []; } };
+  const fecha = () => { if (soltas.length) { secs.push(`<div class="pp-sec fz-passo"><span class="pp-n">${n++}</span><div><b>Raciocínio</b><ol class="pp-passos">${soltas.map((s) => `<li>${esc(s)}</li>`).join('')}</ol></div></div>`); soltas = []; } };
   for (const { k, v } of E) {
     if (!k) { soltas.push(v); continue; }
     fecha();
@@ -68,11 +68,11 @@ export function resolucaoFisica(q) {
   const nPassos = secs.length - 1;
   const form = FORMULAS[tid];
   return `<div class="pp fz" data-fz>
-    <div class="pp-cab">🧭 <b>Resolução passo a passo</b><small>tente cada etapa antes de abrir a próxima</small></div>
+    <div class="pp-cab"><b>Resolução passo a passo</b><small>tente cada etapa antes de abrir a próxima</small></div>
     ${secs.map((s, i) => (i > 1 ? s.replace('class="pp-sec', 'class="pp-sec fz-oculto') : s)).join('')}
     <div class="pp-sec pp-fim fz-oculto fz-final"><span class="pp-n">✓</span><div>${conclusao}</div></div>
     <div class="fz-ctl">${nPassos > 1 ? '<button class="btn sec mini" data-fz-prox>Mostrar próximo passo ▸</button><button class="linkbtn" data-fz-tudo>Ver resolução completa</button>' : '<button class="btn sec mini" data-fz-tudo>Ver conclusão ▸</button>'}</div>
-    ${form ? `<details class="fz-formulario"><summary>📐 Formulário do assunto</summary><div>${form.map((f) => `<code>${esc(f)}</code>`).join('')}</div></details>` : ''}
+    ${form ? `<details class="fz-formulario"><summary>Formulário do assunto</summary><div>${form.map((f) => `<code>${esc(f)}</code>`).join('')}</div></details>` : ''}
   </div>`;
 }
 

@@ -9,9 +9,9 @@ import { MATERIAS_TODAS } from '../leitura/index.js';
 import { ler, gravar as gravarLS, novoId } from '../caderno-store.js';
 
 const TIPOS = {
-  erro: { nome: 'Erro recorrente', ico: '❌', desc: 'Conteúdo que errei e preciso reforçar' },
-  pegadinha: { nome: 'Pegadinha', ico: '🪤', desc: 'Trocas de conceitos, exceções, prazos e detalhes que induzem ao erro' },
-  juris: { nome: 'Jurisprudência', ico: '⚖️', desc: 'Teses e entendimentos importantes para memorizar' },
+  erro: { nome: 'Erro recorrente', ico: '✕', desc: 'Conteúdo que errei e preciso reforçar' },
+  pegadinha: { nome: 'Pegadinha', ico: '', desc: 'Trocas de conceitos, exceções, prazos e detalhes que induzem ao erro' },
+  juris: { nome: 'Jurisprudência', ico: '', desc: 'Teses e entendimentos importantes para memorizar' },
 };
 const CAMPOS = [
   ['saber', 'O que preciso saber', 'Síntese do conhecimento essencial (curta e objetiva)'],
@@ -23,7 +23,7 @@ const CAMPOS = [
 
 const gravar = (l) => { const ok = gravarLS(l); if (!ok) toast('Não foi possível salvar neste aparelho (armazenamento cheio).', 'err'); return ok; };
 const nomeMat = (id) => MATERIAS_TODAS.find((m) => m.id === id)?.nome || id || 'Sem matéria';
-const icoMat = (id) => MATERIAS_TODAS.find((m) => m.id === id)?.ico || '📘';
+const icoMat = (id) => MATERIAS_TODAS.find((m) => m.id === id)?.ico || '';
 
 // Texto simples vira HTML seguro: **negrito**, quebras de linha e listas com "- "
 function fmt(t) {
@@ -53,10 +53,10 @@ export async function render(el) {
 
   el.innerHTML = `<div class="cd-wrap">
     <div class="card cd-topo">
-      <div><div class="mono up">Revisão estratégica</div><h2 style="margin:4px 0 4px">📕 Caderno de erros</h2>
+      <div><div class="mono up">Revisão estratégica</div><h2 style="margin:4px 0 4px">Caderno de erros</h2>
         <p class="muted" style="margin:0">As questões que você erra entram aqui sozinhas, com a explicação e os pontos de atenção. Você também pode registrar o que quiser, marcar o que já revisou e filtrar por cargo, matéria e tipo.</p></div>
       <div class="cd-acoes"><button class="btn" id="cdNovo">+ Novo registro</button>
-        <button class="btn sec mini" id="cdPdf" title="Baixar o PDF da matéria que está no filtro">📄 PDF da matéria</button>
+        <button class="btn sec mini" id="cdPdf" title="Baixar o PDF da matéria que está no filtro">PDF da matéria</button>
         <button class="btn sec mini" id="cdExp" title="Baixar um arquivo de backup">Exportar</button>
         <button class="btn sec mini" id="cdImp" title="Restaurar ou juntar registros de um arquivo">Importar</button>
         <input type="file" id="cdArq" accept="application/json,.json" hidden></div>
@@ -113,7 +113,7 @@ export async function render(el) {
     const notaCerta = me && r.n?.[q.r] && r.n[q.r] !== r.x ? `<div class="cd-bl"><div class="cd-bt">Por que o gabarito está certo</div>${fmt(r.n[q.r])}</div>` : '';
     const temExp = r.x || r.v?.length || r.pgq || r.b?.length;
     return `<article class="cd-reg auto t-erro ${r.rev ? 'rev' : ''}" data-id="${esc(r.id)}">
-      <header><span class="cd-tipo t-erro">❌ Questão errada</span><span class="cd-cg">errou ${r.erros || 1}×</span>${r.ultAcerto ? '<span class="cd-cg cd-acertou">✔ acertou depois</span>' : ''}${cargos}<span class="cd-sp"></span>
+      <header><span class="cd-tipo t-erro">✕ Questão errada</span><span class="cd-cg">errou ${r.erros || 1}×</span>${r.ultAcerto ? '<span class="cd-cg cd-acertou">✔ acertou depois</span>' : ''}${cargos}<span class="cd-sp"></span>
         <label class="cd-ck"><input type="checkbox" data-a="rev" ${r.rev ? 'checked' : ''}> Revisado${r.revN ? ` · ${r.revN}×` : ''}</label></header>
       <h4>${esc(r.assunto || 'Questão')}</h4>
       <div class="cd-enun">${q.tx ? `<p class="cd-tx">${esc(q.tx)}</p>` : ''}<p>${esc(q.p)}</p></div>
@@ -123,7 +123,7 @@ export async function render(el) {
       ${r.v?.length ? `<div class="cd-bl"><div class="cd-bt">Vamos entender</div><ul>${r.v.map((t) => `<li>${esc(t)}</li>`).join('')}</ul></div>` : ''}
       ${r.pgq ? `<div class="cd-bl cd-peg"><div class="cd-bt">Atenção à pegadinha</div>${fmt(r.pgq)}</div>` : ''}
       ${notaMarcada}${notaCerta}
-      ${r.ex ? `<div class="cd-bl cd-caso"><div class="cd-bt">🧩 Aplicação prática</div>${fmt(r.ex)}</div>` : ''}
+      ${r.ex ? `<div class="cd-bl cd-caso"><div class="cd-bt">Aplicação prática</div>${fmt(r.ex)}</div>` : ''}
       ${r.b?.length ? `<div class="cd-bl cd-bizu"><div class="cd-bt">Para não errar mais</div><ul>${r.b.map((t) => `<li>${esc(t)}</li>`).join('')}</ul></div>` : ''}
       ${r.f ? `<div class="cd-fonte">Fonte: ${esc(r.f)}</div>` : ''}
       <footer>${link ? `<a class="btn sec mini" href="${link}">Reler o tópico</a>` : ''}<button class="btn sec mini" data-a="del">Excluir</button></footer>
@@ -256,7 +256,7 @@ export async function render(el) {
     const b = q$('#cdPdf'), txt = b.textContent; b.disabled = true;
     try {
       const { baixarPdfCaderno } = await import('../pdf-caderno.js');
-      await baixarPdfCaderno(f.mat, regs, (m) => { b.textContent = '⏳ ' + m; });
+      await baixarPdfCaderno(f.mat, regs, (m) => { b.textContent = '' + m; });
       toast('PDF do caderno baixado.');
     } catch (e) { console.error(e); toast('Não consegui gerar o PDF agora. Tente de novo.', 'err'); }
     b.disabled = false; b.textContent = txt;

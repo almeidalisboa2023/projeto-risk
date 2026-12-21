@@ -129,17 +129,17 @@ export function assistente(el, { voltar } = {}) {
       <p class="muted">O cronograma começa na data escolhida e organiza todo o edital até a prova. Se a data da prova ainda não saiu, deixe em branco: o app distribui o edital inteiro no seu ritmo.</p>
       <div class="row cr-campos"><div class="campo"><label>Começar em</label><input type="date" id="crIni" value="${esc(cfg.inicio)}"></div>
       <div class="campo"><label>Data da prova (se já tiver)</label><input type="date" id="crProva" value="${esc(cfg.prova)}"></div></div>
-      <div class="cr-info">📚 Edital do curso <b>${esc(c.nome)}</b>: <b>${mats.length} matérias</b> e <b>${mats.reduce((s, m) => s + m.assuntos.length, 0)} assuntos</b>.</div>`;
+      <div class="cr-info">Edital do curso <b>${esc(c.nome)}</b>: <b>${mats.length} matérias</b> e <b>${mats.reduce((s, m) => s + m.assuntos.length, 0)} assuntos</b>.</div>`;
     if (passo === 1) return `<h2>Como é a sua rotina de estudo?</h2>
       <div class="campo"><label>Dias da semana em que você vai estudar</label><div class="cr-chips">${DIAS_CURTO.map((d, i) => `<button class="cr-chip ${cfg.dias.includes(i) ? 'on' : ''}" data-dia="${i}">${d}</button>`).join('')}</div></div>
       <div class="row cr-campos"><div class="campo"><label>Horas de estudo por dia</label><select id="crHoras">${[1, 1.5, 2, 2.5, 3, 3.5, 4, 5, 6, 7, 8].map((h) => `<option value="${h}" ${h === cfg.horas ? 'selected' : ''}>${String(h).replace('.5', 'h30').replace(/^(\d+)$/, '$1h')}</option>`).join('')}</select></div>
       <div class="campo"><label>Matérias diferentes por dia</label><select id="crPorDia">${[1, 2, 3, 4, 5, 6].map((n) => `<option value="${n}" ${n === cfg.porDia ? 'selected' : ''}>${n}</option>`).join('')}</select></div></div>
       <div class="cr-info" id="crTempo"></div>`;
     if (passo === 2) return `<h2>Como você está em cada matéria?</h2>
-      <p class="muted">Matéria em que você tem <b>dificuldade</b> aparece mais vezes; a que você <b>já domina</b> aparece menos. Marque a ⭐ nas matérias que você quer ver <b>com mais frequência</b> (as de maior peso na prova, por exemplo).</p>
-      <div class="cr-mats">${mats.map((m) => `<div class="cr-mat"><span class="cr-mi">${m.ico || '📖'}</span><div class="cr-mn"><b>${esc(m.nome)}</b><small>${m.assuntos.length} assuntos</small></div>
+      <p class="muted">Matéria em que você tem <b>dificuldade</b> aparece mais vezes; a que você <b>já domina</b> aparece menos. Marque a nas matérias que você quer ver <b>com mais frequência</b> (as de maior peso na prova, por exemplo).</p>
+      <div class="cr-mats">${mats.map((m) => `<div class="cr-mat"><span class="cr-mi">${m.ico || ''}</span><div class="cr-mn"><b>${esc(m.nome)}</b><small>${m.assuntos.length} assuntos</small></div>
         <div class="cr-seg">${Object.entries(NIVEL).map(([k, n]) => `<button class="${cfg.nivel[m.id] === k ? 'on' : ''} n-${k}" data-mat="${m.id}" data-niv="${k}">${n.nome}</button>`).join('')}</div>
-        <button class="cr-star ${cfg.prio.includes(m.id) ? 'on' : ''}" data-star="${m.id}" title="Ver com mais frequência">⭐</button></div>`).join('')}</div>`;
+        <button class="cr-star ${cfg.prio.includes(m.id) ? 'on' : ''}" data-star="${m.id}" title="Ver com mais frequência">★</button></div>`).join('')}</div>`;
     if (passo === 3) return `<h2>Revisão</h2>
       <p class="muted">Revisar é o que fixa o conteúdo. No dia de revisão, o app coloca até <b>2 revisões + questões</b> (assuntos da semana e de 4 semanas antes, em revisão espaçada) e um <b>simulado de 2 horas</b>. No meio da semana não entra revisão.</p>
       <div class="campo"><label>Dia de revisão</label><div class="cr-chips">${[[5, 'Sábado'], [6, 'Domingo'], [-1, 'Sem dia fixo de revisão']].map(([v, n]) => `<button class="cr-chip ${cfg.revDia === v ? 'on' : ''}" data-rev="${v}">${n}</button>`).join('')}</div></div>
@@ -150,13 +150,13 @@ export function assistente(el, { voltar } = {}) {
     const sem = new Set(r.blocos.map((b) => b.semana)).size;
     const porMat = mats.map((m) => [m, teoria.filter((b) => b.mid === m.id).length]);
     const fim = r.fimTeoria ? parseISO(r.fimTeoria) : null;
-    const aviso = cfg.prova && r.sobrou ? `<div class="cr-alerta">⚠ Com essa rotina, <b>${r.sobrou} assuntos</b> ficariam de fora até a prova. Volte e aumente as horas, as matérias por dia ou os dias de estudo.</div>`
-      : cfg.prova && fim ? `<div class="cr-ok">✅ O edital inteiro fica pronto em <b>${ddmm(fim)}/${fim.getFullYear()}</b>${cfg.retaFinal ? ', e daí até a prova é reta final com revisão e questões' : ''}.</div>`
-      : fim ? `<div class="cr-ok">✅ Nesse ritmo, você termina o edital em <b>${ddmm(fim)}/${fim.getFullYear()}</b> (${sem} semanas).</div>` : '';
+    const aviso = cfg.prova && r.sobrou ? `<div class="cr-alerta">Com essa rotina, <b>${r.sobrou} assuntos</b> ficariam de fora até a prova. Volte e aumente as horas, as matérias por dia ou os dias de estudo.</div>`
+      : cfg.prova && fim ? `<div class="cr-ok">✓ O edital inteiro fica pronto em <b>${ddmm(fim)}/${fim.getFullYear()}</b>${cfg.retaFinal ? ', e daí até a prova é reta final com revisão e questões' : ''}.</div>`
+      : fim ? `<div class="cr-ok">✓ Nesse ritmo, você termina o edital em <b>${ddmm(fim)}/${fim.getFullYear()}</b> (${sem} semanas).</div>` : '';
     return `<h2>Resumo do seu cronograma</h2>
       <div class="cr-nums"><div><b>${sem}</b><small>semanas</small></div><div><b>${teoria.length}</b><small>blocos de teoria</small></div><div><b>${r.blocos.length - teoria.length}</b><small>blocos de revisão</small></div><div><b>${r.minutos} min</b><small>por bloco</small></div></div>
       ${aviso}
-      <div class="cr-dist">${porMat.map(([m, n]) => `<div class="cr-dl"><span>${m.ico || '📖'} ${esc(m.nome)}${cfg.prio.includes(m.id) ? ' ⭐' : ''}</span><i style="--w:${Math.round((n / Math.max(1, ...porMat.map((x) => x[1]))) * 100)}%;--c:${m.cor || '#888'}"></i><small>${n} blocos</small></div>`).join('')}</div>
+      <div class="cr-dist">${porMat.map(([m, n]) => `<div class="cr-dl"><span>${m.ico || ''} ${esc(m.nome)}${cfg.prio.includes(m.id) ? ' ' : ''}</span><i style="--w:${Math.round((n / Math.max(1, ...porMat.map((x) => x[1]))) * 100)}%;--c:${m.cor || '#888'}"></i><small>${n} blocos</small></div>`).join('')}</div>
       <p class="muted" style="font-size:13.5px">Depois de gerado, você pode editar, mover ou excluir qualquer bloco no calendário, e refazer o cronograma quando quiser (o que já foi concluído é mantido).</p>`;
   };
 
@@ -166,9 +166,9 @@ export function assistente(el, { voltar } = {}) {
       <div class="cr-passos">${PASSOS.map((p, i) => `<div class="${i < passo ? 'ok' : i === passo ? 'on' : ''}"><b>${i < passo ? '✓' : i + 1}</b>${p}</div>`).join('')}</div>
       <div class="card cr-card">${corpo()}
         <div class="row cr-nav">${passo ? '<button class="btn sec" id="crVolta">‹ Voltar</button>' : voltar ? '<button class="btn sec" id="crSair">Cancelar</button>' : ''}<span class="sp"></span>
-          ${passo < PASSOS.length - 1 ? '<button class="btn" id="crProx">Continuar ›</button>' : '<button class="btn" id="crGera">✅ Gerar meu cronograma</button>'}</div></div></div>`;
+          ${passo < PASSOS.length - 1 ? '<button class="btn" id="crProx">Continuar ›</button>' : '<button class="btn" id="crGera">✓ Gerar meu cronograma</button>'}</div></div></div>`;
     const $ = (s) => el.querySelector(s);
-    const tempo = () => { const t = $('#crTempo'); if (t) t.innerHTML = `⏱ Cada bloco terá cerca de <b>${Math.max(20, Math.round((cfg.horas * 60) / cfg.porDia / 5) * 5)} minutos</b> · <b>${cfg.dias.length} dias</b> por semana · <b>${String(cfg.horas * cfg.dias.length).replace('.5', 'h30')}${Number.isInteger(cfg.horas * cfg.dias.length) ? 'h' : ''}</b> de estudo por semana.`; };
+    const tempo = () => { const t = $('#crTempo'); if (t) t.innerHTML = `Cada bloco terá cerca de <b>${Math.max(20, Math.round((cfg.horas * 60) / cfg.porDia / 5) * 5)} minutos</b> · <b>${cfg.dias.length} dias</b> por semana · <b>${String(cfg.horas * cfg.dias.length).replace('.5', 'h30')}${Number.isInteger(cfg.horas * cfg.dias.length) ? 'h' : ''}</b> de estudo por semana.`; };
     el.querySelectorAll('[data-dia]').forEach((b) => (b.onclick = () => { const i = +b.dataset.dia; cfg.dias = cfg.dias.includes(i) ? cfg.dias.filter((x) => x !== i) : [...cfg.dias, i].sort(); b.classList.toggle('on'); tempo(); }));
     if ($('#crHoras')) { $('#crHoras').onchange = (e) => { cfg.horas = +e.target.value; tempo(); }; $('#crPorDia').onchange = (e) => { cfg.porDia = +e.target.value; tempo(); }; tempo(); }
     el.querySelectorAll('[data-niv]').forEach((b) => (b.onclick = () => { cfg.nivel[b.dataset.mat] = b.dataset.niv; b.parentElement.querySelectorAll('button').forEach((x) => x.classList.toggle('on', x === b)); }));
@@ -190,7 +190,7 @@ export function assistente(el, { voltar } = {}) {
     if ($('#crGera')) $('#crGera').onclick = async (e) => {
       e.target.disabled = true; e.target.textContent = 'Gerando seu cronograma…';
       try { await salvarPlano(c, cfg, mats, meu, (t) => (e.target.textContent = t), { conhecidas: mats.map((m) => m.id) }); toast('Cronograma pronto! Bons estudos.'); location.hash = '#/calendario'; }
-      catch (er) { console.error(er); toast('Não deu para gerar: ' + er.message, 'erro'); e.target.disabled = false; e.target.textContent = '✅ Gerar meu cronograma'; }
+      catch (er) { console.error(er); toast('Não deu para gerar: ' + er.message, 'erro'); e.target.disabled = false; e.target.textContent = '✓ Gerar meu cronograma'; }
     };
   };
   desenha();

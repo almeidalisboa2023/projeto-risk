@@ -13,7 +13,7 @@ let soPendentes = false;
 export async function render(el) {
   const ed = S.edital;
   if (!ed) {
-    el.innerHTML = `<h1>Edital</h1><div class="card"><p>Você ainda não tem um edital ativo.</p><div class="row"><button class="btn" id="anexo">📎 Anexar edital (cronograma automático)</button><button class="btn sec" id="novo">+ Novo edital em branco</button></div></div>`;
+    el.innerHTML = `<h1>Edital</h1><div class="card"><p>Você ainda não tem um edital ativo.</p><div class="row"><button class="btn" id="anexo">Anexar edital (cronograma automático)</button><button class="btn sec" id="novo">+ Novo edital em branco</button></div></div>`;
     el.querySelector('#novo').onclick = () => novoEdital();
     el.querySelector('#anexo').onclick = () => importarEdital(() => recarregar());
     return;
@@ -44,7 +44,7 @@ export async function render(el) {
 
   el.innerHTML = `
   <div class="topo"><div><div class="mono up">Edital verticalizado</div><h1>${esc(ed.concurso)}</h1><div class="muted">${esc([ed.cargo, ed.banca, ed.formato === 'multipla_escolha' ? 'múltipla escolha' : 'certo/errado'].filter(Boolean).join(' · '))}</div></div>
-    <div class="row"><button class="btn" id="anexo">📎 Anexar edital</button><button class="btn sec" id="novo">+ Novo edital</button><button class="btn sec" id="addTop">+ Tópico</button><button class="btn sec" id="datas">📅 Ajustar datas</button><button class="btn sec" id="finaliza">🏁 Finalizar cronograma</button></div></div>
+    <div class="row"><button class="btn" id="anexo">Anexar edital</button><button class="btn sec" id="novo">+ Novo edital</button><button class="btn sec" id="addTop">+ Tópico</button><button class="btn sec" id="datas">Ajustar datas</button><button class="btn sec" id="finaliza">Finalizar cronograma</button></div></div>
   <div class="grid g2">
     <div class="card"><div class="mono up">Progresso geral</div><div class="num">${prog}%</div>${barra(prog)}<div class="muted" style="margin-top:6px">${validos.filter((t) => FIN(t)).length} de ${validos.length} tópicos finalizados · ${validos.filter((t) => comQ.has(t.id)).length} com questões</div></div>
     <div class="card"><div class="row"><div class="mono up">Análise de questões</div><span class="sp"></span>
