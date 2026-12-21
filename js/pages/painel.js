@@ -6,7 +6,7 @@ import { tema, alternaTema, recarregar } from '../app.js';
 import { sugestoes, escolherDia, dataTarefa } from '../revisoes.js';
 import { atrasados } from './replanejar.js';
 import { fmtMin } from '../crono.js';
-import { caixaAvisos } from '../avisos.js';
+import { caixaAvisos, contaNovos } from '../avisos.js';
 import { meuCurso } from '../cursos.js';
 import { convite } from './convite.js';
 // O progresso usa o conteúdo das matérias: carrega depois que o painel já apareceu
@@ -14,6 +14,9 @@ let PROG = null;
 const chaveFin = () => 'risk-fin-' + (S.user?.id || 'x');
 
 let timer = null;
+let PER = 30, NG = 7;
+const chaveMeta = () => 'risk-meta-horas-' + (S.user?.id || 'x');
+const metaHoras = () => { try { return Number(localStorage.getItem(chaveMeta())) || 0; } catch { return 0; } };
 
 export async function render(el) {
   clearInterval(timer);
@@ -43,6 +46,7 @@ export async function render(el) {
   // frase do dia: muda sozinha a cada dia (a mesma para o dia inteiro)
   const fi = Math.floor(Date.UTC(h.getFullYear(), h.getMonth(), h.getDate()) / 86400000) % FRASES.length;
 
+  const frDia = '“' + FRASES[fi][0] + '” — ' + FRASES[fi][1];
   const semanaAtual = ed ? semanaDe(ed.data_inicio, h) : null;
   const meta = S.profile.meta_questoes || 30;
   const qHoje = S.logs.filter((l) => l.data === iso(h)).reduce((s, l) => s + l.feitas, 0);
@@ -62,39 +66,61 @@ export async function render(el) {
   const sug = ed ? sugestoes(15) : [];
   const tarefasHoje = ed ? S.tarefas.filter((t) => t.semana === semanaAtual && t.dia === DIAS[idxDia(h)]) : [];
 
+  const D = dashDados(h, PER, NG);
+  const hh = new Date().getHours();
+  const hrTot = fmtH(minTotal);
+  const metaH = metaHoras();
+  const minMes = minEntre(new Date(h.getFullYear(), h.getMonth(), 1), h);
+  const pMeta = metaH ? Math.min(100, Math.round((minMes / 60 / metaH) * 100)) : 0;
   el.innerHTML = `
-  <div class="topo">
-    <span class="pill">${esc(ed ? ed.concurso : 'Sem edital')} · plano de estudos</span>
-    <div class="row">
-      ${ed ? `<span class="pill ouro" id="faltam">${faltam != null ? `Faltam <b>${faltam}</b> dias para a prova` : 'Defina a data da prova'}</span><input type="date" id="dp" value="${esc(ed.data_prova || '')}" min="${iso(h)}" max="2100-12-31" aria-label="Data da prova"><button class="btn sec mini" id="dpOk">Salvar data</button>` : ''}
-      <button class="btn" id="tema">${tema() === 'dark' ? 'Modo claro' : 'Modo noturno'}</button>
+  <header class="dh">
+    <div class="dh-tit"><h1>Olá, <span>${esc(nome)}!</span></h1><p>${esc(frDia)}</p></div>
+    <div class="dh-acoes">
+      <label class="dh-per">${ICO.cal}<select id="per" aria-label="Período">${[7, 30, 90].map((n) => `<option value="${n}" ${n === PER ? 'selected' : ''}>Últimos ${n} dias</option>`).join('')}</select></label>
+      <span class="dh-sep"></span>
+      <button class="dh-ic" id="sino" aria-label="Avisos" title="Avisos">${ICO.sino}<i class="dh-n" id="sinoN" hidden></i></button>
+      <a class="dh-av" href="#/perfil" title="Meu perfil" aria-label="Meu perfil">${esc((nome[0] || 'E').toUpperCase())}</a>
     </div>
-  </div>
+  </header>
+  <div id="avisosBox" class="dh-avisos" hidden></div>
   ${meuCurso() && (!ed || !S.tarefas.length) ? convite(meuCurso()) : ''}
-  <div id="avisosBox" style="margin-bottom:16px"></div>
+  <section class="dk">
+    ${kpi('ok', ICO.check, D.tem ? D.acPct + '%' : '—', 'Questões acertadas', D.dAc, D.sAc, '#22C55E')}
+    ${kpi('bad', ICO.x, D.tem ? D.erPct + '%' : '—', 'Questões erradas', D.dEr, D.sEr, '#EF4444', true)}
+    ${kpi('az', ICO.relogio, fmtH(D.minPer), 'Horas de estudo', D.dHr, D.sHr, '#3B82F6')}
+    ${kpi('ouro', ICO.trofeu, hrTot, 'Horas totais', D.dTot, D.sTot, '#D4A83C')}
+  </section>
+  <section class="dg">
+    <div class="dc dc-graf">
+      <div class="dc-h"><span class="dc-ic">${ICO.barras}</span><h3>Seu desempenho nos últimos ${NG} dias</h3>
+        <div class="dc-abas" id="ngAbas">${[7, 30, 90].map((n) => `<button data-n="${n}" class="${n === NG ? 'on' : ''}">${n} dias</button>`).join('')}</div></div>
+      <div class="dc-leg"><span><i class="lg-a"></i>Acertos</span><span><i class="lg-e"></i>Erros</span></div>
+      <div id="dGraf">${graficoBarras(h, NG)}</div>
+    </div>
+    <div class="dc dc-meta">
+      <div class="dc-h"><span class="dc-ic">${ICO.alvo}</span><h3>Sua meta de estudos</h3></div>
+      <div class="meta-corpo">
+        <div class="meta-anel">${anelGrande(pMeta)}<div class="meta-v"><b>${metaH ? pMeta + '%' : '—'}</b><span>${metaH ? 'da meta' : 'sem meta'}</span></div></div>
+        <div class="meta-dados">
+          <small>Objetivo mensal</small><b>${metaH ? metaH + ' horas' : 'não definido'}</b>
+          <small>Realizado no mês</small><b>${fmtH(minMes)}</b>
+          <hr><button class="dc-btn" id="metaDet">${metaH ? 'Ver detalhes' : 'Definir meta'} →</button>
+        </div>
+      </div>
+    </div>
+  </section>
+  <section class="dt">
+    <div class="dc"><div class="dc-h"><span class="dc-ic">${ICO.livro}</span><h3>Desempenho por matéria</h3></div>${materiasHTML()}<button class="dc-lk" id="abrirEst">Ver desempenho completo →</button></div>
+    <div class="dc"><div class="dc-h"><span class="dc-ic">${ICO.cal}</span><h3>Atividades recentes</h3></div>${atividadesHTML(h)}</div>
+    <div class="dc"><div class="dc-h"><span class="dc-ic">${ICO.trofeu}</span><h3>Ranking da turma</h3></div>
+      <div class="rk-lin eu"><span class="rk-p">1</span><b>Você</b><em>${hrTot}</em></div>
+      <p class="rk-nota">O ranking mostra só você por enquanto. Quando a turma compartilhar o tempo de estudo, as posições aparecem aqui, sem expor os dados dos colegas.</p>
+      <a class="dc-lk" href="#/horas">Ver minhas horas →</a></div>
+  </section>
+  <h2 class="dh-sec">Planejamento e revisões</h2>
+  <div class="dh-pill">${ed ? `<span class="pill ouro" id="faltam">${faltam != null ? `Faltam <b>${faltam}</b> dias para a prova` : 'Defina a data da prova'}</span><input type="date" id="dp" value="${esc(ed.data_prova || '')}" min="${iso(h)}" max="2100-12-31" aria-label="Data da prova"><button class="btn sec mini" id="dpOk">Salvar data</button>` : '<span class="pill">Sem edital</span>'}<span class="pill">${esc(ed ? ed.concurso : '')}</span></div>
   <div class="mesa">
-  <section class="hero-mesa">
-    <div class="hm-centro">
-      <h1>Bem-vindo, <span class="hm-nome">${esc(nome)}!</span></h1>
-      <div class="hm-sub">Vamos em busca do <b>seu sonho.</b></div>
-      <div id="relogio" class="hm-relogio"></div>
-      <div class="hm-data">${ICO.cal}<span>${dataMesa(h)}</span></div>
-      <p class="hm-frase" id="frase"></p><div class="hm-autor" id="autor"></div>
-      ${faltam != null ? `<div class="hm-prova"><b>${faltam}</b> ${faltam === 1 ? 'dia' : 'dias'} para a prova <span>(${prova.toLocaleDateString('pt-BR')})</span></div>` : ''}
-      <div class="hm-prog"><span class="hm-prog-ic">${ICO.barras}</span><span class="hm-prog-t">Tópicos finalizados</span><div class="hm-prog-bar"><i style="width:${pct(fin, validos.length) || 0}%"></i></div><b><em>${fin}</em>/${validos.length}</b></div>
-    </div>
-  </section>
-  <section class="mesa-bloco">
-    <div class="mb-lema" aria-hidden="true">Disciplina hoje,<br><span>aprovação amanhã.</span></div>
-    <div id="cronoSem"></div>
-    <div class="mstats">
-      ${mstat(ICO.grafico, 'Progresso do edital', `${pct(praticados, validos.length) ?? 0}%`, `<div class="mst-bar"><i style="width:${pct(praticados, validos.length) || 0}%"></i></div>${praticados} de ${validos.length} tópicos praticados`, ICO.alvo)}
-      ${mstat(ICO.cal, 'Questões na semana', fs, `${as} acertos`, ICO.check)}
-      ${mstat(ICO.barras, 'Total de questões', br0(totQ), `${br0(totA)} acertos${totQ ? ` · ${pct(totA, totQ)}%` : ''}`, ICO.lista)}
-      ${mstat(ICO.ampulheta, 'Tempo de estudo', fmtMin(minTotal), `desde o início · <a href="#/horas">por matéria</a><br><button type="button" class="mst-btn" id="abrirEst">Clique aqui e veja as estatísticas</button>`, ICO.relogio)}
-      ${mstat(ICO.alvo, 'Taxa de acerto', `<span class="${corPct(tx)}">${tx ?? '—'}${tx != null ? '%' : ''}</span>`, tx != null && txa != null ? `${tx - txa >= 0 ? '+' : ''}${tx - txa} pp vs semana anterior` : 'semana atual', '', anel(tx))}
-    </div>
-  </section>
+  <section class="mesa-bloco"><div id="cronoSem"></div></section>
   </div>
   <div class="mesa" style="margin-top:16px">
   <section class="mesa-bloco mesa-resto">
@@ -118,11 +144,9 @@ export async function render(el) {
       <div class="mr-sec"><h3>Tarefas de hoje</h3>${tarefasHoje.length ? tarefasHoje.map((t) => `<div class="check"><span>${t.concluido ? '✓' : '○'}</span><span><b>${esc(t.materia)}</b> — ${esc(t.topico)}</span></div>`).join('') : '<p class="mr-nota">Sem tarefas para hoje.</p>'}
         <a class="mr-link" href="#/calendario">Abrir o dia →</a></div>
     </div>
-    <div class="mr-sec mr-ult"><h3>Desempenho por matéria</h3><div id="pormat"></div></div>
   </section>
   </div>
   ${faixaCurso(meuCurso(), ed)}`;
-  caixaAvisos(el.querySelector('#avisosBox')).catch(() => {});
   el.querySelector('#abrirEst')?.addEventListener('click', () => import('../estatisticas.js').then((m) => m.abrirEstatisticas()));
 
   const ligaSug = (box) => box.querySelectorAll('[data-ag]').forEach((b) => (b.onclick = () => escolherDia(sug.find((x) => x.tp.id === b.dataset.ag).tp, () => render(el))));
@@ -155,10 +179,15 @@ export async function render(el) {
   el.querySelectorAll('#rs button').forEach((b) => (b.onclick = () => resumo(Number(b.dataset.s))));
   calendarioCrono(el.querySelector('#cronoSem'), 0);
   const relogio = () => { const d = new Date(); const s = [d.getHours(), d.getMinutes(), d.getSeconds()].map((n) => String(n).padStart(2, '0')).join(':'); const r = document.getElementById('relogio'); if (!r) return clearInterval(timer); r.innerHTML = flipHTML(s); };
-  relogio(); timer = setInterval(relogio, 1000);
-  const frase = () => { el.querySelector('#frase').textContent = '“' + FRASES[fi][0] + '”'; el.querySelector('#autor').textContent = FRASES[fi][1].toUpperCase(); };
-  frase();
-  el.querySelector('#tema').onclick = () => { alternaTema(); recarregar(); };
+    el.querySelector('#per').onchange = (e) => { PER = Number(e.target.value); render(el); };
+  el.querySelectorAll('#ngAbas button').forEach((b) => (b.onclick = () => { NG = Number(b.dataset.n); render(el); }));
+  const abox = el.querySelector('#avisosBox');
+  el.querySelector('#sino').onclick = () => { const abre = abox.hidden; abox.hidden = !abre; if (abre) { try { localStorage.removeItem('risk-avisos-fechado'); } catch {} caixaAvisos(abox).catch(() => {}); abox.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); } };
+  contaNovos().then((n) => { const e = el.querySelector('#sinoN'); if (e && n) { e.textContent = n > 9 ? '9+' : n; e.hidden = false; } });
+  el.querySelector('#metaDet').onclick = () => modal(`<h3>Meta mensal de estudo</h3><p class="muted">Quantas horas você quer estudar por mês. O anel do painel usa o tempo registrado no cronômetro e nas horas lançadas.</p>
+    <div class="campo"><label>Horas por mês</label><input type="number" id="mh" min="1" max="400" value="${metaH || ''}" style="width:140px"></div>
+    <p>Neste mês: <b>${fmtH(minMes)}</b>${metaH ? ` de ${metaH}h (${pMeta}%)` : ''}</p>
+    <div class="row"><button class="btn" id="mhOk">Salvar</button><a class="btn sec" href="#/horas">Horas por matéria</a></div>`, { onMount: (m, fecha) => { m.querySelector('#mhOk').onclick = () => { const v = Number(m.querySelector('#mh').value); if (v > 0) { try { localStorage.setItem(chaveMeta(), String(Math.round(v))); } catch {} } fecha(); render(el); }; } });
   const dp = el.querySelector('#dp');
   if (dp) {
     // Só aceita uma data completa e futura (o campo de data dispara eventos enquanto se digita o ano)
@@ -195,9 +224,6 @@ export async function render(el) {
   grafico('hoje');
   resumo(0);
 
-  const mats = new Map();
-  for (const l of S.logs) { const k = topById.get(l.topico_id)?.materia || l.materia || 'Outros'; const a = mats.get(k) || [0, 0]; a[0] += l.feitas; a[1] += l.acertos; mats.set(k, a); }
-  el.querySelector('#pormat').innerHTML = [...mats].sort((a, b) => b[1][0] - a[1][0]).map(([k, [f, a]]) => { const p = pct(a, f); return `<div style="margin:10px 0"><div class="row"><span>${esc(k)}</span><span class="sp"></span><span class="${corPct(p)}"><b>${p}%</b></span><span class="muted">${a}/${f}</span></div><div class="bar"><div class="bar-in" style="width:${p}%;background:${p >= 70 ? 'var(--verde)' : p >= 60 ? '#F59E0B' : 'var(--vermelho)'}"></div></div></div>`; }).join('') || '<p class="muted">Sem questões ainda.</p>';
 }
 
 function sugHTML(lista) {
@@ -259,6 +285,10 @@ const ICO = {
   lista: SVG('<rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V2.8h6V4M8.5 9.5l1.2 1.2 2.3-2.4M8.5 14.5l1.2 1.2 2.3-2.4M14 10h2.5M14 15h2.5"/>'),
   relogio: SVG('<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>'),
   fogo: SVG('<path d="M12 21c-3.9 0-7-2.8-7-6.6 0-3.1 2.1-5 3.6-6.8.4 1.8 1.4 3 2.7 3.6C11 7.6 12.4 5 15 3c-.3 3 1.3 4.8 2.6 6.6A7.3 7.3 0 0 1 19 14.4C19 18.2 15.9 21 12 21z"/>'),
+  sino: SVG('<path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15z"/><path d="M10 21a2 2 0 0 0 4 0"/>'),
+  x: SVG('<circle cx="12" cy="12" r="9"/><path d="M9 9l6 6M15 9l-6 6"/>'),
+  trofeu: SVG('<path d="M8 4h8v5a4 4 0 0 1-8 0z"/><path d="M8 6H5v2a3 3 0 0 0 3 3M16 6h3v2a3 3 0 0 1-3 3M12 13v4M8.5 20h7M10 17h4"/>'),
+  livro: SVG('<path d="M3 5.5C5.5 4.5 9 4.5 12 6c3-1.5 6.5-1.5 9-.5V19c-2.5-1-6-1-9 .5-3-1.5-6.5-1.5-9-.5z"/><path d="M12 6v13.5"/>'),
   bussola: SVG('<circle cx="12" cy="12" r="9"/><path d="M15.5 8.5l-2 5-5 2 2-5z"/>'),
 };
 function mstat(ic, tit, num, sub, marca, extra = '') {
@@ -268,4 +298,112 @@ function mstat(ic, tit, num, sub, marca, extra = '') {
 function dataMesa(d) {
   const [sem, resto] = dataExtenso(d).split(', '); const i = resto.lastIndexOf(' de ');
   return `${esc(sem.toUpperCase())}, <b>${esc(resto.slice(0, i).toUpperCase())}</b>${esc(resto.slice(i).toUpperCase())}`;
+}
+
+// ---------- Novo painel: dados e componentes ----------
+const fmtH = (m) => `${Math.floor((m || 0) / 60)}h${String(Math.round((m || 0) % 60)).padStart(2, '0')}`;
+const DS = ['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb'];
+const mapTop = () => new Map(S.topicos.map((t) => [t.id, t]));
+// agrega logs e minutos entre duas datas (inclusive)
+function agrega(ini, fim) {
+  const a = iso(ini), b = iso(fim);
+  let f = 0, ac = 0, min = 0;
+  for (const l of S.logs) if (l.data >= a && l.data <= b) { f += l.feitas || 0; ac += l.acertos || 0; }
+  for (const x of S.sessoes) if (x.data >= a && x.data <= b) min += x.minutos || 0;
+  return { f, ac, min };
+}
+// série para o minigráfico: até 14 pontos dentro do período
+function serie(h, n, fn) {
+  const k = Math.min(n, 14), t = n / k, out = [];
+  for (let i = 0; i < k; i++) {
+    const ini = addDias(h, -n + 1 + Math.round(i * t)), fim = addDias(h, -n + Math.round((i + 1) * t));
+    out.push(fn(agrega(ini, fim)));
+  }
+  return out;
+}
+function dashDados(h, n) {
+  const atual = agrega(addDias(h, -n + 1), h), prev = agrega(addDias(h, -2 * n + 1), addDias(h, -n));
+  const tem = atual.f > 0;
+  const acPct = tem ? Math.round((atual.ac / atual.f) * 1000) / 10 : 0, erPct = tem ? Math.round((100 - acPct) * 10) / 10 : 0;
+  const pAc = prev.f ? (prev.ac / prev.f) * 100 : null;
+  const dAc = tem && pAc != null ? Math.round((acPct - pAc) * 10) / 10 : null;
+  const dEr = dAc != null ? -dAc : null;
+  const dHr = prev.min ? Math.round(((atual.min - prev.min) / prev.min) * 100) : null;
+  const total = S.sessoes.reduce((x, s) => x + (s.minutos || 0), 0);
+  const antes = total - atual.min;
+  const dTot = antes > 0 ? Math.round((atual.min / antes) * 100) : null;
+  const sAc = serie(h, n, (g) => (g.f ? (g.ac / g.f) * 100 : null));
+  const sEr = sAc.map((v) => (v == null ? null : 100 - v));
+  const sHr = serie(h, n, (g) => g.min);
+  let acum = 0; const sTot = serie(h, n, (g) => (acum += g.min));
+  return { tem, acPct, erPct, dAc, dEr, dHr, dTot, sAc, sEr, sHr, sTot, minPer: atual.min };
+}
+function spark(vals, cor) {
+  const v = vals.map((x) => (x == null ? null : x));
+  const pts = v.map((x, i) => [i, x]).filter(([, x]) => x != null);
+  if (pts.length < 2) return '<svg class="kp-sp" viewBox="0 0 120 44" aria-hidden="true"></svg>';
+  const mn = Math.min(...pts.map(([, x]) => x)), mx = Math.max(...pts.map(([, x]) => x)), r = mx - mn || 1;
+  const X = (i) => 4 + (i / (v.length - 1)) * 112, Y = (x) => 38 - ((x - mn) / r) * 30;
+  const d = pts.map(([i, x], k) => `${k ? 'L' : 'M'}${X(i).toFixed(1)} ${Y(x).toFixed(1)}`).join(' ');
+  const id = 'sg' + cor.slice(1);
+  return `<svg class="kp-sp" viewBox="0 0 120 44" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${cor}" stop-opacity=".35"/><stop offset="1" stop-color="${cor}" stop-opacity="0"/></linearGradient></defs>
+    <path d="${d} L${X(pts[pts.length - 1][0]).toFixed(1)} 44 L${X(pts[0][0]).toFixed(1)} 44Z" fill="url(#${id})"/><path d="${d}" fill="none" stroke="${cor}" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" vector-effect="non-scaling-stroke"/></svg>`;
+}
+function kpi(cls, ic, num, rot, delta, ser, cor, inverso) {
+  let ev = '<span class="kp-d neutro">sem período anterior</span>';
+  if (delta != null) {
+    const bom = inverso ? delta <= 0 : delta >= 0;
+    const un = cls === 'ok' || cls === 'bad' ? ' pp' : '%';
+    ev = `<span class="kp-d ${bom ? 'ok' : 'bad'}"><i>${delta >= 0 ? '↑' : '↓'}</i>${delta > 0 ? '+' : ''}${String(delta).replace('.', ',')}${un}</span>`;
+  }
+  return `<div class="kp ${cls}"><div class="kp-ic">${ic}</div><div class="kp-t"><b>${num}</b><span>${rot}</span>${ev}</div>${spark(ser, cor)}</div>`;
+}
+function anelGrande(p) {
+  const r = 62, c = 2 * Math.PI * r, v = Math.max(0, Math.min(100, p));
+  return `<svg viewBox="0 0 150 150" aria-hidden="true"><circle cx="75" cy="75" r="${r}" fill="none" stroke="rgba(255,255,255,.08)" stroke-width="12"/>${v > 0 ? `<circle cx="75" cy="75" r="${r}" fill="none" stroke="#D4A83C" stroke-width="12" stroke-linecap="round" stroke-dasharray="${(c * v) / 100} ${c}" transform="rotate(-90 75 75)"/>` : ''}</svg>`;
+}
+function graficoBarras(h, n) {
+  // até 14 colunas: 7 dias = dia a dia; 30 = a cada 2-3 dias; 90 = semanas
+  const k = n <= 7 ? 7 : n <= 30 ? 15 : 13, t = n / k, cols = [];
+  for (let i = 0; i < k; i++) {
+    const ini = addDias(h, -n + 1 + Math.round(i * t)), fim = addDias(h, -n + Math.round((i + 1) * t));
+    const g = agrega(ini, fim);
+    cols.push({ ini, fim, f: g.f, p: g.f ? Math.round((g.ac / g.f) * 100) : null });
+  }
+  if (!cols.some((c) => c.p != null)) return '<p class="dc-vazio">Nenhuma questão registrada neste período. Registre questões para ver a evolução aqui.</p>';
+  const W = 720, H = 270, L = 44, R = 12, T = 22, B = 44, iw = W - L - R, ih = H - T - B, cw = iw / cols.length;
+  const Y = (p) => T + ih - (p / 100) * ih;
+  let g = [0, 25, 50, 75, 100].map((p) => `<line x1="${L}" x2="${W - R}" y1="${Y(p)}" y2="${Y(p)}" class="gr"/><text x="${L - 8}" y="${Y(p) + 4}" text-anchor="end" class="ey">${p}%</text>`).join('');
+  const bw = Math.min(26, cw * 0.32), pts = [];
+  cols.forEach((c, i) => {
+    const cx = L + cw * i + cw / 2;
+    if (c.p != null) {
+      g += `<rect x="${cx - bw - 1}" y="${Y(c.p)}" width="${bw}" height="${T + ih - Y(c.p)}" rx="3" class="ba"/><rect x="${cx + 1}" y="${Y(100 - c.p)}" width="${bw}" height="${T + ih - Y(100 - c.p)}" rx="3" class="be"/>`;
+      pts.push([cx - bw / 2 - 1, Y(c.p)]);
+      if (k <= 15) g += `<text x="${cx - bw / 2 - 1}" y="${Y(c.p) - 8}" text-anchor="middle" class="ev">${c.p}%</text>`;
+    }
+    const rot = n <= 7 ? `<text x="${cx}" y="${H - 22}" text-anchor="middle" class="ex1">${DS[c.ini.getDay()]}</text><text x="${cx}" y="${H - 8}" text-anchor="middle" class="ex2">${ddmm(c.ini)}</text>`
+      : (i % 2 === 0 || k < 14 ? `<text x="${cx}" y="${H - 14}" text-anchor="middle" class="ex2">${ddmm(c.ini)}</text>` : '');
+    g += rot;
+  });
+  if (pts.length > 1) g += `<polyline points="${pts.map((q) => q.join(',')).join(' ')}" class="ln"/>` + pts.map((q) => `<circle cx="${q[0]}" cy="${q[1]}" r="3.5" class="pt"/>`).join('');
+  return `<svg class="gb" viewBox="0 0 ${W} ${H}" role="img" aria-label="Acertos e erros por período">${g}</svg>`;
+}
+function materiasHTML() {
+  const tp = mapTop(), m = new Map();
+  for (const l of S.logs) { const k = tp.get(l.topico_id)?.materia || l.materia || 'Outros'; const a = m.get(k) || [0, 0]; a[0] += l.feitas || 0; a[1] += l.acertos || 0; m.set(k, a); }
+  const L = [...m].filter(([, [f]]) => f > 0).sort((a, b) => b[1][0] - a[1][0]).slice(0, 5);
+  if (!L.length) return '<p class="dc-vazio">Sem questões ainda. Registre questões para ver o desempenho por matéria.</p>';
+  return `<div class="pm">${L.map(([k, [f, a]]) => { const p = pct(a, f); return `<div class="pm-l"><span class="pm-n">${esc(k)}</span><div class="pm-b"><i style="width:${p}%"></i></div><b>${p}%</b><em>(${f.toLocaleString('pt-BR')} q.)</em></div>`; }).join('')}</div>`;
+}
+function atividadesHTML(h) {
+  const tp = mapTop(), it = [];
+  const rel = (d) => { const x = iso(h), y = iso(addDias(h, -1)); return d === x ? 'Hoje' : d === y ? 'Ontem' : ddmm(parseISO(d)); };
+  const dia = (l) => String(l.created_at || '').slice(11, 16);
+  for (const l of S.logs.slice(-40)) if (l.feitas > 0) it.push({ d: l.data, o: String(l.created_at || l.data), t: `Questões - ${tp.get(l.topico_id)?.materia || l.materia || 'Outros'}`, h: dia(l), b: pct(l.acertos, l.feitas) + '%', c: pct(l.acertos, l.feitas) >= 70 ? 'ok' : 'bad' });
+  for (const x of S.sessoes.slice(-40)) it.push({ d: x.data, o: String(x.created_at || x.data), t: `Estudo - ${x.materia || 'Geral'}`, h: dia(x), b: x.minutos >= 60 ? fmtH(x.minutos) : x.minutos + 'min', c: 'neutro' });
+  for (const t of S.tarefas) if (t.concluido && t.concluido_em && /^revis/i.test(t.topico)) it.push({ d: String(t.concluido_em).slice(0, 10), o: String(t.concluido_em), t: `Revisão - ${t.materia}`, h: String(t.concluido_em).slice(11, 16), b: 'Concluído', c: 'neutro' });
+  it.sort((a, b) => b.d.localeCompare(a.d) || b.o.localeCompare(a.o));
+  if (!it.length) return '<p class="dc-vazio">Suas atividades aparecem aqui quando você registrar questões, estudar ou concluir revisões.</p>';
+  return `<ul class="at">${it.slice(0, 4).map((x) => `<li><i></i><div><small>${rel(x.d)}${x.h ? ' • ' + x.h : ''}</small><span>${esc(x.t)}</span></div><b class="${x.c}">${esc(x.b)}</b></li>`).join('')}</ul>`;
 }

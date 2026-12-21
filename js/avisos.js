@@ -74,3 +74,6 @@ export async function caixaAvisos(box) {
   if (b) b.onclick = () => { try { localStorage.setItem(LIDO_KEY, JSON.stringify([...L, ...ls.map((a) => a.id)])); } catch {} caixaAvisos(box); };
   box.querySelector('#avFechar').onclick = () => { setFechado(true); caixaAvisos(box); };
 }
+
+// Quantidade de avisos ainda não lidos (para o sino do painel)
+export async function contaNovos() { try { const L = lidos(); return (await listaAvisos()).filter((a) => !L.has(a.id)).length; } catch { return 0; } }
