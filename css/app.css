@@ -2835,3 +2835,16 @@ input[type="checkbox"], input[type="radio"] { width: auto; padding: 0; min-width
 .lt-materias .lt-mat .lt-mat-tag { top: 44px; right: 10px; }
 .lt-materias .lt-mat::after { background: linear-gradient(180deg, rgba(6,10,18,.1) 0%, rgba(6,10,18,.5) 38%, rgba(6,10,18,.96) 100%); }
 .lt-materias .lt-mat .lt-mat-txt { padding-bottom: 14px; }
+
+/* ===== v157 · Questões: painel de indicadores ===== */
+.qd { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); gap: 14px; margin: 14px 0; }
+.qd-ks { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+.qd-k, .qd-ev { background: linear-gradient(180deg, var(--card2), var(--card)); border: 1px solid var(--borda); border-radius: 16px; padding: 14px 16px; }
+.qd-k { display: flex; flex-direction: column; justify-content: center; min-height: 82px; }
+.qd-k b { font: 800 1.55rem/1.1 var(--titulo); letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
+.qd-k span { color: var(--txt2); font-size: .78rem; margin-top: 4px; }
+.qd-k.ok b { color: #22C55E; } .qd-k.bad b { color: #F26B6B; } .qd-k.ouro b { color: var(--r-ouro); }
+.qd-evh { display: grid; margin-bottom: 8px; } .qd-evh b { font: 700 .95rem var(--titulo); } .qd-evh small { color: var(--txt2); font-size: .72rem; }
+.qd-g { width: 100%; height: 70px; display: block; }
+@media (max-width: 1100px) { .qd { grid-template-columns: 1fr; } }
+@media (max-width: 560px) { .qd-ks { grid-template-columns: repeat(2, 1fr); } }

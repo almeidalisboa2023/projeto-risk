@@ -125,6 +125,7 @@ export async function render(el, query) {
         <p class="muted">Todas as questões do R.I.S.K. em um só lugar, de todas as matérias. Filtre por matéria, assunto, banca e modo; cada resposta vem com o gabarito comentado e entra no seu histórico.</p></div>
       <div class="qb-total" title="Total de questões no banco"><b>${parcial ? '≈ ' : ''}${num(tot)}</b><span>questões no banco</span><small>${parcial ? 'Escolha a matéria (ou Todas) para carregar as questões' : `${num(tot - nME)} Certo/Errado · ${num(nME)} múltipla escolha`}</small></div>
     </div>
+    ${painelQ(parcial, tot)}
     ${daCal ? `<div class="qb-cal"><span></span><div><small>Do seu cronograma</small><b>${esc(tp.topico)}</b></div><span class="sp"></span><a class="btn sec mini" href="#/calendario">← Voltar ao calendário</a></div>` : ''}
     <div class="qb-filtros qc-pan">
       <div class="qc-pan-t">FILTROS</div>
@@ -257,4 +258,25 @@ function lista(el) {
       const bola = box.querySelector(`.qb-bola[data-i="${i}"]`); if (bola) { bola.classList.remove('nao', 'ok', 'erro'); bola.classList.add(estadoDe(it)); }
     }));
   });
+}
+
+
+// Painel de indicadores do aluno (usa o histórico real de respostas)
+function painelQ(parcial, tot) {
+  const L = BANCO.lista; let res = 0, ok = 0;
+  const dias = new Map();
+  for (const it of L) { const h = HIST.get(it.id); if (!h) continue; res++; if (h.acertou) ok++;
+    const d = String(h.atualizado_em || '').slice(0, 10); if (d) { const x = dias.get(d) || [0, 0]; x[0]++; if (h.acertou) x[1]++; dias.set(d, x); } }
+  for (const l of S.logs || []) if (l.feitas > 0 && !dias.has(l.data)) dias.set(l.data, [0, 0]);
+  const iso = (d) => d.toISOString().slice(0, 10), hoje = new Date(); hoje.setHours(12, 0, 0, 0);
+  let seq = 0; for (let d = new Date(hoje); ; d.setDate(d.getDate() - 1)) { if (dias.has(iso(d))) seq++; else if (seq || iso(d) !== iso(hoje)) break; if (seq > 1000) break; }
+  const erros = res - ok, apr = res ? Math.round((ok / res) * 1000) / 10 : 0, pend = Math.max(0, tot - res);
+  const cols = []; for (let i = 13; i >= 0; i--) { const d = new Date(hoje); d.setDate(d.getDate() - i); const x = dias.get(iso(d)); cols.push(x && x[0] ? Math.round((x[1] / x[0]) * 100) : null); }
+  const tem = cols.some((c) => c != null);
+  const bars = tem ? `<svg class="qd-g" viewBox="0 0 280 70" preserveAspectRatio="none" role="img" aria-label="Acerto por dia nos últimos 14 dias">${cols.map((c, i) => c == null ? `<rect x="${i * 20 + 3}" y="66" width="14" height="3" rx="1.5" fill="rgba(255,255,255,.1)"/>` : `<rect x="${i * 20 + 3}" y="${68 - (c / 100) * 64}" width="14" height="${(c / 100) * 64}" rx="2.5" fill="${c >= 70 ? '#D4A83C' : '#5B6479'}"/>`).join('')}</svg>` : '<p class="dc-vazio">Responda questões para ver a evolução dos últimos 14 dias.</p>';
+  const k = (cl, v, t) => `<div class="qd-k ${cl}"><b>${v}</b><span>${t}</span></div>`;
+  return `<section class="qd"><div class="qd-ks">
+    ${k('', parcial ? '≈ ' + num(tot) : num(tot), 'Questões disponíveis')}${k('', num(res), 'Resolvidas')}${k('ok', num(ok), 'Acertadas')}${k('bad', num(erros), 'Erradas')}
+    ${k('ouro', res ? apr.toString().replace('.', ',') + '%' : '—', 'Aproveitamento')}${k('', num(pend), 'Pendentes')}${k('', seq + (seq === 1 ? ' dia' : ' dias'), 'Sequência praticando')}</div>
+    <div class="qd-ev"><div class="qd-evh"><b>Evolução do desempenho</b><small>acerto por dia · últimos 14 dias · conforme a última resposta de cada questão</small></div>${bars}</div></section>`;
 }
