@@ -38,7 +38,7 @@ export async function render(el) {
     <h3 style="margin-top:0">Novo registro</h3>
     <div class="g2">
       <label>Matéria<select id="rqM"><option value="">Escolha a matéria…</option>${materias.map((m) => `<option>${esc(m)}</option>`).join('')}<option value="__nova__">＋ Nova matéria…</option></select>
-        <input id="rqN" type="text" maxlength="60" placeholder="Digite o nome da nova matéria" style="display:none;margin-top:6px"></label>
+        <input id="rqN" type="text" maxlength="60" placeholder="Digite o nome da nova matéria" list="rqNL" autocomplete="off" style="display:none;margin-top:6px"><datalist id="rqNL">${materias.map((m) => `<option value="${esc(m)}">`).join('')}</datalist></label>
       <label>Assunto (opcional)<select id="rqT"><option value="">— matéria inteira —</option></select></label>
     </div>
     <div class="g4" style="margin-top:8px;align-items:end">
@@ -58,12 +58,19 @@ export async function render(el) {
   </div>`;
 
   const $ = (id) => el.querySelector('#' + id);
+  const preencheAssuntos = (ts) => {
+    $('rqT').innerHTML = `<option value="">— matéria inteira —</option>` + ts.map((t) => `<option value="${esc(t.id)}">${esc(t.topico)}</option>`).join('');
+  };
   $('rqM').onchange = () => {
     const nova = $('rqM').value === '__nova__';
     $('rqN').style.display = nova ? '' : 'none';
     if (nova) $('rqN').focus();
-    const ts = nova ? [] : val.filter((t) => t.materia === $('rqM').value);
-    $('rqT').innerHTML = `<option value="">— matéria inteira —</option>` + ts.map((t) => `<option value="${esc(t.id)}">${esc(t.topico)}</option>`).join('');
+    preencheAssuntos(nova ? [] : val.filter((t) => t.materia === $('rqM').value));
+  };
+  // Nova matéria com o nome de uma que já existe: puxa os assuntos do edital
+  $('rqN').oninput = () => {
+    const ex = materias.find((m) => chave(m) === chave($('rqN').value.replace(/\s+/g, ' ')));
+    preencheAssuntos(ex ? val.filter((t) => t.materia === ex) : []);
   };
   const atualizaP = () => {
     const f = Number($('rqF').value), a = Number($('rqA').value);
