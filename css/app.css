@@ -3059,3 +3059,12 @@ input:focus, select:focus, textarea:focus { border-color: #d6a83d; outline: none
 .dp-tr { height: 8px; background: var(--borda); border-radius: 4px; overflow: hidden; } .dp-tr i { display: block; height: 100%; background: #d6a83d; border-radius: 4px; }
 .dp-lin b { font-weight: 700; } .dp-lin em { color: var(--txt2); font-style: normal; font-size: 14px; }
 @media (max-width: 680px) { .dp-card { padding: 18px; } .dp-lin { grid-template-columns: 1fr 50px; } .dp-tr { grid-column: 1 / -1; order: 3; } .dp-lin em { display: none; } .dp-bars { gap: 4px; } .dp-v { font-size: 11px; } .dp-d { font-size: 10px; } }
+
+/* ---- v160 · acabamento: Caderno, Registrar, Simulados e redação ---- */
+#pagina h1 { font-family: 'Montserrat', sans-serif; letter-spacing: -.01em; }
+#pagina h1::before, #pagina h1::after { display: none !important; content: none !important; }
+#pagina > .mono.up, #pagina .hero .mono.up, #pagina .card > .mono.up:first-child { font-size: 11px; letter-spacing: .12em; color: var(--txt2); }
+#pagina .btn.ok, #pagina .btn.verde, #pagina .btn.green, #pagina .btn.suc { background: #d6a83d !important; color: #14110a !important; border-color: #d6a83d !important; }
+#pagina .hero { background: var(--card) !important; border: 1px solid var(--borda) !important; box-shadow: none !important; }
+#pagina button[style*="#2"], #pagina button[style*="green"] { background: #d6a83d !important; color: #14110a !important; }
+#pagina input[type=checkbox] { accent-color: #d6a83d; }
