@@ -105,24 +105,36 @@ function faixaVencimento() {
   return `<div class="faixa-venc">Seu acesso ${d === 0 ? 'vence <b>hoje</b>' : `vence em <b>${d} dia${d === 1 ? '' : 's'}</b> (${fmtData(p.acesso_ate)})`}. Renove com o mesmo e-mail para continuar.</div>`;
 }
 
+// Menu: 6 itens. Cada item abre um grupo de telas, que aparecem como abas no topo da página.
+const GRUPOS = [
+  { id: 'painel', nome: 'Início', abas: [['painel', 'Início']] },
+  { id: 'calendario', nome: 'Cronograma', abas: [['calendario', 'Cronograma']] },
+  { id: 'questoes', nome: 'Questões', abas: [['questoes', 'Resolver'], ['caderno', 'Caderno de erros'], ['registrar', 'Registrar questões']], extra: ['tabela-verdade'] },
+  { id: 'leitura', nome: 'Conteúdo', abas: [['leitura', 'Tópicos'], ['apostilas', 'Apostilas'], ['materiais', 'Materiais'], ['edital', 'Edital']] },
+  { id: 'horas', nome: 'Desempenho', abas: [['horas', 'Desempenho']] },
+  { id: 'simulados', nome: 'Simulados e redação', abas: [['simulados', 'Simulados'], ['redacao', 'Redação']] },
+];
+const grupoDe = (k) => GRUPOS.find((g) => g.abas.some(([x]) => x === k) || (g.extra || []).includes(k)) || GRUPOS[0];
+
 function layout(atual) {
-  const itens = Object.entries(PAGINAS).filter(([k]) => (k !== 'admin' || isAdmin()) && !OCULTAS.has(k));
   const ativos = S.editais.filter((e) => e.ativo !== false);
   const vis = visaoAluno();
+  const g = grupoDe(atual);
+  const abas = g.abas.length > 1 ? `<nav class="abas-pg" aria-label="${esc(g.nome)}">${g.abas.map(([k, n]) => `<a href="#/${k}" class="${k === atual ? 'on' : ''}">${n}</a>`).join('')}</nav>` : '';
+  const inf = [['painel', 'Início'], ['calendario', 'Cronograma'], ['questoes', 'Questões'], ['leitura', 'Conteúdo']];
   return `${MODO_DEMO ? '<div class="demo">Modo demonstração – dados de exemplo salvos só neste navegador</div>' : ''}${vis ? faixaVisao(vis) : ''}
   <div class="shell">
     <nav class="side" id="side">
-      <a class="logo-img" href="#/painel" title="PROJETO R.I.S.K."><img src="img/risk-logo-h.webp" alt="PROJETO R.I.S.K. Concursos" width="560" height="154"></a>
+      <a class="logo-img" href="#/painel" title="PROJETO R.I.S.K."><img src="img/risk-logo.png" alt="PROJETO R.I.S.K." width="220" height="66"></a>
       ${ativos.length ? `<select id="selEdital" aria-label="Edital">${ativos.map((e) => `<option value="${e.id}" ${e.id === S.edital?.id ? 'selected' : ''}>${esc(e.concurso)}</option>`).join('')}</select>` : ''}
-      <div class="grupo">Geral</div>
-      ${itens.map(([k, [n, ic]]) => `<a class="item ${k === atual ? 'ativo' : ''}" href="#/${k}"><span>${ic}</span>${n}${k === 'admin' && S.pendentes ? `<span class="badge">${S.pendentes}</span>` : ''}</a>`).join('')}
+      ${GRUPOS.map((x) => `<a class="item ${x.id === g.id ? 'ativo' : ''}" href="#/${x.id}">${x.nome}</a>`).join('')}
       <div class="rodape">
-        <div style="padding:0 8px 8px">${esc(S.profile.nome || S.user.email)}<br><span style="opacity:.6;font-size:12px">${S.profile.role === 'admin' ? 'Administrador' : 'Aluno'}</span></div>
-        <a class="item" href="#" id="btnTema">${IC.tema}<span>${tema() === 'dark' ? 'Modo claro' : 'Modo noturno'}</span></a>
-        <a class="item" href="#" id="btnSair">${IC.sair}<span>Sair</span></a>
+        <div class="rd-nome">${esc(S.profile.nome || S.user.email)}</div>
+        <div class="rd-links">${isAdmin() ? `<a href="#/admin" class="${atual === 'admin' ? 'on' : ''}">Administração${S.pendentes ? ` <span class="badge">${S.pendentes}</span>` : ''}</a>` : ''}<a href="#/perfil" class="${atual === 'perfil' ? 'on' : ''}">Perfil</a><a href="#" id="btnTema">${tema() === 'dark' ? 'Modo claro' : 'Modo escuro'}</a><a href="#" id="btnSair">Sair</a></div>
       </div>
     </nav>
-    <main class="main">${faixaVencimento()}<div class="row" style="margin-bottom:8px"><button class="btn sec mini burger" id="burger">${IC.menu}<span>Menu</span></button></div><div id="pagina">${loading()}</div></main>
+    <main class="main">${faixaVencimento()}<div class="row" style="margin-bottom:8px"><button class="btn sec mini burger" id="burger">${IC.menu}<span>Menu</span></button></div>${abas}<div id="pagina">${loading()}</div></main>
+    <nav class="inf" aria-label="Menu principal">${inf.map(([k, n]) => `<a href="#/${k}" class="${k === g.id ? 'on' : ''}">${n}</a>`).join('')}<a href="#" id="infMais" class="${['horas', 'simulados', 'perfil', 'admin'].includes(g.id) || ['perfil', 'admin'].includes(atual) ? 'on' : ''}">Mais</a></nav>
   </div>`;
 }
 
@@ -171,6 +183,8 @@ async function rota() {
   root.innerHTML = layout(k);
   document.title = `${PAGINAS[k][0]} · PROJETO R.I.S.K.`;
   document.getElementById('burger').onclick = () => document.getElementById('side').classList.toggle('aberto');
+  document.getElementById('infMais').onclick = (e) => { e.preventDefault(); document.getElementById('side').classList.toggle('aberto'); };
+  document.querySelectorAll('#side a[href^="#/"]').forEach((a) => a.addEventListener('click', () => document.getElementById('side').classList.remove('aberto')));
   document.getElementById('btnSair').onclick = (e) => { e.preventDefault(); auth.signOut(); location.hash = ''; location.reload(); };
   document.getElementById('btnTema').onclick = (e) => { e.preventDefault(); alternaTema(); GUARDADAS.clear(); rotaAtual = null; rota(); };
   const vC = document.getElementById('visCurso'), vB = document.getElementById('visBanca');

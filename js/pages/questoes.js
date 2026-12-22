@@ -9,6 +9,7 @@ import { embaralhar, intercalar, htmlQuestao, responder, registrar, chaveDe } fr
 import { registrarAuto } from '../caderno-store.js';
 
 const F0 = { m: '', a: '', banca: '', conc: '', modo: '', status: '', busca: '', ordem: 'mix', pag: 0, por: 10 };
+const POR_OPC = [10, 20, 30, 40, 50];
 let F = { ...F0 };
 let BANCO = null, HIST = null, sessao = { feitas: 0, ok: 0 };
 // Filtros, página e placar da sessão sobrevivem se o celular recarregar o app em segundo plano
@@ -120,21 +121,15 @@ export async function render(el, query) {
   const concs = F.banca ? contar(doRec.filter((it) => it.banca === F.banca && it.conc).map((it) => it.conc)) : [];
   el.innerHTML = `
   <div class="qb">
-    <div class="qb-hero">
-      <div class="qb-hero-txt"><div class="mono up">Banco de questões</div><h1>Questões</h1>
-        <p class="muted">Todas as questões do R.I.S.K. em um só lugar, de todas as matérias. Filtre por matéria, assunto, banca e modo; cada resposta vem com o gabarito comentado e entra no seu histórico.</p></div>
-      <div class="qb-total" title="Total de questões no banco"><b>${parcial ? '≈ ' : ''}${num(tot)}</b><span>questões no banco</span><small>${parcial ? 'Escolha a matéria (ou Todas) para carregar as questões' : `${num(tot - nME)} Certo/Errado · ${num(nME)} múltipla escolha`}</small></div>
-    </div>
-    ${painelQ(parcial, tot)}
+    <header class="qb-cab"><h1>Questões</h1><p class="muted">${resumoQ(parcial, tot)}</p></header>
     ${daCal ? `<div class="qb-cal"><span></span><div><small>Do seu cronograma</small><b>${esc(tp.topico)}</b></div><span class="sp"></span><a class="btn sec mini" href="#/calendario">← Voltar ao calendário</a></div>` : ''}
     <div class="qb-filtros qc-pan">
-      <div class="qc-pan-t">FILTROS</div>
-      <div class="qc-chips" id="fChips">${[['', 'Todas'], ['resolvidas', 'Resolvidas'], ['novas', 'Não resolvidas'], ['certas', 'Acertei'], ['erradas', 'Errei']].map(([v, n]) => `<button type="button" data-v="${v}" class="${F.status === v ? 'on' : ''}">${n}</button>`).join('')}</div>
       <div class="qb-f"><label>Matéria</label><select id="fM"><option value="">Todas as matérias</option>${BANCO.meta.map((m) => `<option value="${m.id}" ${m.id === F.m ? 'selected' : ''}>${esc(m.nome)} (${num(m.n)})</option>`).join('')}</select></div>
       <div class="qb-f"><label>Assunto</label><select id="fA" ${F.m ? '' : 'disabled'}><option value="">${F.m ? 'Todos os assuntos' : 'Escolha a matéria primeiro'}</option>${(BANCO.meta.find((m) => m.id === F.m)?.assuntos || []).map((a) => `<option value="${a.id}" ${a.id === F.a ? 'selected' : ''}>${esc(a.titulo)} (${num(a.n)})</option>`).join('')}</select></div>
       <div class="qb-f"><label>Banca</label><select id="fBanca"><option value="">Todas as bancas</option>${bancas.map(([b, n]) => `<option value="${esc(b)}" ${b === F.banca ? 'selected' : ''} ${n || b === F.banca ? '' : 'disabled'}>${esc(nomeBanca(b))} (${num(n)})</option>`).join('')}</select></div>
       <div class="qb-f"><label>Concurso</label><select id="fConc" ${concs.length ? '' : 'disabled'}><option value="">${F.banca ? (concs.length ? 'Todos os concursos' : 'Sem concurso informado') : 'Escolha a banca primeiro'}</option>${concs.map(([c, n]) => `<option value="${esc(c)}" ${c === F.conc ? 'selected' : ''}>${esc(c)} (${num(n)})</option>`).join('')}</select></div>
-      <div class="qb-f qb-fmodo"><label>Modo</label><div class="qb-seg" id="fModo">${[['', 'Todos'], ['ce', 'Certo ou errado'], ['me', 'Múltipla escolha']].map(([v, n]) => `<button data-v="${v}" class="${F.modo === v ? 'ativo' : ''}">${n}</button>`).join('')}</div></div>
+      <div class="qb-f"><label>Situação</label><select id="fSit">${[['', 'Todas'], ['resolvidas', 'Resolvidas'], ['novas', 'Não resolvidas'], ['certas', 'Acertei'], ['erradas', 'Errei']].map(([v, n]) => `<option value="${v}" ${F.status === v ? 'selected' : ''}>${n}</option>`).join('')}</select></div>
+      <div class="qb-f"><label>Tipo</label><select id="fModo">${[['', 'Todos'], ['ce', 'Certo ou errado'], ['me', 'Múltipla escolha']].map(([v, n]) => `<option value="${v}" ${F.modo === v ? 'selected' : ''}>${n}</option>`).join('')}</select></div>
       <div class="qb-f qb-busca"><label>Buscar no enunciado</label><input id="fB" value="${esc(F.busca)}" placeholder="Ex.: crase, contrapositiva, flagrante"></div>
       <button class="btn sec mini qb-limpa" id="fLimpa" type="button">Limpar filtros</button>
       <div class="qc-aplic">${(() => { const nm = BANCO.meta.find((x) => x.id === F.m), asn = nm?.assuntos.find((x) => x.id === F.a);
@@ -144,8 +139,8 @@ export async function render(el, query) {
     </div>
     <div id="qbRlm"></div>
     <div class="qb-barra">
-      <div class="qc-conta"><b id="qbN">0</b> <span>QUESTÕES</span></div>
-      <span class="sp"></span>
+      <div class="qb-mostra" id="qbMostra"></div><span class="sp"></span>
+      <div class="qb-pp"><span>Por página</span>${POR_OPC.map((n) => `<button type="button" data-por="${n}" class="${(POR_OPC.includes(F.por) ? F.por : 10) === n ? 'ativo' : ''}">${n}</button>`).join('')}</div>
       <div class="qb-seg mini" id="fOrd"><button data-v="mix" class="${F.ordem === 'mix' ? 'ativo' : ''}" title="Certo e Errado intercalados">Intercaladas</button><button data-v="rand" class="${F.ordem === 'rand' ? 'ativo' : ''}">Embaralhar</button></div>
     </div>
     <div id="qbLista"></div>
@@ -158,9 +153,10 @@ export async function render(el, query) {
   $('#fConc').onchange = (e) => { F.conc = e.target.value; F.pag = 0; lista(el); };
   $('#fA').onchange = (e) => { F.a = e.target.value; F.pag = 0; lista(el); };
   let tb; $('#fB').oninput = (e) => { clearTimeout(tb); tb = setTimeout(() => { F.busca = e.target.value.trim(); F.pag = 0; lista(el); }, 250); };
-  el.querySelectorAll('#fModo button').forEach((b) => (b.onclick = () => { F.modo = b.dataset.v; F.pag = 0; el.querySelectorAll('#fModo button').forEach((x) => x.classList.toggle('ativo', x === b)); lista(el); }));
+  el.querySelectorAll('[data-por]').forEach((b) => (b.onclick = () => { F.por = +b.dataset.por; F.pag = 0; el.querySelectorAll('[data-por]').forEach((x) => x.classList.toggle('ativo', x === b)); lista(el); }));
+  $('#fModo').onchange = (e) => { F.modo = e.target.value; F.pag = 0; lista(el); };
   el.querySelectorAll('#fOrd button').forEach((b) => (b.onclick = () => { F.ordem = b.dataset.v; F.semente = Math.random(); F.pag = 0; el.querySelectorAll('#fOrd button').forEach((x) => x.classList.toggle('ativo', x === b)); lista(el); }));
-  el.querySelectorAll('#fChips button').forEach((b) => (b.onclick = () => { F.status = b.dataset.v; F.pag = 0; render(el, null); }));
+  $('#fSit').onchange = (e) => { F.status = e.target.value; F.pag = 0; render(el, null); };
   el.querySelectorAll('.qc-ap [data-x]').forEach((b) => (b.onclick = () => { const k = b.dataset.x; F[k] = ''; if (k === 'm') { F.a = ''; F.banca = ''; F.conc = ''; topicoFixo = null; history.replaceState(null, '', '#/questoes'); } if (k === 'banca') F.conc = ''; F.pag = 0; render(el, null); }));
   const bf = $('#fFiltrar'); if (bf) bf.onclick = () => { F.pag = 0; lista(el); el.querySelector('#qbLista')?.scrollIntoView({ behavior: 'smooth', block: 'start' }); };
   const limpar = () => { F = { ...F0 }; topicoFixo = null; history.replaceState(null, '', '#/questoes'); render(el, null); };
@@ -187,6 +183,8 @@ const ADDS = new Set(); // questões que o aluno mandou para o caderno de erros
 const estadoDe = (it) => { const a = RESP.get(it.id); if (a) return a.ok ? 'ok' : 'erro'; const h = HIST?.get(it.id); return h ? (h.acertou ? 'ok' : 'erro') : 'nao'; };
 
 function painelStats(el) {
+  const box0 = el.querySelector('.qb-bolas');
+  if (box0) { const n = (c) => box0.querySelectorAll('.qb-bola.' + c).length; const w = (id, v) => { const x = el.querySelector(id); if (x) x.textContent = v; }; w('#pgOk', n('ok')); w('#pgEr', n('erro')); w('#pgNa', n('nao')); }
   const f = sessao.feitas, ok = sessao.ok, pct = f ? Math.round((100 * ok) / f) : 0, $ = (s) => el.querySelector(s);
   const anel = $('#sRing'); if (anel) anel.style.setProperty('--p', pct + '%');
   const set = (s, v) => { const x = $(s); if (x) x.textContent = v; };
@@ -197,17 +195,18 @@ function painelStats(el) {
 
 function lista(el) {
   guardarQb();
-  const L = filtrar(), N = L.length, box = el.querySelector('#qbLista'), P = 10;
-  el.querySelector('#qbN').textContent = num(N);
+  const L = filtrar(), N = L.length, box = el.querySelector('#qbLista'), P = POR_OPC.includes(F.por) ? F.por : 10;
   el.querySelector('#qbRlm').innerHTML = F.m === 'rlm' ? `<a class="qb-tv" href="#/tabela-verdade"><span></span><div><b>Quadro interativo de tabela-verdade</b><small>Monte a tabela célula por célula e veja em verde o que acertou.</small></div><span class="qb-tv-ir">Abrir →</span></a>` : '';
   const pgs = el.querySelector('#qbPags'); pgs.innerHTML = '';
   if (!N) {
+    el.querySelector('#qbMostra').textContent = 'Nenhuma questão encontrada';
     box.innerHTML = `<div class="qb-vazio"><b>Nenhuma questão com esses filtros.</b><p class="muted">Troque a banca, o modo ou a situação, ou limpe os filtros.</p><button class="btn sec mini" type="button" id="qbVazioLimpa">Limpar filtros</button></div>`;
     box.querySelector('#qbVazioLimpa')?.addEventListener('click', () => window.__qbLimpar?.());
     return;
   }
   F.pag = Math.max(0, Math.min(F.pag || 0, N - 1)); // F.pag = questão em foco (a do gabarito)
   const sel = F.pag, ps = Math.floor(sel / P) * P, pe = Math.min(N, ps + P);
+  el.querySelector('#qbMostra').innerHTML = `Mostrando <b>${ps + 1}</b> a <b>${pe}</b> de ${num(N)}`;
   const bolas = []; for (let i = ps; i < pe; i++) bolas.push(`<button type="button" class="qb-bola ${estadoDe(L[i])}${i === sel ? ' sel' : ''}" data-i="${i}" aria-label="Questão ${i + 1}">${i + 1}</button>`);
   const cards = []; for (let i = ps; i < pe; i++) {
     const it = L[i], add = ADDS.has(it.id);
@@ -216,17 +215,12 @@ function lista(el) {
   }
   const selAdd = ADDS.has(L[sel].id);
   box.innerHTML = `<div class="qb-prova">
-    <aside class="qb-gab">
-      <div class="qb-gab-top"><span class="qb-gab-t">◎ Questões</span><span class="qb-gab-n">${sel + 1} / ${num(N)}</span></div>
-      <div class="qb-bolas">${bolas.join('')}</div>
-      <div class="qb-leg"><span><i class="ok"></i>Acerto</span><span><i class="erro"></i>Erro</span><span><i class="nao"></i>Não respondida</span></div>
-      <button type="button" class="qb-add" id="qbAdd">${selAdd ? '✓ No caderno de erros' : 'Adicionar ao Caderno de erros'}</button>
-    </aside>
     <div class="qb-lista">${cards.join('')}</div>
-    <aside class="qb-st">
-      <div class="qb-st-top"><div class="qb-ring" id="sRing"><b id="sPct">0%</b></div><div class="qb-st-n"><b id="sF">0</b><span>RESPONDIDAS</span></div></div>
-      <div class="qb-st-ac"><div class="g"><b id="sO">0</b><span>ACERTOS</span></div><div class="r"><b id="sE">0</b><span>ERROS</span></div></div>
-      <div class="qb-st-m"><div class="qb-st-mt">DESEMPENHO POR MATÉRIA</div><div id="sMat"></div></div>
+    <aside class="qb-gab">
+      <h3>Nesta página</h3>
+      <div class="qb-bolas">${bolas.join('')}</div>
+      <div class="qb-pg-n"><div><b id="pgOk">0</b><span>acertos</span></div><div><b id="pgEr">0</b><span>erros</span></div><div><b id="pgNa">0</b><span>sem resposta</span></div></div>
+      <button type="button" class="qb-add" id="qbAdd">${selAdd ? '✓ No caderno de erros' : 'Adicionar ao caderno de erros'}</button>
     </aside>
   </div>`;
   if (N > P) {
@@ -234,7 +228,7 @@ function lista(el) {
     pgs.querySelectorAll('[data-p]').forEach((b) => (b.onclick = () => { F.pag = +b.dataset.p; lista(el); el.querySelector('.qb-prova').scrollIntoView({ behavior: 'smooth', block: 'start' }); }));
   }
   painelStats(el);
-  const foco = (i) => { F.pag = i; box.querySelectorAll('.qb-bola.sel').forEach((b) => b.classList.remove('sel')); box.querySelector(`.qb-bola[data-i="${i}"]`)?.classList.add('sel'); box.querySelectorAll('.qb-q').forEach((c) => c.classList.toggle('foco', +c.dataset.i === i)); box.querySelector('.qb-gab-n').textContent = `${i + 1} / ${num(N)}`; box.querySelector('#qbAdd').textContent = ADDS.has(L[i].id) ? '✓ No caderno de erros' : 'Adicionar ao Caderno de erros'; guardarQb(); };
+  const foco = (i) => { F.pag = i; box.querySelectorAll('.qb-bola.sel').forEach((b) => b.classList.remove('sel')); box.querySelector(`.qb-bola[data-i="${i}"]`)?.classList.add('sel'); box.querySelectorAll('.qb-q').forEach((c) => c.classList.toggle('foco', +c.dataset.i === i)); const gn = box.querySelector('.qb-gab-n'); if (gn) gn.textContent = `${i + 1} / ${num(N)}`; box.querySelector('#qbAdd').textContent = ADDS.has(L[i].id) ? '✓ No caderno de erros' : 'Adicionar ao Caderno de erros'; guardarQb(); };
   box.querySelectorAll('.qb-bola').forEach((b) => (b.onclick = () => {
     const i = +b.dataset.i;
     if (i >= ps && i < pe) { foco(i); box.querySelector(`.qb-q[data-i="${i}"]`)?.scrollIntoView({ behavior: 'smooth', block: 'start' }); }
@@ -255,28 +249,15 @@ function lista(el) {
       sessao.feitas++; if (ok) sessao.ok++;
       sessao.mat ||= {}; const mm = (sessao.mat[it.mat.nome] ||= { f: 0, ok: 0 }); mm.f++; if (ok) mm.ok++;
       guardarQb(); painelStats(el);
-      const bola = box.querySelector(`.qb-bola[data-i="${i}"]`); if (bola) { bola.classList.remove('nao', 'ok', 'erro'); bola.classList.add(estadoDe(it)); }
+      const bola = box.querySelector(`.qb-bola[data-i="${i}"]`); if (bola) { bola.classList.remove('nao', 'ok', 'erro'); bola.classList.add(estadoDe(it)); } painelStats(el);
     }));
   });
 }
 
 
-// Painel de indicadores do aluno (usa o histórico real de respostas)
-function painelQ(parcial, tot) {
-  const L = BANCO.lista; let res = 0, ok = 0;
-  const dias = new Map();
-  for (const it of L) { const h = HIST.get(it.id); if (!h) continue; res++; if (h.acertou) ok++;
-    const d = String(h.atualizado_em || '').slice(0, 10); if (d) { const x = dias.get(d) || [0, 0]; x[0]++; if (h.acertou) x[1]++; dias.set(d, x); } }
-  for (const l of S.logs || []) if (l.feitas > 0 && !dias.has(l.data)) dias.set(l.data, [0, 0]);
-  const iso = (d) => d.toISOString().slice(0, 10), hoje = new Date(); hoje.setHours(12, 0, 0, 0);
-  let seq = 0; for (let d = new Date(hoje); ; d.setDate(d.getDate() - 1)) { if (dias.has(iso(d))) seq++; else if (seq || iso(d) !== iso(hoje)) break; if (seq > 1000) break; }
-  const erros = res - ok, apr = res ? Math.round((ok / res) * 1000) / 10 : 0, pend = Math.max(0, tot - res);
-  const cols = []; for (let i = 13; i >= 0; i--) { const d = new Date(hoje); d.setDate(d.getDate() - i); const x = dias.get(iso(d)); cols.push(x && x[0] ? Math.round((x[1] / x[0]) * 100) : null); }
-  const tem = cols.some((c) => c != null);
-  const bars = tem ? `<svg class="qd-g" viewBox="0 0 280 70" preserveAspectRatio="none" role="img" aria-label="Acerto por dia nos últimos 14 dias">${cols.map((c, i) => c == null ? `<rect x="${i * 20 + 3}" y="66" width="14" height="3" rx="1.5" fill="rgba(255,255,255,.1)"/>` : `<rect x="${i * 20 + 3}" y="${68 - (c / 100) * 64}" width="14" height="${(c / 100) * 64}" rx="2.5" fill="${c >= 70 ? '#D4A83C' : '#5B6479'}"/>`).join('')}</svg>` : '<p class="dc-vazio">Responda questões para ver a evolução dos últimos 14 dias.</p>';
-  const k = (cl, v, t) => `<div class="qd-k ${cl}"><b>${v}</b><span>${t}</span></div>`;
-  return `<section class="qd"><div class="qd-ks">
-    ${k('', parcial ? '≈ ' + num(tot) : num(tot), 'Questões disponíveis')}${k('', num(res), 'Resolvidas')}${k('ok', num(ok), 'Acertadas')}${k('bad', num(erros), 'Erradas')}
-    ${k('ouro', res ? apr.toString().replace('.', ',') + '%' : '—', 'Aproveitamento')}${k('', num(pend), 'Pendentes')}${k('', seq + (seq === 1 ? ' dia' : ' dias'), 'Sequência praticando')}</div>
-    <div class="qd-ev"><div class="qd-evh"><b>Evolução do desempenho</b><small>acerto por dia · últimos 14 dias · conforme a última resposta de cada questão</small></div>${bars}</div></section>`;
+// Linha de resumo no topo: total, resolvidas e acerto (histórico real do aluno)
+function resumoQ(parcial, tot) {
+  let res = 0, ok = 0;
+  for (const it of BANCO.lista) { const h = HIST.get(it.id); if (h) { res++; if (h.acertou) ok++; } }
+  return `${parcial ? '≈ ' : ''}${num(tot)} no banco · ${num(res)} resolvidas${res ? ` · ${Math.round((ok / res) * 100)}% de acerto` : ''}`;
 }

@@ -12,6 +12,7 @@ import * as calendario from './calendario.js';
 import { materiasDoPlano, salvarPlano, gerarPlano } from './cronograma.js';
 import { modal } from '../ui.js';
 import * as edital from './edital.js';
+import { provaHTML, ligarProva } from './prova-data.js';
 
 const ABAS = [['cronograma', 'Cronograma'], ['revisoes', 'Revisões'], ['historico', 'Histórico'], ['calendario', 'Calendário'], ['edital', 'Edital']];
 let aba = 'cronograma', semOff = 0, mesSel = null, diaCal = null, per = '7', fonte = '', disc = '', tipo = '';
@@ -44,8 +45,10 @@ function desenhar(el) {
     <div class="card crh-prog"><div class="row"><b>Conteúdos concluídos</b><span class="sp"></span><b>${pct(conc, validos.length) || 0}%</b></div>
       <div class="bar"><div class="bar-in" style="width:${pct(conc, validos.length) || 0}%"></div></div>
       <div class="muted crh-peq">${conc} de ${validos.length} conteúdos · ${feitos} de ${blocos.length} blocos concluídos (${pctB}%)${prev ? ` · <b>Conclusão prevista: ${prev.toLocaleDateString('pt-BR')}</b>${pend && rec ? ` · no seu ritmo recente (${rec.toFixed(1).replace('.', ',')} bloco/dia): ${addDias(h, Math.ceil(pend / rec)).toLocaleDateString('pt-BR')}` : ''}` : ''}</div></div>
+    ${provaHTML()}
     <div class="crh-abas" role="tablist">${ABAS.map(([k, n]) => `<button role="tab" class="${k === aba ? 'on' : ''}" data-aba="${k}">${n}${k === 'revisoes' ? contaRev() : ''}</button>`).join('')}</div>
     <div id="crhCorpo"></div></div>`;
+  ligarProva(el);
   el.querySelectorAll('[data-aba]').forEach((b) => (b.onclick = () => { aba = b.dataset.aba; desenhar(el); }));
   const c = el.querySelector('#crhCorpo');
   if (aba === 'cronograma') abaCrono(c, () => desenhar(el));
