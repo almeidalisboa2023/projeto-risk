@@ -3090,3 +3090,6 @@ input:focus, select:focus, textarea:focus { border-color: #d6a83d; outline: none
 .cr-lh { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 8px; } .cr-lh h2 { margin: 0; font: 700 20px 'Montserrat', sans-serif; }
 .cr-it { display: flex; justify-content: space-between; padding: 14px 0; border-top: 1px solid var(--borda); }
 @media (max-width: 680px) { .cr-card { padding: 24px 16px; } }
+.hr-num { grid-template-columns: repeat(4, minmax(0, 1fr)) !important; margin: 0 0 24px; }
+.hr-num > div { border-top: 0 !important; }
+@media (max-width: 680px) { .hr-num { grid-template-columns: 1fr 1fr !important; } .hr-num .in-tot { grid-column: auto; } .hr-num > div:nth-child(odd) { border-left: 0 !important; } .hr-num > div:nth-child(n+3) { border-top: 1px solid var(--borda) !important; } .dp-bars { gap: 3px; } }

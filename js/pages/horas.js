@@ -96,6 +96,20 @@ function desempenhoHTML(n) {
   <div class="dp-card"><h2>Por matéria</h2>${ml.length ? ml.map(([m, [f, a]]) => { const p = pct(a, f); return `<div class="dp-lin"><span>${esc(m)}</span><div class="dp-tr"><i style="width:${p}%"></i></div><b>${p}%</b><em>${f.toLocaleString('pt-BR')} q.</em></div>`; }).join('') : '<p class="muted">Registre questões para ver o desempenho por matéria.</p>'}</div>`;
 }
 
+// Horas de estudo: hoje, semana, mês e total + horas por dia no período
+function horasHTML(n) {
+  const h = hoje(), soma = (a, b) => S.sessoes.filter((s) => s.data >= iso(a) && s.data <= iso(b)).reduce((x, s) => x + (s.minutos || 0), 0);
+  const tot = S.sessoes.reduce((x, s) => x + (s.minutos || 0), 0);
+  const hojeM = soma(h, h), sem = soma(segundaDa(h), h), mes = soma(new Date(h.getFullYear(), h.getMonth(), 1), h);
+  const k = n <= 7 ? 7 : n <= 30 ? 15 : 13, t = n / k, cols = [];
+  for (let i = 0; i < k; i++) { const a = addDias(h, -n + 1 + Math.round(i * t)), b = addDias(h, -n + Math.round((i + 1) * t)); cols.push({ d: a, m: soma(a, b) }); }
+  const mx = Math.max(1, ...cols.map((c) => c.m));
+  const dias = n <= 7 ? (c) => DSEM[c.d.getDay()] + ' ' + c.d.getDate() : (c) => ddmm(c.d);
+  return `<section class="in-num hr-num"><div class="in-tot"><span>Total</span><b>${fmtH(tot)}</b><em>${S.sessoes.length} sessões</em></div>
+    <div><span>Hoje</span><b>${fmtH(hojeM)}</b></div><div><span>Esta semana</span><b>${fmtH(sem)}</b><em>média ${fmtH(sem / (((h.getDay() + 6) % 7) + 1))} por dia</em></div><div><span>Este mês</span><b>${fmtH(mes)}</b><em>média ${fmtH(mes / h.getDate())} por dia</em></div></section>
+  <div class="dp-card"><h2>Horas por dia</h2><div class="dp-bars">${cols.map((c) => `<div class="dp-col"><span class="dp-v">${c.m ? fmtH(c.m) : '—'}</span><div class="dp-b">${c.m ? `<i style="height:${Math.max(4, Math.round((c.m / mx) * 100))}%"></i>` : ''}</div><span class="dp-d">${dias(c)}</span></div>`).join('')}</div></div>`;
+}
+
 export async function render(el) {
   clearInterval(tick);
   const [ini, fim, nome] = periodo();
@@ -115,6 +129,7 @@ export async function render(el) {
   el.innerHTML = `<header class="dp-cab"><div><h1 class="pg-tit">Desempenho</h1><p class="muted">${fmtH(totAll)} de estudo no total · ${fmtH(totMes)} em ${MESES_[hoje().getMonth()]}</p></div>
     <div class="dp-bt"><button class="btn sec" id="dpLancar">Lançar horas</button><button class="btn" id="dpCrono">Iniciar cronômetro</button></div></header>
   <nav class="abas-pg dp-abas" id="dpAbas">${[7, 30, 90].map((n) => `<a href="#" data-n="${n}" class="${dper === n ? 'on' : ''}">${n} dias</a>`).join('')}</nav>
+  ${horasHTML(dper)}
   ${desempenhoHTML(dper)}
   <h2 class="dp-sec">Horas e cronômetro</h2>
   <datalist id="dlmat">${mats.map((m) => `<option value="${esc(m)}">`).join('')}</datalist>
