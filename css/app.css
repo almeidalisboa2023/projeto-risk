@@ -3093,3 +3093,40 @@ input:focus, select:focus, textarea:focus { border-color: #d6a83d; outline: none
 .hr-num { grid-template-columns: repeat(4, minmax(0, 1fr)) !important; margin: 0 0 24px; }
 .hr-num > div { border-top: 0 !important; }
 @media (max-width: 680px) { .hr-num { grid-template-columns: 1fr 1fr !important; } .hr-num .in-tot { grid-column: auto; } .hr-num > div:nth-child(odd) { border-left: 0 !important; } .hr-num > div:nth-child(n+3) { border-top: 1px solid var(--borda) !important; } .dp-bars { gap: 3px; } }
+
+/* ---- v166 · rodapé do menu, faixa do cronograma, abas sob o título, Simulados ---- */
+.side .rodape { padding: 14px 8px 16px !important; }
+.side .rodape .rd-user { display: flex; align-items: center; gap: 10px; padding: 0 6px 12px; min-width: 0; }
+.side .rodape .rd-av { width: 36px; height: 36px; border-radius: 50%; background: #211c0f; color: #d6a83d; display: grid; place-items: center; font: 700 15px 'Montserrat', sans-serif; flex: none; border: 1px solid #3a2f12; }
+.side .rodape .rd-user > div { min-width: 0; display: flex; flex-direction: column; }
+.side .rodape .rd-nome { padding: 0 !important; font: 600 14px 'IBM Plex Sans', sans-serif; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; display: block; }
+.side .rodape .rd-user small { color: #9aa3b2; font-size: 12px; }
+.side .rodape .rd-links { display: grid !important; grid-template-columns: 1fr 1fr; gap: 4px !important; padding: 0 !important; font-size: 13px; }
+.side .rodape .rd-links a { display: flex; align-items: center; gap: 8px; padding: 8px 10px; border-radius: 8px; border: 1px solid var(--borda); color: #c3c9d4; white-space: nowrap; min-width: 0; }
+.side .rodape .rd-links a svg { width: 16px; height: 16px; flex: none; }
+.side .rodape .rd-links a span { overflow: hidden; text-overflow: ellipsis; }
+.side .rodape .rd-links a:hover, .side .rodape .rd-links a.on { border-color: #d6a83d; color: #d6a83d; }
+.side .rodape .rd-links .badge { font-style: normal; }
+
+.crh-faixa { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); gap: 16px; margin-bottom: 18px; align-items: stretch; }
+.crh-faixa .crh-prog { margin: 0; padding: 16px 20px; }
+.crh-faixa .prova-lin { margin: 0; border: 1px solid var(--borda); border-radius: 12px; background: var(--card); padding: 16px 20px; display: flex; flex-direction: column; align-items: flex-start; justify-content: center; gap: 10px; }
+.crh-faixa .prova-lin input { width: 100%; }
+@media (max-width: 900px) { .crh-faixa { grid-template-columns: 1fr; } }
+
+.abas-pg { margin: 4px 0 22px; }
+.pv-cab { margin-bottom: 22px; } .pv-cab p { margin: 6px 0 0; }
+.pv-grade { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; margin-bottom: 24px; }
+.pv-card { border: 1px solid var(--borda); border-radius: 12px; background: var(--card); padding: 28px 32px; }
+.pv-card h2 { margin: 0 0 8px; font: 700 21px 'Montserrat', sans-serif; }
+.pv-card p { margin: 0 0 18px; }
+.pv-bt { display: flex; gap: 10px; flex-wrap: wrap; } .pv-bt .btn { text-decoration: none; padding: 13px 24px; }
+@media (max-width: 760px) { .pv-grade { grid-template-columns: 1fr; gap: 16px; } .pv-card { padding: 20px; } }
+.side .rodape .rd-links { grid-template-columns: 1fr !important; gap: 0 !important; }
+.side .rodape .rd-links a { border: 0 !important; padding: 7px 8px; font-size: 13.5px; }
+.side .rodape .rd-links a span { overflow: visible; }
+.side .rodape .rd-user { padding-bottom: 8px; }
+.side { overflow-y: auto; }
+.side a.item { padding-top: 9px !important; padding-bottom: 9px !important; }
+.side .rodape .rd-links a { padding: 5px 8px; } .side .rodape { padding-top: 10px !important; }
+.pg-tit::before, .pg-tit::after { display: none !important; content: none !important; }

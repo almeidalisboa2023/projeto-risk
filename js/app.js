@@ -17,7 +17,8 @@ const svg = (d) => `<svg viewBox="0 0 24 24" width="20" height="20" fill="none" 
 const IC = {
   painel: svg('<rect x="3" y="3" width="7.5" height="9" rx="1.8"/><rect x="13.5" y="3" width="7.5" height="5.5" rx="1.8"/><rect x="13.5" y="12" width="7.5" height="9" rx="1.8"/><rect x="3" y="15.5" width="7.5" height="5.5" rx="1.8"/>'),
   calendario: svg('<rect x="3" y="5" width="18" height="16" rx="2.5"/><path d="M3 10h18M8 3v4M16 3v4"/>'),
-  horas: svg('<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/>'),
+  horas: svg('<path d="M4 19V9M10 19V5M16 19v-7M21 19H3"/>'),
+  cronometro: svg('<circle cx="12" cy="13.5" r="7.5"/><path d="M12 9.5v4l2.5 1.5M9.5 2.5h5M12 2.5v3"/>'),
   registrar: svg('<path d="M4 20h4.2L19.4 8.8a2.2 2.2 0 0 0-3.1-3.1L5.1 16.9z"/><path d="M14.5 7.5l3 3"/>'),
   questoes: svg('<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4.6"/><circle cx="12" cy="12" r="1" fill="currentColor"/>'),
   caderno: svg('<path d="M6 3h11a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6z"/><path d="M9.5 3v18M13 8.5h3.5M13 12.5h3.5"/>'),
@@ -38,7 +39,7 @@ const PAGINAS = {
   painel: ['Painel', IC['painel'], () => import('./pages/painel.js')],
   calendario: ['Cronograma', IC['calendario'], () => import('./pages/cronograma-hub.js')],
   horas: ['Horas de estudo', IC['horas'], () => import('./pages/horas.js')],
-  cronometro: ['Cronômetro', IC['horas'], () => import('./pages/cronometro.js')],
+  cronometro: ['Cronômetro', IC['cronometro'], () => import('./pages/cronometro.js')],
   registrar: ['Registrar questões', IC['registrar'], () => import('./pages/registrar.js')],
   questoes: ['Questões', IC['questoes'], () => import('./pages/questoes.js')],
   caderno: ['Caderno de erros', IC['caderno'], () => import('./pages/caderno.js')],
@@ -47,7 +48,9 @@ const PAGINAS = {
   redacao: ['Treino de redação', IC['redacao'], () => import('./pages/redacao-treino.js')],
   apostilas: ['Apostilas', IC['apostilas'], () => import('./pages/apostilas.js')],
   materiais: ['Materiais', IC['materiais'], () => import('./pages/materiais.js')],
-  simulados: ['Simulados', IC['simulados'], () => import('./pages/simulados-pdf.js')],
+  simulados: ['Simulados', IC['simulados'], () => import('./pages/provas.js')],
+  'simulado-treino': ['Simulado', IC['simulados'], () => import('./pages/simulados.js')],
+  'simulados-pdf': ['Simulados em PDF', IC['simulados'], () => import('./pages/simulados-pdf.js')],
   edital: ['Edital', IC['edital'], () => import('./pages/edital.js')],
   perfil: ['Perfil', IC['perfil'], () => import('./pages/perfil.js')],
   admin: ['Administrador', IC['admin'], () => import('./pages/admin.js')],
@@ -114,9 +117,16 @@ const GRUPOS = [
   { id: 'leitura', nome: 'Conteúdo', abas: [['leitura', 'Tópicos'], ['apostilas', 'Apostilas'], ['materiais', 'Materiais'], ['edital', 'Edital']] },
   { id: 'horas', nome: 'Desempenho', abas: [['horas', 'Desempenho']] },
   { id: 'cronometro', nome: 'Cronômetro', abas: [['cronometro', 'Cronômetro']] },
-  { id: 'simulados', nome: 'Simulados e redação', abas: [['simulados', 'Simulados'], ['redacao', 'Redação']] },
+  { id: 'simulados', nome: 'Simulados e redação', abas: [['simulados', 'Simulados'], ['simulados-pdf', 'Simulados em PDF'], ['redacao', 'Redação']], extra: ['simulado-treino'] },
 ];
 const grupoDe = (k) => GRUPOS.find((g) => g.abas.some(([x]) => x === k) || (g.extra || []).includes(k)) || GRUPOS[0];
+
+const RI = {
+  adm: svg('<path d="M12 3l7 3v5c0 4.5-3 8-7 10-4-2-7-5.5-7-10V6z"/>'),
+  perfil: svg('<circle cx="12" cy="8" r="3.6"/><path d="M5 20c.8-3.6 3.6-5.4 7-5.4s6.2 1.8 7 5.4"/>'),
+  tema: svg('<path d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/>'),
+  sair: svg('<path d="M10 4H5.5A1.5 1.5 0 0 0 4 5.5v13A1.5 1.5 0 0 0 5.5 20H10M15 8l4 4-4 4M19 12H9"/>'),
+};
 
 function layout(atual) {
   const ativos = S.editais.filter((e) => e.ativo !== false);
@@ -131,8 +141,8 @@ function layout(atual) {
       ${ativos.length ? `<select id="selEdital" aria-label="Edital">${ativos.map((e) => `<option value="${e.id}" ${e.id === S.edital?.id ? 'selected' : ''}>${esc(e.concurso)}</option>`).join('')}</select>` : ''}
       ${GRUPOS.map((x) => `<a class="item ${x.id === g.id ? 'ativo' : ''}" href="#/${x.id}">${x.nome}</a>`).join('')}
       <div class="rodape">
-        <div class="rd-nome">${esc(S.profile.nome || S.user.email)}</div>
-        <div class="rd-links">${isAdmin() ? `<a href="#/admin" class="${atual === 'admin' ? 'on' : ''}">Administração${S.pendentes ? ` <span class="badge">${S.pendentes}</span>` : ''}</a>` : ''}<a href="#/perfil" class="${atual === 'perfil' ? 'on' : ''}">Perfil</a><a href="#" id="btnTema">${tema() === 'dark' ? 'Modo claro' : 'Modo escuro'}</a><a href="#" id="btnSair">Sair</a></div>
+        <div class="rd-user"><span class="rd-av">${esc((S.profile.nome || S.user.email || '?').trim().charAt(0).toUpperCase())}</span><div><b class="rd-nome">${esc(S.profile.nome || S.user.email)}</b><small>${isAdmin() ? 'Administrador' : 'Aluno'}</small></div></div>
+        <div class="rd-links">${isAdmin() ? `<a href="#/admin" class="${atual === 'admin' ? 'on' : ''}">${RI.adm}<span>Administração${S.pendentes ? ` <i class="badge">${S.pendentes}</i>` : ''}</span></a>` : ''}<a href="#/perfil" class="${atual === 'perfil' ? 'on' : ''}">${RI.perfil}<span>Perfil</span></a><a href="#" id="btnTema">${RI.tema}<span>${tema() === 'dark' ? 'Modo claro' : 'Modo escuro'}</span></a><a href="#" id="btnSair">${RI.sair}<span>Sair</span></a></div>
       </div>
     </nav>
     <main class="main">${faixaVencimento()}<div class="row" style="margin-bottom:8px"><button class="btn sec mini burger" id="burger">${IC.menu}<span>Menu</span></button></div>${abas}<div id="pagina">${loading()}</div></main>
@@ -184,6 +194,7 @@ async function rota() {
   rotaAtual = hash;
   root.innerHTML = layout(k);
   document.title = `${PAGINAS[k][0]} · PROJETO R.I.S.K.`; atualizaTitulo();
+  abasSobTitulo();
   document.getElementById('burger').onclick = () => document.getElementById('side').classList.toggle('aberto');
   document.getElementById('infMais').onclick = (e) => { e.preventDefault(); document.getElementById('side').classList.toggle('aberto'); };
   document.querySelectorAll('#side a[href^="#/"]').forEach((a) => a.addEventListener('click', () => document.getElementById('side').classList.remove('aberto')));
@@ -361,3 +372,24 @@ setTimeout(async () => {
     sw.active.postMessage({ tipo: 'pre-carregar', urls: ids.map((id) => `js/leitura/prof/${id}.js`) });
   } catch {}
 }, 8000);
+
+
+// Abas do grupo: ficam logo abaixo do título da página (se a página não tiver título, ficam no topo).
+let obsAbas = null;
+function abasSobTitulo() {
+  if (obsAbas) obsAbas.disconnect();
+  const nav = document.querySelector('.abas-pg'), pg = document.getElementById('pagina');
+  if (!nav || !pg) return;
+  const topo = nav.nextSibling;
+  const coloca = () => {
+    const h1 = pg.querySelector('h1');
+    const cab = h1 && (h1.closest('header, .crh-topo, .qb-cab, .sm-topo, .ct-cab, .dp-cab, .cr-cab, .in-topo') || (h1.parentElement === pg ? h1 : null));
+    if (!cab || !pg.contains(cab)) { if (nav.parentElement === pg) pg.before(nav); return; }
+    let alvo = cab;
+    if (cab === h1 && cab.nextElementSibling?.matches('p.muted')) alvo = cab.nextElementSibling;
+    if (alvo.nextElementSibling !== nav) alvo.after(nav);
+  };
+  coloca();
+  obsAbas = new MutationObserver(() => { if (!nav.isConnected || nav.parentElement === pg || true) { obsAbas.disconnect(); coloca(); obsAbas.observe(pg, { childList: true, subtree: true }); } });
+  obsAbas.observe(pg, { childList: true, subtree: true });
+}

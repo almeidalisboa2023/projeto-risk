@@ -51,10 +51,9 @@ export async function render(el) {
     return MATERIAS_TODAS.filter((m) => ids.has(m.id));
   };
 
-  el.innerHTML = `<div class="cd-wrap">
+  el.innerHTML = `<header class="pv-cab"><h1 class="pg-tit">Caderno de erros</h1></header><div class="cd-wrap">
     <div class="card cd-topo">
-      <div><div class="mono up">Revisão estratégica</div><h2 style="margin:4px 0 4px">Caderno de erros</h2>
-        <p class="muted" style="margin:0">As questões que você erra entram aqui sozinhas, com a explicação e os pontos de atenção. Você também pode registrar o que quiser, marcar o que já revisou e filtrar por cargo, matéria e tipo.</p></div>
+      <div><p class="muted" style="margin:0">As questões que você erra entram aqui sozinhas, com a explicação e os pontos de atenção. Você também pode registrar o que quiser, marcar o que já revisou e filtrar por cargo, matéria e tipo.</p></div>
       <div class="cd-acoes"><button class="btn" id="cdNovo">+ Novo registro</button>
         <button class="btn sec mini" id="cdPdf" title="Baixar o PDF da matéria que está no filtro">PDF da matéria</button>
         <button class="btn sec mini" id="cdExp" title="Baixar um arquivo de backup">Exportar</button>

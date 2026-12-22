@@ -13,7 +13,7 @@ let tick = null;
 export async function render(el) {
   clearInterval(tick);
   const and = lerAnd();
-  el.innerHTML = `<div class="mono up">Treino com tempo</div><h1>Simulados</h1>
+  el.innerHTML = `<h1>Simulados</h1>
     ${and ? `<div class="card" style="margin-bottom:16px;border-color:var(--ouro2)"><div class="row"><div><b>Você tem um simulado em andamento</b><div class="muted">${and.qs.length} questões · ${Object.keys(and.resp).length} respondidas</div></div><span class="sp"></span><button class="btn" id="cont">Continuar</button><button class="btn sec" id="desc">Descartar</button></div></div>` : ''}
     <div class="grid g2"><div class="card" id="novo">${loading()}</div><div class="card"><h3>Seu histórico</h3><div id="hist">${loading()}</div></div></div>
     <div class="card" style="margin-top:16px"><h3>Simulados em PDF</h3><div id="pdfs">${loading()}</div></div>`;
@@ -171,7 +171,7 @@ function resultado(el, and, { ac, er, br, nota, minutos, det, ce }) {
   window.scrollTo(0, 0);
 }
 
-async function historico(box) {
+export async function historico(box) {
   let ps = [];
   try { ps = await db.select('provas', { user_id: 'eq.' + S.user.id, order: 'created_at.desc', limit: 30 }); }
   catch { box.innerHTML = '<p class="muted">Para guardar o histórico, rode a atualização do banco (atualizacao-02.sql) no Supabase.</p>'; return; }

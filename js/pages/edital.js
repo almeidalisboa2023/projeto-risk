@@ -43,7 +43,7 @@ export async function render(el) {
   const fmtD = (s) => s ? s.split('-').reverse().join('/') : '';
 
   el.innerHTML = `
-  <div class="topo"><div><div class="mono up">Edital verticalizado</div><h1>${esc(ed.concurso)}</h1><div class="muted">${esc([ed.cargo, ed.banca, ed.formato === 'multipla_escolha' ? 'múltipla escolha' : 'certo/errado'].filter(Boolean).join(' · '))}</div></div>
+  <div class="topo"><div><h1>${esc(ed.concurso)}</h1><div class="muted">${esc([ed.cargo, ed.banca, ed.formato === 'multipla_escolha' ? 'múltipla escolha' : 'certo/errado'].filter(Boolean).join(' · '))}</div></div>
     <div class="row"><button class="btn" id="anexo">Anexar edital</button><button class="btn sec" id="novo">+ Novo edital</button><button class="btn sec" id="addTop">+ Tópico</button><button class="btn sec" id="datas">Ajustar datas</button><button class="btn sec" id="finaliza">Finalizar cronograma</button></div></div>
   <div class="grid g2">
     <div class="card"><div class="mono up">Progresso geral</div><div class="num">${prog}%</div>${barra(prog)}<div class="muted" style="margin-top:6px">${validos.filter((t) => FIN(t)).length} de ${validos.length} tópicos finalizados · ${validos.filter((t) => comQ.has(t.id)).length} com questões</div></div>

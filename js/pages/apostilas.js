@@ -38,8 +38,7 @@ export async function render(el, q, tipo = 'apostila') {
 
 function pagina(el, lista, tipo, todas) {
   const c = meuCurso(), sec = SECOES[tipo];
-  el.innerHTML = `<div class="mono up">${ehAdmin() ? 'Administrador · ' : ''}${sec.nome}</div>
-    <h1>${ehAdmin() ? sec.nome + ' dos cursos' : c ? sec.nome + ' · ' + esc(c.curto) : sec.nome}</h1>
+  el.innerHTML = `<h1>${ehAdmin() ? sec.nome + ' dos cursos' : c ? sec.nome + ' · ' + esc(c.curto) : sec.nome}</h1>
     ${ehAdmin() ? `<div class="card" id="apEnvio"></div>` : c ? `<p class="muted" style="margin-top:-6px">${sec.nome} do seu curso (${esc(c.nome)}). Tudo abre aqui dentro do app.</p>`
       : `<div class="card"><p>Você ainda não tem curso definido. Quando o administrador definir o seu curso, os ${sec.nome.toLowerCase()} dele aparecem aqui.</p></div>`}
     ${ehAdmin() ? `<div class="row" style="margin:16px 0 6px"><h3 style="margin:0">Enviados (${lista.length})</h3><span class="sp"></span>
@@ -316,7 +315,7 @@ async function quadroSimulados(el, lista) {
   // ordem: a mesma definida pelo administrador (↑ ↓), de cima para baixo — o 1º da lista fica no topo
   const ord = [...lista];
   el.innerHTML = `<div class="sm-quadro">
-    <div class="sm-topo"><div><div class="mono up">${c ? esc(c.curto) : 'Seu curso'}</div><h1 class="sm-h1">SIMULADOS</h1></div>
+    <div class="sm-topo"><div><h1 class="sm-h1">SIMULADOS</h1></div>
       <div class="sm-seg">${[['todos', 'Todos'], ['feitos', 'Resolvidos'], ['abertos', 'Não resolvidos']].map(([k, n]) => `<button data-f="${k}">${n}</button>`).join('')}</div></div>
     <label class="sm-busca"><span><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg></span><input id="smB" type="search" placeholder="Pesquisar simulado…"></label>
     <div id="smL"></div></div>`;

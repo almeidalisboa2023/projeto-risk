@@ -40,12 +40,12 @@ function desenhar(el) {
   const prev = ultimo ? parseISO(ultimo) : null;
   const pctB = pct(feitos, blocos.length) || 0;
   el.innerHTML = `<div class="crh">
-    <div class="crh-topo"><div><div class="mono up">${esc(ed.concurso || 'Cronograma')}</div><h1 style="margin:2px 0 0">Cronograma de estudos</h1></div>
+    <div class="crh-topo"><div><h1 class="pg-tit">Cronograma de estudos</h1></div>
       <div class="row"><a class="btn mini" href="#/horas">+ Registrar estudo</a><a class="btn sec mini" href="#/calendario?vista=dia">Dia detalhado</a><a class="btn sec mini" href="#/calendario?montar=1">Montar / refazer</a></div></div>
-    <div class="card crh-prog"><div class="row"><b>Conteúdos concluídos</b><span class="sp"></span><b>${pct(conc, validos.length) || 0}%</b></div>
+    <div class="crh-faixa"><div class="card crh-prog"><div class="row"><b>Conteúdos concluídos</b><span class="sp"></span><b>${pct(conc, validos.length) || 0}%</b></div>
       <div class="bar"><div class="bar-in" style="width:${pct(conc, validos.length) || 0}%"></div></div>
       <div class="muted crh-peq">${conc} de ${validos.length} conteúdos · ${feitos} de ${blocos.length} blocos concluídos (${pctB}%)${prev ? ` · <b>Conclusão prevista: ${prev.toLocaleDateString('pt-BR')}</b>${pend && rec ? ` · no seu ritmo recente (${rec.toFixed(1).replace('.', ',')} bloco/dia): ${addDias(h, Math.ceil(pend / rec)).toLocaleDateString('pt-BR')}` : ''}` : ''}</div></div>
-    ${provaHTML()}
+    ${provaHTML()}</div>
     <div class="crh-abas" role="tablist">${ABAS.map(([k, n]) => `<button role="tab" class="${k === aba ? 'on' : ''}" data-aba="${k}">${n}${k === 'revisoes' ? contaRev() : ''}</button>`).join('')}</div>
     <div id="crhCorpo"></div></div>`;
   ligarProva(el);

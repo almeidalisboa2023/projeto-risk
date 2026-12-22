@@ -106,7 +106,7 @@ export function filtrarLingua(m, lg) {
 function escolherLingua(el, m) {
   const conta = (lg) => filtrarLingua(m, lg).assuntos.length;
   el.innerHTML = `<div class="row"><a class="btn sec mini" href="#/leitura">‹ Todas as matérias</a></div>
-    <div class="lg-escolha"><div class="mono up">Conteúdo programático</div><h1>Língua Estrangeira</h1>
+    <div class="lg-escolha"><h1>Língua Estrangeira</h1>
     <p class="muted">Escolha o idioma que você vai fazer na prova. Você verá só os tópicos desse idioma (as estratégias de leitura valem para os dois). Dá para trocar depois.</p>
     <div class="lg-cards">
       <a class="lg-card" href="#/leitura?a=lingua-estrangeira/&l=en"><span class="lg-flag">EN</span><b>Inglês</b><small>${conta('en')} tópicos · leitura, gramática, vocabulário e textos comentados</small><span class="btn">Estudar inglês</span></a>

@@ -33,7 +33,7 @@ export async function render(el) {
   const nomeMat = (l) => topById.get(l.topico_id)?.materia || l.materia || 'Outros';
 
   el.innerHTML = `
-  <h2 class="pg-tit" style="margin-top:0">Registrar questões</h2>
+  <header class="pv-cab"><h1 class="pg-tit">Registrar questões</h1></header>
   <div class="g4">
     <div class="card"><div class="mono up">Questões hoje</div><div class="num">${fHoje}</div><div class="muted">${aHoje} acertos${fHoje ? ` · ${pct(aHoje, fHoje)}%` : ''}</div></div>
     <div class="card"><div class="mono up">Total de questões</div><div class="num">${feitas}</div><div class="muted">${acertos} acertos</div></div>
