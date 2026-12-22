@@ -29,6 +29,7 @@ export async function render(el) {
   const dAc = ac7 != null && acP != null ? Math.round((ac7 - acP) * 10) / 10 : null;
   const ativ = new Set([...S.logs.filter((l) => l.feitas > 0).map((l) => l.data), ...S.tarefas.filter((t) => t.concluido && t.concluido_em).map((t) => String(t.concluido_em).slice(0, 10)), ...S.sessoes.filter((s) => s.minutos > 0).map((s) => s.data)]);
   let seq = 0; for (let d = ativ.has(hojeISO) ? h : addDias(h, -1); ativ.has(iso(d)); d = addDias(d, -1)) seq++;
+  const totF = S.logs.reduce((n, l) => n + (l.feitas || 0), 0), totA = S.logs.reduce((n, l) => n + (l.acertos || 0), 0);
   const atr = ed ? atrasados().length : 0;
   const sug = ed ? sugestoes(3) : [];
 
@@ -43,6 +44,7 @@ export async function render(el) {
   </header>
   ${meuCurso() && (!ed || !S.tarefas.length) ? convite(meuCurso()) : ''}
   <section class="in-num">
+    <div class="in-tot"><span>Questões feitas</span><b>${totF.toLocaleString('pt-BR')}</b><em>${totF ? `${totA.toLocaleString('pt-BR')} acertos · ${pct(totA, totF)}%` : 'registre a primeira questão'}</em></div>
     <div><span>Questões hoje</span><b>${qHoje} <small>de ${meta}</small></b><i class="in-bar"><u style="width:${Math.min(100, pct(qHoje, meta) || 0)}%"></u></i></div>
     <div><span>Estudo hoje</span><b>${fmtH(minHoje)}</b><em>${fmtH(minSem)} na semana</em></div>
     <div><span>Acerto em 7 dias</span><b>${ac7 != null ? virg(ac7) + '%' : '—'}</b>${dAc != null ? `<em class="${dAc >= 0 ? 'ok' : 'bad'}">${dAc >= 0 ? '+' : '−'}${virg(Math.abs(dAc))} ${Math.abs(dAc) === 1 ? 'ponto' : 'pontos'}</em>` : '<em>sem semana anterior</em>'}</div>

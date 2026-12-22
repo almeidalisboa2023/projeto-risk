@@ -3068,3 +3068,11 @@ input:focus, select:focus, textarea:focus { border-color: #d6a83d; outline: none
 #pagina .hero { background: var(--card) !important; border: 1px solid var(--borda) !important; box-shadow: none !important; }
 #pagina button[style*="#2"], #pagina button[style*="green"] { background: #d6a83d !important; color: #14110a !important; }
 #pagina input[type=checkbox] { accent-color: #d6a83d; }
+
+/* v161 · total de questões feitas no Início (5 números) */
+.in-num { grid-template-columns: repeat(5, minmax(0, 1fr)) !important; }
+.in-num > div:nth-child(n) { border-top: 0 !important; }
+.in-num > div:nth-child(n+2) { border-left: 1px solid var(--borda) !important; }
+.in-tot b { color: #d6a83d; }
+@media (max-width: 1180px) { .in-num { grid-template-columns: repeat(3, minmax(0, 1fr)) !important; } .in-num > div:nth-child(4) { border-left: 0 !important; } .in-num > div:nth-child(n+4) { border-top: 1px solid var(--borda) !important; } }
+@media (max-width: 560px) { .in-num { grid-template-columns: 1fr 1fr !important; } .in-tot { grid-column: 1 / -1; } .in-num > div:nth-child(n+2) { border-left: 0 !important; border-top: 1px solid var(--borda) !important; } .in-num > div:nth-child(odd):not(.in-tot) { border-left: 0 !important; } .in-num > div:nth-child(even) { border-left: 1px solid var(--borda) !important; } }
