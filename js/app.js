@@ -2,7 +2,7 @@ import { auth, db, MODO_DEMO } from './backend.js';
 import { S, carregarTudo, trocarEdital, isAdmin, visaoAluno } from './state.js';
 import { esc } from './util.js';
 import { toast, loading } from './ui.js';
-import { flutuante } from './crono.js';
+import { flutuante, atualizaTitulo } from './crono.js';
 import { CURSOS, cursoInfo, entrarVisao, sairVisao, BANCAS, meuCurso } from './cursos.js';
 import { situacao, acessoVencido, fmtData, diasRestantes, AVISO_DIAS } from './acesso.js';
 import { TERMOS_VERSAO } from './privacidade.js';
@@ -38,6 +38,7 @@ const PAGINAS = {
   painel: ['Painel', IC['painel'], () => import('./pages/painel.js')],
   calendario: ['Cronograma', IC['calendario'], () => import('./pages/cronograma-hub.js')],
   horas: ['Horas de estudo', IC['horas'], () => import('./pages/horas.js')],
+  cronometro: ['Cronômetro', IC['horas'], () => import('./pages/cronometro.js')],
   registrar: ['Registrar questões', IC['registrar'], () => import('./pages/registrar.js')],
   questoes: ['Questões', IC['questoes'], () => import('./pages/questoes.js')],
   caderno: ['Caderno de erros', IC['caderno'], () => import('./pages/caderno.js')],
@@ -83,7 +84,7 @@ async function iniciar() {
   if (acessoVencido(S.profile)) return telaAviso('Seu acesso venceu', `O seu acesso venceu em <b>${fmtData(S.profile.acesso_ate)}</b>. O seu histórico continua guardado: renovando, você volta de onde parou. Depois de pagar a renovação com este e-mail (${esc(S.user.email)}), clique em “Verificar de novo”.`, true, false, true);
   if (S.profile.role !== 'admin' && S.profile.status === 'recusado') return telaAviso('Cadastro não aprovado', 'O seu cadastro não foi aprovado pelo administrador. Se acha que foi um engano, entre em contato.');
   window.addEventListener('hashchange', rota);
-  window.addEventListener('risk-crono', () => { if (/calendario|painel|horas/.test(location.hash) || !location.hash) rota(); });
+  window.addEventListener('risk-crono', () => { if (/calendario|painel|horas|cronometro/.test(location.hash) || !location.hash) rota(); });
   rota();
   import('./pages/vitrine.js').then((v) => v.retomarCompra()).catch(() => {});
 }
@@ -111,7 +112,7 @@ const GRUPOS = [
   { id: 'calendario', nome: 'Cronograma', abas: [['calendario', 'Cronograma']] },
   { id: 'questoes', nome: 'Questões', abas: [['questoes', 'Resolver'], ['caderno', 'Caderno de erros'], ['registrar', 'Registrar questões']], extra: ['tabela-verdade'] },
   { id: 'leitura', nome: 'Conteúdo', abas: [['leitura', 'Tópicos'], ['apostilas', 'Apostilas'], ['materiais', 'Materiais'], ['edital', 'Edital']] },
-  { id: 'horas', nome: 'Desempenho', abas: [['horas', 'Desempenho']] },
+  { id: 'horas', nome: 'Desempenho', abas: [['horas', 'Desempenho'], ['cronometro', 'Cronômetro']] },
   { id: 'simulados', nome: 'Simulados e redação', abas: [['simulados', 'Simulados'], ['redacao', 'Redação']] },
 ];
 const grupoDe = (k) => GRUPOS.find((g) => g.abas.some(([x]) => x === k) || (g.extra || []).includes(k)) || GRUPOS[0];
@@ -181,7 +182,7 @@ async function rota() {
   }
   rotaAtual = hash;
   root.innerHTML = layout(k);
-  document.title = `${PAGINAS[k][0]} · PROJETO R.I.S.K.`;
+  document.title = `${PAGINAS[k][0]} · PROJETO R.I.S.K.`; atualizaTitulo();
   document.getElementById('burger').onclick = () => document.getElementById('side').classList.toggle('aberto');
   document.getElementById('infMais').onclick = (e) => { e.preventDefault(); document.getElementById('side').classList.toggle('aberto'); };
   document.querySelectorAll('#side a[href^="#/"]').forEach((a) => a.addEventListener('click', () => document.getElementById('side').classList.remove('aberto')));

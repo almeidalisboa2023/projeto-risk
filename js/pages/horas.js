@@ -150,7 +150,8 @@ export async function render(el) {
   const $ = (s) => el.querySelector(s);
   el.querySelectorAll('#dpAbas a').forEach((a) => (a.onclick = (e) => { e.preventDefault(); dper = Number(a.dataset.n); render(el); }));
   $('#dpLancar').onclick = () => { $('#mMat').scrollIntoView({ behavior: 'smooth', block: 'center' }); $('#mMat').focus(); };
-  $('#dpCrono').onclick = () => { const x = $('#hIni') || $('#hParar'); const m = $('#hMat'); (m || x).scrollIntoView({ behavior: 'smooth', block: 'center' }); if (m) m.focus(); };
+  $('#dpCrono').onclick = () => { location.hash = '#/cronometro'; return;
+     const x = $('#hIni') || $('#hParar'); const m = $('#hMat'); (m || x).scrollIntoView({ behavior: 'smooth', block: 'center' }); if (m) m.focus(); };
   el.querySelectorAll('#per [data-p]').forEach((b) => (b.onclick = () => { per = b.dataset.p; render(el); }));
   if ($('#pOk')) $('#pOk').onclick = () => { de = $('#pDe').value; ate = $('#pAte').value; render(el); };
   if (c) {

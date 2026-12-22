@@ -78,8 +78,8 @@ export function flutuante() {
   const c = atual(); if (!c) return;
   const box = document.createElement('div');
   box.className = 'crono-flut' + (c.pausado ? ' pausado' : '');
-  box.innerHTML = `<span class="cf-alca" title="Arraste para mover">⠿</span><a href="#/horas" class="cf-mat">${esc(c.materia)}</a><b id="cfT">${fmt(decorrido(c))}</b>
-    <button id="cfPa" class="cf-sec" title="${c.pausado ? 'Continuar' : 'Pausar'}">${c.pausado ? '▶' : ''}</button><button id="cfZ" class="cf-sec" title="Zerar">↺</button><button id="cfP" title="Parar e salvar">Parar</button>`;
+  box.innerHTML = `<span class="cf-alca" title="Arraste para mover">⠿</span><a href="#/cronometro" class="cf-mat">${esc(c.materia)}</a><b id="cfT">${fmt(decorrido(c))}</b>
+    <button id="cfPa" class="cf-sec" title="${c.pausado ? 'Continuar' : 'Pausar'}">${c.pausado ? '▶' : '❚❚'}</button><button id="cfZ" class="cf-sec" title="Zerar">↺</button><button id="cfP" title="Parar e salvar">Parar</button>`;
   document.body.appendChild(box);
   const p = lePos(); if (p) prende(box, p.x, p.y);
   tick = setInterval(() => { const el = document.getElementById('cfT'); if (!el) return clearInterval(tick); el.textContent = fmt(decorrido(atual())); }, 1000);
@@ -99,3 +99,17 @@ export function flutuante() {
 }
 // Se a tela girar ou mudar de tamanho, a caixinha continua visível
 window.addEventListener('resize', () => { const b = document.querySelector('.crono-flut'); const p = lePos(); if (b && p) prende(b, p.x, p.y); });
+
+// ---- Tempo no título da aba (aparece na barra do navegador mesmo minimizado) ----
+let baseTitulo = '';
+export function atualizaTitulo() {
+  const c = atual();
+  if (!c) { if (baseTitulo) { document.title = baseTitulo; baseTitulo = ''; } return; }
+  if (!baseTitulo || !/^[▶⏸]/.test(document.title)) { if (!/^[▶⏸]/.test(document.title)) baseTitulo = document.title; }
+  document.title = `${c.pausado ? '⏸' : '▶'} ${fmt(decorrido(c))} · ${c.materia}`;
+}
+try {
+  const w = new Worker(new URL('./crono-worker.js', import.meta.url));
+  w.onmessage = atualizaTitulo;
+} catch { setInterval(atualizaTitulo, 1000); }
+document.addEventListener('visibilitychange', atualizaTitulo);

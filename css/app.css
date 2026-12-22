@@ -3076,3 +3076,17 @@ input:focus, select:focus, textarea:focus { border-color: #d6a83d; outline: none
 .in-tot b { color: #d6a83d; }
 @media (max-width: 1180px) { .in-num { grid-template-columns: repeat(3, minmax(0, 1fr)) !important; } .in-num > div:nth-child(4) { border-left: 0 !important; } .in-num > div:nth-child(n+4) { border-top: 1px solid var(--borda) !important; } }
 @media (max-width: 560px) { .in-num { grid-template-columns: 1fr 1fr !important; } .in-tot { grid-column: 1 / -1; } .in-num > div:nth-child(n+2) { border-left: 0 !important; border-top: 1px solid var(--borda) !important; } .in-num > div:nth-child(odd):not(.in-tot) { border-left: 0 !important; } .in-num > div:nth-child(even) { border-left: 1px solid var(--borda) !important; } }
+
+/* ---- v163 · aba Cronômetro ---- */
+.cr-cab { margin-bottom: 22px; } .cr-cab p { margin: 6px 0 0; }
+.cr-card { border: 1px solid var(--borda); border-radius: 12px; background: var(--card); padding: 36px 32px; margin-bottom: 24px; text-align: center; }
+.cr-mat { display: inline-block; color: #d6a83d; font: 700 18px 'Montserrat', sans-serif; }
+.cr-t { font: 800 clamp(54px, 11vw, 112px)/1.1 'Montserrat', sans-serif; font-variant-numeric: tabular-nums; letter-spacing: -.02em; margin: 10px 0; }
+.cr-off { color: var(--txt2); }
+.cr-bt, .cr-ini { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; margin: 18px 0 8px; }
+.cr-ini input { width: min(100%, 360px); padding: 14px 16px; font-size: 16px; }
+.cr-bt .btn, .cr-ini .btn { padding: 14px 26px; }
+.cr-lista { text-align: left; padding: 24px 28px; }
+.cr-lh { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 8px; } .cr-lh h2 { margin: 0; font: 700 20px 'Montserrat', sans-serif; }
+.cr-it { display: flex; justify-content: space-between; padding: 14px 0; border-top: 1px solid var(--borda); }
+@media (max-width: 680px) { .cr-card { padding: 24px 16px; } }
