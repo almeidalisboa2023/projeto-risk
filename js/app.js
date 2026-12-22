@@ -112,7 +112,8 @@ const GRUPOS = [
   { id: 'calendario', nome: 'Cronograma', abas: [['calendario', 'Cronograma']] },
   { id: 'questoes', nome: 'Questões', abas: [['questoes', 'Resolver'], ['caderno', 'Caderno de erros'], ['registrar', 'Registrar questões']], extra: ['tabela-verdade'] },
   { id: 'leitura', nome: 'Conteúdo', abas: [['leitura', 'Tópicos'], ['apostilas', 'Apostilas'], ['materiais', 'Materiais'], ['edital', 'Edital']] },
-  { id: 'horas', nome: 'Desempenho', abas: [['horas', 'Desempenho'], ['cronometro', 'Cronômetro']] },
+  { id: 'horas', nome: 'Desempenho', abas: [['horas', 'Desempenho']] },
+  { id: 'cronometro', nome: 'Cronômetro', abas: [['cronometro', 'Cronômetro']] },
   { id: 'simulados', nome: 'Simulados e redação', abas: [['simulados', 'Simulados'], ['redacao', 'Redação']] },
 ];
 const grupoDe = (k) => GRUPOS.find((g) => g.abas.some(([x]) => x === k) || (g.extra || []).includes(k)) || GRUPOS[0];
@@ -135,7 +136,7 @@ function layout(atual) {
       </div>
     </nav>
     <main class="main">${faixaVencimento()}<div class="row" style="margin-bottom:8px"><button class="btn sec mini burger" id="burger">${IC.menu}<span>Menu</span></button></div>${abas}<div id="pagina">${loading()}</div></main>
-    <nav class="inf" aria-label="Menu principal">${inf.map(([k, n]) => `<a href="#/${k}" class="${k === g.id ? 'on' : ''}">${n}</a>`).join('')}<a href="#" id="infMais" class="${['horas', 'simulados', 'perfil', 'admin'].includes(g.id) || ['perfil', 'admin'].includes(atual) ? 'on' : ''}">Mais</a></nav>
+    <nav class="inf" aria-label="Menu principal">${inf.map(([k, n]) => `<a href="#/${k}" class="${k === g.id ? 'on' : ''}">${n}</a>`).join('')}<a href="#" id="infMais" class="${['horas', 'cronometro', 'simulados', 'perfil', 'admin'].includes(g.id) || ['perfil', 'admin'].includes(atual) ? 'on' : ''}">Mais</a></nav>
   </div>`;
 }
 
