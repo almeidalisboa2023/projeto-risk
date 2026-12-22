@@ -81,6 +81,21 @@ function modalDistribuir(itens, ate, depois, trocar = []) {
 const MATERIAS_FIXAS = ['Lei Orgânica de Minas Gerais'];
 const materiasConhecidas = () => [...new Set([...S.topicos.filter((t) => !t.fora_do_edital).map((t) => t.materia), ...S.sessoes.map((s) => s.materia), ...MATERIAS_FIXAS])].filter(Boolean).sort((a, b) => a.localeCompare(b, 'pt-BR'));
 
+let dper = 7;
+const DSEM = ['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb'];
+// Acerto por dia e por matéria no período (usa só as questões registradas)
+function desempenhoHTML(n) {
+  const h = hoje(), tp = new Map(S.topicos.map((t) => [t.id, t]));
+  const ini = iso(addDias(h, -n + 1)), L = S.logs.filter((l) => l.data >= ini && l.data <= iso(h));
+  const k = n <= 7 ? 7 : n <= 30 ? 15 : 13, t = n / k, cols = [];
+  for (let i = 0; i < k; i++) { const a = iso(addDias(h, -n + 1 + Math.round(i * t))), b = iso(addDias(h, -n + Math.round((i + 1) * t))); const x = L.filter((l) => l.data >= a && l.data <= b); const f = x.reduce((s, l) => s + (l.feitas || 0), 0), ac = x.reduce((s, l) => s + (l.acertos || 0), 0); cols.push({ d: parseISO(a), p: f ? Math.round((ac / f) * 100) : null }); }
+  const mats = new Map(); for (const l of L) { const m = tp.get(l.topico_id)?.materia || l.materia || 'Outros'; const a = mats.get(m) || [0, 0]; a[0] += l.feitas || 0; a[1] += l.acertos || 0; mats.set(m, a); }
+  const ml = [...mats].filter(([, a]) => a[0] > 0).sort((x, y) => y[1][0] - x[1][0]).slice(0, 8);
+  const barras = cols.some((c) => c.p != null) ? `<div class="dp-bars">${cols.map((c) => `<div class="dp-col"><span class="dp-v">${c.p == null ? '—' : c.p + '%'}</span><div class="dp-b">${c.p ? `<i style="height:${c.p}%"></i>` : ''}</div><span class="dp-d">${n <= 7 ? DSEM[c.d.getDay()] + ' ' + c.d.getDate() : ddmm(c.d)}</span></div>`).join('')}</div>` : '<p class="muted">Nenhuma questão registrada neste período.</p>';
+  return `<div class="dp-card"><h2>Acerto por dia</h2>${barras}</div>
+  <div class="dp-card"><h2>Por matéria</h2>${ml.length ? ml.map(([m, [f, a]]) => { const p = pct(a, f); return `<div class="dp-lin"><span>${esc(m)}</span><div class="dp-tr"><i style="width:${p}%"></i></div><b>${p}%</b><em>${f.toLocaleString('pt-BR')} q.</em></div>`; }).join('') : '<p class="muted">Registre questões para ver o desempenho por matéria.</p>'}</div>`;
+}
+
 export async function render(el) {
   clearInterval(tick);
   const [ini, fim, nome] = periodo();
@@ -94,7 +109,14 @@ export async function render(el) {
   const mats = materiasConhecidas();
   const dias = ini && fim ? Math.round((fim - ini) / 864e5) + 1 : null;
 
-  el.innerHTML = `<div class="mono up">Cronômetro e registro de tempo</div><h1>Horas de estudo</h1>
+  const totAll = S.sessoes.reduce((x, s) => x + s.minutos, 0), mesIni = iso(new Date(hoje().getFullYear(), hoje().getMonth(), 1));
+  const totMes = S.sessoes.filter((s) => s.data >= mesIni).reduce((x, s) => x + s.minutos, 0);
+  const MESES_ = ['janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho', 'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro'];
+  el.innerHTML = `<header class="dp-cab"><div><h1 class="pg-tit">Desempenho</h1><p class="muted">${fmtH(totAll)} de estudo no total · ${fmtH(totMes)} em ${MESES_[hoje().getMonth()]}</p></div>
+    <div class="dp-bt"><button class="btn sec" id="dpLancar">Lançar horas</button><button class="btn" id="dpCrono">Iniciar cronômetro</button></div></header>
+  <nav class="abas-pg dp-abas" id="dpAbas">${[7, 30, 90].map((n) => `<a href="#" data-n="${n}" class="${dper === n ? 'on' : ''}">${n} dias</a>`).join('')}</nav>
+  ${desempenhoHTML(dper)}
+  <h2 class="dp-sec">Horas e cronômetro</h2>
   <datalist id="dlmat">${mats.map((m) => `<option value="${esc(m)}">`).join('')}</datalist>
   <div class="grid g2">
     <div class="card"><h3>Cronômetro</h3>
@@ -126,6 +148,9 @@ export async function render(el) {
   </div>`;
 
   const $ = (s) => el.querySelector(s);
+  el.querySelectorAll('#dpAbas a').forEach((a) => (a.onclick = (e) => { e.preventDefault(); dper = Number(a.dataset.n); render(el); }));
+  $('#dpLancar').onclick = () => { $('#mMat').scrollIntoView({ behavior: 'smooth', block: 'center' }); $('#mMat').focus(); };
+  $('#dpCrono').onclick = () => { const x = $('#hIni') || $('#hParar'); const m = $('#hMat'); (m || x).scrollIntoView({ behavior: 'smooth', block: 'center' }); if (m) m.focus(); };
   el.querySelectorAll('#per [data-p]').forEach((b) => (b.onclick = () => { per = b.dataset.p; render(el); }));
   if ($('#pOk')) $('#pOk').onclick = () => { de = $('#pDe').value; ate = $('#pAte').value; render(el); };
   if (c) {

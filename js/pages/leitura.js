@@ -123,43 +123,37 @@ function doMeuEdital() {
 
 function quadro(el) {
   const L = lidos(), meu = doMeuEdital();
-  // Conteúdo programático em ordem alfabética (os tópicos de cada matéria seguem a ordem de estudo)
-  const ordem = [...visiveis()].sort((a, b) => a.nome.localeCompare(b.nome, 'pt-BR', { sensitivity: 'base' }));
-  const ultimaBusca = ler('risk-busca-lt', '');
-  el.innerHTML = `${faixaCurso()}<div class="mono up">Conteúdo programático</div><h1>Escolha a matéria</h1>
-  <p class="muted" style="margin-top:-6px">Textos completos, com quadros, exemplos, pegadinhas e questões no fim de cada tópico. ${isAdmin() ? 'Como administrador, você vê todas as matérias.' : 'Aqui aparecem as matérias do seu edital.'}</p>
-  <div class="lt-busca"><span><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg></span><input id="ltBusca" type="search" placeholder="Pesquise a matéria (ex.: Direito Penal, Trânsito, Português)" value="${esc(ultimaBusca)}" autocomplete="off" aria-label="Pesquisar matéria"></div>
-  <div class="st-legenda"><span><i class="st-bola verde"></i> Matéria completa</span><span><i class="st-bola vermelha"></i> Ainda em construção</span>${isAdmin() ? '<span><i class="st-bola amarela"></i> Precisa de atualização (só você vê)</span>' : ''}</div>
-  <div class="lt-filtros"><div class="lt-chips" id="ltChips">${[['todas', 'Todas'], ['and', 'Em andamento'], ['fim', 'Concluídas'], ['novo', 'Não iniciadas'], ['meu', 'No meu edital']].map(([k, t], i) => `<button type="button" data-f="${k}" class="${i ? '' : 'on'}">${t}</button>`).join('')}</div>
-    <label class="lt-ord">Ordenar<select id="ltOrd"><option value="az">A–Z</option><option value="prog">Maior progresso</option></select></label></div>
-  <div id="ltRes"></div>
-  ${ordem.length ? '' : '<div class="card"><b>Nenhuma matéria liberada ainda.</b><p class="muted">Assim que o seu curso ou edital for definido, as matérias aparecem aqui.</p></div>'}
-  <div class="lt-materias" id="ltMats">${ordem.map((m) => {
-    const feitos = m.assuntos.filter((a) => L.has(m.id + '/' + a.id)).length, p = Math.round((feitos / m.assuntos.length) * 100);
-    return `<a class="lt-mat" data-busca="${esc(norm(m.nome + ' ' + (m.apelidos || []).join(' ')))}" href="#/leitura?a=${m.id}/" style="--c:${m.cor}" data-p="${p}" data-meu="${meu.has(m.id) ? 1 : 0}" data-nome="${esc(m.nome)}">
-      ${imagemDe(m.id) ? `<img class="lt-mat-img" src="${imagemDe(m.id)}" alt="" loading="lazy">` : `<span class="lt-mat-img lt-mat-ico">${m.ico}</span>`}
-      <span class="lt-mat-ic" aria-hidden="true">${m.ico || ''}</span>
-      <div class="lt-mat-txt"><b>${esc(m.nome)}</b>
-      <small>${m.assuntos.length} tópicos · ${feitos} lidos${p ? ` · ${p}%` : ''}</small>
-      <div class="lt-mat-bar"><div style="width:${p}%"></div></div></div>
-      <span class="lt-mat-go" aria-hidden="true">→</span>
-      <span class="st-bolas">${bolas(m)}</span>
-      ${meu.has(m.id) ? '<span class="lt-mat-tag">No seu edital</span>' : ''}${SEM_PDF.has(m.id) ? '' : `<button class="lt-ap-card" type="button" data-apostila="${m.id}" title="Apostila completa da matéria em PDF">⤓ Apostila</button>`}</a>`;
-  }).join('')}</div>`;
-  const inp = el.querySelector('#ltBusca'), res = el.querySelector('#ltRes');
-  let timer = 0, filtro = 'todas';
-  const passa = (c) => { const p = Number(c.dataset.p); return filtro === 'todas' || (filtro === 'and' && p > 0 && p < 100) || (filtro === 'fim' && p >= 100) || (filtro === 'novo' && p === 0) || (filtro === 'meu' && c.dataset.meu === '1'); };
-  el.querySelectorAll('#ltChips button').forEach((b) => (b.onclick = () => { filtro = b.dataset.f; el.querySelectorAll('#ltChips button').forEach((x) => x.classList.toggle('on', x === b)); busca(); }));
-  el.querySelector('#ltOrd').onchange = (e) => { const box = el.querySelector('#ltMats'); const L2 = [...box.children]; L2.sort((a, b) => e.target.value === 'prog' ? Number(b.dataset.p) - Number(a.dataset.p) || a.dataset.nome.localeCompare(b.dataset.nome, 'pt-BR') : a.dataset.nome.localeCompare(b.dataset.nome, 'pt-BR', { sensitivity: 'base' })); L2.forEach((c) => box.appendChild(c)); };
-  const busca = () => {
+  const ordem = [...visiveis()].sort((x, y) => x.nome.localeCompare(y.nome, 'pt-BR', { sensitivity: 'base' }));
+  if (!ordem.length) { el.innerHTML = `<h1 class="pg-tit">Conteúdo</h1><div class="card"><b>Nenhuma matéria liberada ainda.</b><p class="muted">Assim que o seu curso ou edital for definido, as matérias aparecem aqui.</p></div>`; return; }
+  let sel = ler('risk-mat-sel', '');
+  if (!ordem.some((m) => m.id === sel)) sel = (ordem.find((m) => meu.has(m.id)) || ordem[0]).id;
+  const nq = (a) => (a.quiz ? a.quiz.length : a._q || 0);
+  const linha = (m, a) => {
+    const lido = L.has(m.id + '/' + a.id), n = nq(a);
+    return `<div class="ct-it"><div><b>${esc(a.titulo)}</b><span>${lido ? 'Lido' : 'Não lido'}${n ? ` · ${n} questões` : ''}${SEM_PDF.has(m.id) ? '' : ''}</span></div>
+      <div class="ct-bt"><a class="btn sec" href="#/leitura?a=${m.id}/${a.id}">Ler</a><a class="btn sec" href="#/questoes?m=${m.id}&a=${a.id}">Questões</a></div></div>`;
+  };
+  el.innerHTML = `<header class="ct-cab"><div><h1 class="pg-tit">Conteúdo</h1><p class="muted">Leia o tópico e resolva as questões em seguida</p></div>
+    <input type="search" id="ltBusca" placeholder="Buscar tópico" value="${esc(ler('risk-busca-lt', ''))}" aria-label="Buscar tópico"></header>
+  <div class="ct-grade"><nav class="ct-mats" id="ctMats">${ordem.map((m) => `<button type="button" data-m="${m.id}" class="${m.id === sel ? 'on' : ''}"><span>${esc(m.nome)}</span>${meu.has(m.id) ? '<i title="No seu edital"></i>' : ''}</button>`).join('')}</nav>
+    <section class="ct-painel" id="ctPainel"></section></div>`;
+  const painel = el.querySelector('#ctPainel'), inp = el.querySelector('#ltBusca');
+  const mostra = () => {
     const termo = norm(inp.value.trim());
     gravar('risk-busca-lt', inp.value.trim());
-    el.querySelectorAll('.lt-mat').forEach((c) => (c.style.display = (!termo || c.dataset.busca.includes(termo)) && passa(c) ? '' : 'none'));
-    res.innerHTML = termo && ![...el.querySelectorAll('.lt-mat')].some((c) => c.style.display !== 'none') ? '<div class="card muted">Nenhuma matéria com esse nome.</div>' : '';
+    if (termo) {
+      const r = buscar(ordem, termo);
+      painel.innerHTML = `<h2>Resultados para “${esc(inp.value.trim())}”</h2>${r.length ? r.map(({ m, a }) => `<div class="ct-it"><div><b>${esc(a.titulo)}</b><span>${esc(m.nome)}</span></div><div class="ct-bt"><a class="btn sec" href="#/leitura?a=${m.id}/${a.id}">Ler</a><a class="btn sec" href="#/questoes?m=${m.id}&a=${a.id}">Questões</a></div></div>`).join('') : '<p class="muted">Nenhum tópico encontrado.</p>'}`;
+      return;
+    }
+    const m = ordem.find((x) => x.id === sel), feitos = m.assuntos.filter((a) => L.has(m.id + '/' + a.id)).length;
+    painel.innerHTML = `<div class="ct-ph"><h2>${esc(m.nome)}</h2><div class="ct-ac"><span class="muted">${feitos} de ${m.assuntos.length} lidos</span>${SEM_PDF.has(m.id) ? '' : `<button class="btn sec mini" type="button" id="ctApostila">Apostila em PDF</button>`}<span class="st-bolas">${bolas(m)}</span></div></div>
+      ${m.assuntos.map((a) => linha(m, a)).join('')}`;
+    painel.querySelector('#ctApostila')?.addEventListener('click', () => pedirApostila(m));
   };
-  inp.oninput = () => { clearTimeout(timer); timer = setTimeout(busca, 180); };
-  el.querySelectorAll('[data-apostila]').forEach((b) => (b.onclick = (e) => { e.preventDefault(); e.stopPropagation(); const m = visiveis().find((x) => x.id === b.dataset.apostila); if (m) pedirApostila(m); }));
-  if (ultimaBusca) busca();
+  el.querySelectorAll('#ctMats button').forEach((b) => (b.onclick = () => { sel = b.dataset.m; gravar('risk-mat-sel', sel); inp.value = ''; el.querySelectorAll('#ctMats button').forEach((x) => x.classList.toggle('on', x === b)); mostra(); }));
+  let timer = 0; inp.oninput = () => { clearTimeout(timer); timer = setTimeout(mostra, 180); };
+  mostra();
 }
 
 // Procura no título, nas palavras-chave e no texto de cada tópico. Título pesa mais que o texto.

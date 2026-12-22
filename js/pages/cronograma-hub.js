@@ -14,8 +14,8 @@ import { modal } from '../ui.js';
 import * as edital from './edital.js';
 import { provaHTML, ligarProva } from './prova-data.js';
 
-const ABAS = [['cronograma', 'Cronograma'], ['revisoes', 'Revisões'], ['historico', 'Histórico'], ['calendario', 'Calendário'], ['edital', 'Edital']];
-let aba = 'cronograma', semOff = 0, mesSel = null, diaCal = null, per = '7', fonte = '', disc = '', tipo = '';
+const ABAS = [['semana', 'Semana'], ['cronograma', 'Hoje'], ['revisoes', 'Revisões'], ['historico', 'Histórico'], ['calendario', 'Calendário'], ['edital', 'Edital']];
+let aba = 'semana', semOff = 0, mesSel = null, diaCal = null, per = '7', fonte = '', disc = '', tipo = '';
 
 const dtar = (t) => iso(dataTarefa(t));
 const tituloBloco = (t) => { const p = (t.topico.match(/\(parte [^)]+\)/) || [''])[0]; const n = t.topico.replace(/^[\d.\/\-]+\s+/, ''); return n + (p && !n.includes(p) ? ' ' + p : ''); };
@@ -51,7 +51,8 @@ function desenhar(el) {
   ligarProva(el);
   el.querySelectorAll('[data-aba]').forEach((b) => (b.onclick = () => { aba = b.dataset.aba; desenhar(el); }));
   const c = el.querySelector('#crhCorpo');
-  if (aba === 'cronograma') abaCrono(c, () => desenhar(el));
+  if (aba === 'semana') abaSemana(c, () => desenhar(el));
+  else if (aba === 'cronograma') abaCrono(c, () => desenhar(el));
   else if (aba === 'revisoes') abaRev(c, () => desenhar(el));
   else if (aba === 'historico') abaHist(c, () => desenhar(el));
   else if (aba === 'calendario') abaCal(c, () => desenhar(el));
@@ -276,4 +277,30 @@ function reorganizar3(redesenhar) {
       };
     },
   });
+}
+
+
+// ---------- Semana: 7 colunas com os blocos de cada dia ----------
+const DIA_C = ['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb'];
+function abaSemana(c, redesenhar) {
+  const h = hoje(), seg = addDias(segundaDa(h), 7 * semOff), fim = addDias(seg, 6);
+  const dias = Array.from({ length: 7 }, (_, i) => addDias(seg, i));
+  const min = (d) => S.sessoes.filter((x) => x.data === iso(d)).reduce((n, x) => n + (x.minutos || 0), 0);
+  const fmt = (m) => `${Math.floor(m / 60)}h${String(m % 60).padStart(2, '0')}`;
+  const totSem = dias.reduce((n, d) => n + min(d), 0);
+  const atr = S.tarefas.filter((t) => !t.concluido && dtar(t) < iso(h)).length;
+  const MES = ['janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho', 'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro'];
+  const rotulo = seg.getMonth() === fim.getMonth() ? `${seg.getDate()} a ${fim.getDate()} de ${MES[fim.getMonth()]}` : `${seg.getDate()} de ${MES[seg.getMonth()]} a ${fim.getDate()} de ${MES[fim.getMonth()]}`;
+  c.innerHTML = `<div class="sm-topo"><p class="muted">Semana de ${rotulo} · ${totSem ? fmt(totSem) + ' estudadas' : 'sem estudo registrado'}</p>
+      <div class="sm-bt"><button class="btn sec" id="smA">Semana anterior</button>${semOff ? '<button class="btn sec" id="smH">Esta semana</button>' : ''}<button class="btn sec" id="smP">Próxima</button><a class="btn" href="#/calendario?vista=dia">Adicionar bloco</a></div></div>
+    ${atr ? `<div class="in-aviso" style="margin-bottom:20px"><span><b>${atr} ${atr === 1 ? 'bloco atrasado' : 'blocos atrasados'}.</b> Distribua nos próximos dias com um clique.</span><button class="btn sec" id="smC">Corrigir atrasos</button></div>` : ''}
+    <div class="sm-grade">${dias.map((d) => {
+      const bl = S.tarefas.filter((t) => dtar(t) === iso(d)), m = min(d), ehHoje = iso(d) === iso(h);
+      return `<div class="sm-dia ${ehHoje ? 'hoje' : ''}"><b>${DIA_C[d.getDay()]} ${d.getDate()}</b><small>${m ? fmt(m) + ' estudado' : 'sem registro'}</small>
+        ${bl.length ? bl.map((t) => { const r = acharLeitura(t.materia, t.topico); return `<a class="sm-bl ${t.concluido ? 'feito' : dtar(t) < iso(h) ? 'atras' : ''}" href="${r?.a ? `#/leitura?a=${r.mat.id}/${r.a.id}` : '#/calendario?vista=dia'}"><b>${esc(t.materia)}</b><span>${esc(tituloBloco(t))}</span></a>`; }).join('') : '<div class="sm-vz">Sem blocos</div>'}</div>`;
+    }).join('')}</div>`;
+  c.querySelector('#smA').onclick = () => { semOff--; redesenhar(); };
+  c.querySelector('#smP').onclick = () => { semOff++; redesenhar(); };
+  const hh = c.querySelector('#smH'); if (hh) hh.onclick = () => { semOff = 0; redesenhar(); };
+  const cc = c.querySelector('#smC'); if (cc) cc.onclick = async () => { const r = await import('./replanejar.js'); r.corrigirAtrasos(redesenhar); };
 }
