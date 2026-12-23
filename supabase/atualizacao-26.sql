@@ -3,7 +3,7 @@
 --
 -- O que muda:
 --  • O administrador cria pastas (uma por curso) com imagem de capa e envia quantos simulados em PDF quiser.
---  • Cada pasta pertence a um curso: o aluno aprovado vê só as pastas do curso dele, e pode abrir ou baixar.
+--  • Cada pasta tem um curso só para organizar: todo aluno aprovado vê e baixa qualquer simulado, e pode abrir ou baixar.
 --  • Os PDFs e as capas ficam num espaço privado (bucket "simulados").
 
 create table if not exists public.sim_pastas (
@@ -28,7 +28,7 @@ alter table public.sim_pastas enable row level security;
 alter table public.sim_arquivos enable row level security;
 
 drop policy if exists "sim_pastas le" on public.sim_pastas;
-create policy "sim_pastas le" on public.sim_pastas for select using (public.is_admin() or (public.meu_status() = 'aprovado' and (curso is null or curso = public.meu_curso())));
+create policy "sim_pastas le" on public.sim_pastas for select using (public.is_admin() or public.meu_status() = 'aprovado');
 drop policy if exists "sim_pastas admin" on public.sim_pastas;
 create policy "sim_pastas admin" on public.sim_pastas for all using (public.is_admin()) with check (public.is_admin());
 drop policy if exists "sim_arquivos le" on public.sim_arquivos;

@@ -4,7 +4,7 @@ import { db, storage } from '../backend.js';
 import { esc } from '../util.js';
 import { toast, loading } from '../ui.js';
 import { carregaPdfJs } from '../pdf-questoes.js';
-import { CURSOS, cursoInfo, meuCurso } from '../cursos.js';
+import { CURSOS, cursoInfo } from '../cursos.js';
 
 const B = 'simulados';
 const tam = (b) => (b > 1048576 ? (b / 1048576).toFixed(1) + ' MB' : Math.max(1, Math.round(b / 1024)) + ' KB');
@@ -40,18 +40,18 @@ export async function render(el, q) {
 
 // ---------- Pastas ----------
 async function lista(el, pastas0, arqs, filtro = '') {
-  const adm = isAdmin(), meu = meuCurso()?.id;
-  const pastas = adm ? pastas0.filter((p) => !filtro || p.curso === filtro) : pastas0.filter((p) => !p.curso || p.curso === meu);
-  el.innerHTML = `<div class="row"><h1 style="margin:0">Simulados${!adm && meuCurso() ? ' · ' + esc(meuCurso().curto) : ''}</h1><span class="sp"></span>${adm ? '<button class="btn mini" id="spNova">+ Nova pasta</button>' : ''}</div>
-    ${adm ? `<div class="row" style="margin-top:10px"><select id="spFil"><option value="">Todos os cursos</option>${CURSOS.map((c) => `<option value="${c.id}" ${c.id === filtro ? 'selected' : ''}>${esc(c.curto)}</option>`).join('')}</select></div>` : ''}
+  const adm = isAdmin();
+  const pastas = pastas0.filter((p) => !filtro || p.curso === filtro); // todos os alunos veem todas as pastas; o curso só organiza
+  el.innerHTML = `<div class="row"><h1 style="margin:0">Simulados</h1><span class="sp"></span>${adm ? '<button class="btn mini" id="spNova">+ Nova pasta</button>' : ''}</div>
+    ${`<div class="row" style="margin-top:10px"><select id="spFil"><option value="">Todos os cursos</option>${CURSOS.map((c) => `<option value="${c.id}" ${c.id === filtro ? 'selected' : ''}>${esc(c.curto)}</option>`).join('')}</select></div>`}
     <div id="spForm"></div>
     ${pastas.length ? `<div class="sp-grade">${pastas.map((p) => `<div class="sp-pasta"><a class="sp-capa" href="#/simulados?p=${p.id}" data-capa="${esc(p.capa || '')}"><span class="sp-ini">${esc(p.nome.slice(0, 2).toUpperCase())}</span></a>
       <div class="sp-info"><a href="#/simulados?p=${p.id}"><b>${esc(p.nome)}</b></a><small>${p.curso ? esc(cursoInfo(p.curso)?.curto || p.curso) + ' · ' : ''}${arqs.filter((x) => x.pasta_id === p.id).length} simulado(s)</small>
       ${adm ? `<div class="row" style="gap:6px;margin-top:8px"><button class="btn sec mini" data-ed="${p.id}">Editar</button><button class="btn sec mini" data-rm="${p.id}">Excluir</button></div>` : ''}</div></div>`).join('')}</div>`
       : `<div class="card"><p class="muted" style="margin:0">${adm ? 'Nenhuma pasta ainda. Clique em “Nova pasta” para criar a primeira.' : 'Os simulados aparecem aqui assim que forem disponibilizados.'}</p></div>`}`;
   el.querySelectorAll('[data-capa]').forEach(async (a) => { const u = await capaUrl(a.dataset.capa); if (u) { a.style.backgroundImage = `url(${u})`; a.classList.add('tem'); } });
-  if (!adm) return;
   el.querySelector('#spFil').onchange = (e) => lista(el, pastas0, arqs, e.target.value);
+  if (!adm) return;
   el.querySelector('#spNova').onclick = () => { formPasta(el, null, () => render(el), filtro); el.querySelector('#spForm').scrollIntoView({ behavior: 'smooth' }); };
   el.querySelectorAll('[data-ed]').forEach((b) => (b.onclick = () => { formPasta(el, pastas.find((x) => x.id === b.dataset.ed), () => render(el)); el.querySelector('#spForm').scrollIntoView({ behavior: 'smooth' }); }));
   el.querySelectorAll('[data-rm]').forEach((b) => (b.onclick = async () => {
