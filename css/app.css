@@ -3223,3 +3223,10 @@ input, select, textarea { font-size: 16px; }
 .sp-info small { color: var(--txt2); }
 .sp-arq { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin: 0 0 10px; }
 .sp-an { display: flex; flex-direction: column; gap: 2px; min-width: 0; flex: 1; }
+
+.sp-arq { flex-direction: column; align-items: stretch; gap: 12px; }
+.sp-arq .sp-an { flex: none; width: 100%; }
+.sp-arq .sp-an b { overflow-wrap: anywhere; line-height: 1.35; }
+.sp-arq > .row { width: 100%; }
+#spL { margin-top: 12px; }
+@media (max-width: 760px) { .inf a { font-size: 10.5px; padding-left: 0; padding-right: 0; letter-spacing: -0.1px; } }
