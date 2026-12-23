@@ -26,7 +26,7 @@ export function semanaIso(d = new Date()) {
 // ---------- matérias com questões ----------
 export function materiasComQuestoes() {
   const out = [];
-  for (const m of visiveis()) {
+  for (const m of comEdicoes(comConteudos(MATERIAS_TODAS))) { // mesmo banco da tela Questões: todas as matérias
     const n = (m.assuntos || []).reduce((s, a) => s + (a.quiz ? a.quiz.length : a._q || 0), 0);
     if (n > 0) out.push({ id: m.id, nome: m.nome, n });
   }
@@ -50,7 +50,13 @@ async function historicoRespostas() {
 }
 
 // ---------- geração ----------
-export async function gerar({ mats, n, tipo = 'me', novas = true, salt = 0 }, avisa = () => {}) {
+export const MAX_POR_MATERIA = 10;
+export async function gerar({ cotas, tipo = 'me', situacao = 'prioriza', banca = '', salt = 0 }, avisa = () => {}) {
+  const cota = new Map(Object.entries(cotas).map(([id, v]) => [id, Math.max(0, Math.min(MAX_POR_MATERIA, Math.floor(Number(v) || 0)))]).filter(([, v]) => v > 0));
+  const mats = [...cota.keys()], n = [...cota.values()].reduce((a, b) => a + b, 0);
+  if (!n) throw new Error('Escolha pelo menos uma questão.');
+  const novas = situacao !== 'todas';
+  const { origem } = await import('./pages/questoes.js');
   const falta = mats.filter((id) => !materiaCarregada(id));
   let feitas = 0;
   await Promise.all(falta.map((id) => carregarMateria(id).catch(() => null).then(() => { feitas++; avisa(`Carregando as matérias… ${Math.round((100 * feitas) / falta.length)}%`); })));
@@ -59,7 +65,7 @@ export async function gerar({ mats, n, tipo = 'me', novas = true, salt = 0 }, av
   const semana = semanaIso(), ano = new Date().getFullYear();
   const r = rng(`${ano}-${semana}|${uid()}|${salt}|${mats.join(',')}|${tipo}`);
   const base = comEdicoes(comConteudos(MATERIAS_TODAS)).filter((m) => mats.includes(m.id));
-  const quer = (q) => (tipo === 'me' ? !!q.alts : tipo === 'ce' ? !q.alts : true);
+  const quer = (q) => (tipo === 'me' ? !!q.alts : tipo === 'ce' ? !q.alts : true) && (!banca || origem(q.o).banca === banca);
   const vistos = new Set();
   // reservatório por matéria, intercalando os assuntos (variedade) e deixando por último as que já foram resolvidas
   const pool = new Map();
@@ -77,7 +83,7 @@ export async function gerar({ mats, n, tipo = 'me', novas = true, salt = 0 }, av
     pool.set(m.id, { m, porAss: sorteia(porAss, r) });
   }
   // próxima questão da matéria: tipo pedido e ainda não resolvida primeiro; depois o tipo pedido; assuntos em rodízio
-  const passos = [(x) => x.ok && x.nova, (x) => x.ok];
+  const passos = situacao === 'novas' ? [(x) => x.ok && x.nova] : [(x) => x.ok && x.nova, (x) => x.ok];
   const proxima = (id) => {
     const p = pool.get(id);
     for (const ps of passos) {
@@ -88,26 +94,13 @@ export async function gerar({ mats, n, tipo = 'me', novas = true, salt = 0 }, av
     }
     return null;
   };
-  const quota = new Map(mats.map((id) => [id, Math.floor(n / mats.length)]));
-  const sobra = sorteia(mats, r);
-  for (let i = 0; i < n % mats.length; i++) quota.set(sobra[i], quota.get(sobra[i]) + 1);
+  const quota = cota;
   const escolhidas = new Map(mats.map((id) => [id, []]));
   let misturou = false, total = 0;
   for (const id of mats) {
     while (escolhidas.get(id).length < quota.get(id)) { const it = proxima(id); if (!it) break; escolhidas.get(id).push(it); total++; }
   }
-  // quem não completou a cota cede a vaga às outras matérias
-  for (let achou = true; total < n && achou;) {
-    achou = false;
-    for (const id of mats) { if (total >= n) break; const it = proxima(id); if (it) { escolhidas.get(id).push(it); total++; achou = true; } }
-  }
-  if (total < n && tipo !== 'misto') { // ainda falta: aceita o outro tipo
-    for (const id of mats) {
-      const p = pool.get(id);
-      for (const l of p.porAss) while (l.length && total < n) { escolhidas.get(id).push(l.shift()); total++; misturou = true; }
-    }
-  }
-  if (!total) throw new Error('Não há questões com essas opções. Tente outras matérias ou o tipo "Misto".');
+  if (!total) throw new Error('Não há questões com esses filtros. Tente outro tipo, banca ou situação.');
   // monta o caderno: um bloco por matéria (ou por assunto, se for uma matéria só)
   const itens = [], blocos = [];
   const umaMateria = mats.length === 1;
