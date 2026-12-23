@@ -1,0 +1,396 @@
+import { auth, db, MODO_DEMO } from './backend.js';
+import { S, carregarTudo, trocarEdital, isAdmin, visaoAluno } from './state.js';
+import { esc } from './util.js';
+import { toast, loading } from './ui.js';
+import { flutuante, atualizaTitulo } from './crono.js';
+import { CURSOS, cursoInfo, entrarVisao, sairVisao, BANCAS, meuCurso } from './cursos.js';
+import { situacao, acessoVencido, fmtData, diasRestantes, AVISO_DIAS } from './acesso.js';
+import { TERMOS_VERSAO } from './privacidade.js';
+import { rodapeLegal } from './fornecedor.js';
+import { temaAtual } from './temas.js';
+import { faiscas, inclinar, logo3D } from './intro.js';
+import { fundoDoCurso, resolverFundo } from './fundos.js';
+
+
+// Ícones do menu: traço fino, todos no mesmo estilo (herdam a cor do texto)
+const svg = (d) => `<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
+const IC = {
+  painel: svg('<rect x="3" y="3" width="7.5" height="9" rx="1.8"/><rect x="13.5" y="3" width="7.5" height="5.5" rx="1.8"/><rect x="13.5" y="12" width="7.5" height="9" rx="1.8"/><rect x="3" y="15.5" width="7.5" height="5.5" rx="1.8"/>'),
+  calendario: svg('<rect x="3" y="5" width="18" height="16" rx="2.5"/><path d="M3 10h18M8 3v4M16 3v4"/>'),
+  horas: svg('<path d="M4 19V9M10 19V5M16 19v-7M21 19H3"/>'),
+  cronometro: svg('<circle cx="12" cy="13.5" r="7.5"/><path d="M12 9.5v4l2.5 1.5M9.5 2.5h5M12 2.5v3"/>'),
+  registrar: svg('<path d="M4 20h4.2L19.4 8.8a2.2 2.2 0 0 0-3.1-3.1L5.1 16.9z"/><path d="M14.5 7.5l3 3"/>'),
+  questoes: svg('<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4.6"/><circle cx="12" cy="12" r="1" fill="currentColor"/>'),
+  caderno: svg('<path d="M6 3h11a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6z"/><path d="M9.5 3v18M13 8.5h3.5M13 12.5h3.5"/>'),
+  'tabela-verdade': svg('<rect x="3" y="3" width="18" height="18" rx="2.5"/><path d="M3 9h18M3 15h18M9 3v18M15 3v18"/>'),
+  leitura: svg('<path d="M3 5.8c2.6-1.1 5.6-.9 9 1 3.4-1.9 6.4-2.1 9-1V19c-2.6-1.1-5.6-.9-9 1-3.4-1.9-6.4-2.1-9-1z"/><path d="M12 6.8V20"/>'),
+  redacao: svg('<path d="M14 3H6.5A1.5 1.5 0 0 0 5 4.5v15A1.5 1.5 0 0 0 6.5 21h11a1.5 1.5 0 0 0 1.5-1.5V8z"/><path d="M14 3v5h5M8.5 13h7M8.5 17h4.5"/>'),
+  apostilas: svg('<path d="M12 3L3.5 7 12 11l8.5-4z"/><path d="M3.5 12L12 16l8.5-4M3.5 17L12 21l8.5-4"/>'),
+  materiais: svg('<path d="M3 7.5A2.5 2.5 0 0 1 5.5 5H9l2 2.2h7.5A2.5 2.5 0 0 1 21 9.7v8.8a2.5 2.5 0 0 1-2.5 2.5h-13A2.5 2.5 0 0 1 3 18.5z"/>'),
+  simulados: svg('<rect x="5.5" y="4" width="13" height="17" rx="2.2"/><path d="M9.5 2.8h5v3h-5zM9 13.2l2.2 2.3L15.5 11"/>'),
+  edital: svg('<path d="M8.5 6H21M8.5 12H21M8.5 18H21"/><circle cx="4" cy="6" r=".9" fill="currentColor"/><circle cx="4" cy="12" r=".9" fill="currentColor"/><circle cx="4" cy="18" r=".9" fill="currentColor"/>'),
+  perfil: svg('<circle cx="12" cy="8" r="4"/><path d="M4 21c.6-4 4-6 8-6s7.4 2 8 6"/>'),
+  admin: svg('<path d="M12 3l8 3v5.5c0 4.7-3.3 8.1-8 9.5-4.7-1.4-8-4.8-8-9.5V6z"/><path d="M9 12l2.2 2.2L15.5 10"/>'),
+  tema: svg('<circle cx="12" cy="12" r="8.5"/><path d="M12 3.5a8.5 8.5 0 0 1 0 17z" fill="currentColor" stroke="none"/>'),
+  sair: svg('<path d="M9 4H6a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h3M16 8l4 4-4 4M20 12H9"/>'),
+  menu: svg('<path d="M4 7h16M4 12h16M4 17h16"/>'),
+};
+const PAGINAS = {
+  painel: ['Painel', IC['painel'], () => import('./pages/painel.js')],
+  calendario: ['Cronograma', IC['calendario'], () => import('./pages/cronograma-hub.js')],
+  horas: ['Horas de estudo', IC['horas'], () => import('./pages/horas.js')],
+  cronometro: ['Cronômetro', IC['cronometro'], () => import('./pages/cronometro.js')],
+  registrar: ['Registrar questões', IC['registrar'], () => import('./pages/registrar.js')],
+  questoes: ['Questões', IC['questoes'], () => import('./pages/questoes.js')],
+  caderno: ['Caderno de erros', IC['caderno'], () => import('./pages/caderno.js')],
+  'tabela-verdade': ['Tabela-verdade', IC['tabela-verdade'], () => import('./pages/tabela-verdade.js')],
+  leitura: ['Conteúdo programático', IC['leitura'], () => import('./pages/leitura.js')],
+  redacao: ['Treino de redação', IC['redacao'], () => import('./pages/redacao-treino.js')],
+  apostilas: ['Apostilas', IC['apostilas'], () => import('./pages/apostilas.js')],
+  materiais: ['Materiais', IC['materiais'], () => import('./pages/materiais.js')],
+  simulados: ['Simulados', IC['simulados'], () => import('./pages/provas.js')],
+  'simulado-sem': ['Simulado semanal', IC['simulados'], () => import('./pages/simulado-sem.js')],
+  'simulado-treino': ['Simulado', IC['simulados'], () => import('./pages/simulados.js')],
+  'simulados-pdf': ['Simulados em PDF', IC['simulados'], () => import('./pages/simulados-pdf.js')],
+  edital: ['Edital', IC['edital'], () => import('./pages/edital.js')],
+  perfil: ['Perfil', IC['perfil'], () => import('./pages/perfil.js')],
+  admin: ['Administrador', IC['admin'], () => import('./pages/admin.js')],
+};
+// Páginas que existem, mas não aparecem no menu (abertas por links de dentro do app)
+const OCULTAS = new Set(['tabela-verdade']);
+const root = document.getElementById('app');
+
+export function tema() { return document.documentElement.dataset.theme || 'dark'; } // padrão da marca: escuro
+export function alternaTema() {
+  const novo = tema() === 'dark' ? 'light' : 'dark';
+  document.documentElement.dataset.theme = novo;
+  try { localStorage.setItem('risk-tema', novo); } catch {}
+  return novo;
+}
+
+async function iniciar() {
+  const tipo = auth.fromUrlHash();
+  const u = await auth.loadUser();
+  if (!u) return deslogado();
+  S.user = u;
+  if (tipo === 'recovery') return telaNovaSenha();
+  // Compra feita na Hotmart com o mesmo e-mail: libera o acesso na hora
+  try { if (!MODO_DEMO) { const n = await db.rpc('verificar_minha_compra'); if (Number(n) > 0) toast('Pagamento reconhecido! Seu acesso foi liberado.'); } } catch {}
+  try { await carregarTudo(); } catch (e) { root.innerHTML = `<div class="login"><div class="card"><h2>Não foi possível carregar</h2><p>${esc(e.message)}</p><button class="btn" id="tentaDeNovo">Tentar de novo</button></div></div>`; root.querySelector('#tentaDeNovo').onclick = () => location.reload(); return; }
+  if (S.profile.bloqueado) return telaAviso('Acesso bloqueado', 'Fale com o administrador do Projeto R.I.S.K.', false, false, true);
+  // Todo aluno informa WhatsApp e dados uma vez (inclusive quem já entrou liberado pela compra)
+  if (S.profile.role !== 'admin' && !S.profile.dados_ok_em && S.profile.status !== 'recusado') return telaCadastroCurso();
+  if (S.profile.role !== 'admin' && !S.profile.termos_aceitos_em && S.profile.status !== 'recusado' && !MODO_DEMO) return telaAceite();
+  if (S.profile.role !== 'admin' && S.profile.status === 'pendente') {
+    const c = cursoInfo(S.profile.curso_solicitado);
+    return telaAviso('Cadastro em análise', `Olá, ${esc((S.profile.nome || '').split(' ')[0] || 'tudo bem')}! Recebemos o seu cadastro (${esc(S.user.email)})${c ? ` para o curso <b>${esc(c.nome)}</b>` : ''}. Se você comprou pela Hotmart com este e-mail, o acesso é liberado sozinho assim que o pagamento for confirmado (Pix e cartão em minutos; boleto em até 3 dias úteis). Caso contrário, o administrador confere os seus dados e libera. Clique em “Verificar de novo” depois de pagar.`, true, true, true);
+  }
+  if (acessoVencido(S.profile)) return telaAviso('Seu acesso venceu', `O seu acesso venceu em <b>${fmtData(S.profile.acesso_ate)}</b>. O seu histórico continua guardado: renovando, você volta de onde parou. Depois de pagar a renovação com este e-mail (${esc(S.user.email)}), clique em “Verificar de novo”.`, true, false, true);
+  if (S.profile.role !== 'admin' && S.profile.status === 'recusado') return telaAviso('Cadastro não aprovado', 'O seu cadastro não foi aprovado pelo administrador. Se acha que foi um engano, entre em contato.');
+  window.addEventListener('hashchange', rota);
+  window.addEventListener('risk-crono', () => { if (/calendario|painel|horas|cronometro/.test(location.hash) || !location.hash) rota(); });
+  rota();
+  import('./pages/vitrine.js').then((v) => v.retomarCompra()).catch(() => {});
+}
+
+// Faixa do modo aluno (só o administrador vê)
+function faixaVisao(v) {
+  return `<div class="faixa-visao"><b>Modo aluno</b>: você está vendo o app como um aluno do curso
+    <select id="visCurso" aria-label="Curso">${CURSOS.map((c) => `<option value="${c.id}" ${c.id === v.curso ? 'selected' : ''}>${esc(c.curto)}</option>`).join('')}</select>
+    banca <select id="visBanca" aria-label="Banca"><option value="">não definida</option>${Object.entries(BANCAS).map(([k, b]) => `<option value="${k}" ${k === v.banca ? 'selected' : ''}>${esc(b.nome)}</option>`).join('')}</select>
+    <button class="btn mini" id="visSair">Sair do modo aluno</button>
+    <small class="faixa-obs">Aluno novo de teste: começa sem cronograma. O que você fizer aqui não é salvo e some ao sair.</small></div>`;
+}
+
+// Aviso no topo para o aluno com acesso perto de vencer
+function faixaVencimento() {
+  const p = S.profile; if (!p || p.role === 'admin') return '';
+  const d = diasRestantes(p);
+  if (d === null || d < 0 || d > AVISO_DIAS) return '';
+  return `<div class="faixa-venc">Seu acesso ${d === 0 ? 'vence <b>hoje</b>' : `vence em <b>${d} dia${d === 1 ? '' : 's'}</b> (${fmtData(p.acesso_ate)})`}. Renove com o mesmo e-mail para continuar.</div>`;
+}
+
+// Menu: 6 itens. Cada item abre um grupo de telas, que aparecem como abas no topo da página.
+const GRUPOS = [
+  { id: 'painel', nome: 'Início', abas: [['painel', 'Início']] },
+  { id: 'calendario', nome: 'Cronograma', abas: [['calendario', 'Cronograma']] },
+  { id: 'questoes', nome: 'Questões', abas: [['questoes', 'Resolver'], ['caderno', 'Caderno de erros'], ['registrar', 'Registrar questões']], extra: ['tabela-verdade'] },
+  { id: 'leitura', nome: 'Conteúdo', abas: [['leitura', 'Tópicos'], ['apostilas', 'Apostilas'], ['materiais', 'Materiais'], ['edital', 'Edital']] },
+  { id: 'horas', nome: 'Desempenho', abas: [['horas', 'Desempenho']] },
+  { id: 'cronometro', nome: 'Cronômetro', abas: [['cronometro', 'Cronômetro']] },
+  { id: 'simulados', nome: 'Simulados e redação', abas: [['simulados', 'Simulados'], ['simulados-pdf', 'Simulados em PDF'], ['redacao', 'Redação']], extra: ['simulado-treino', 'simulado-sem'] },
+];
+const grupoDe = (k) => GRUPOS.find((g) => g.abas.some(([x]) => x === k) || (g.extra || []).includes(k)) || GRUPOS[0];
+
+const RI = {
+  adm: svg('<path d="M12 3l7 3v5c0 4.5-3 8-7 10-4-2-7-5.5-7-10V6z"/>'),
+  perfil: svg('<circle cx="12" cy="8" r="3.6"/><path d="M5 20c.8-3.6 3.6-5.4 7-5.4s6.2 1.8 7 5.4"/>'),
+  tema: svg('<path d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/>'),
+  sair: svg('<path d="M10 4H5.5A1.5 1.5 0 0 0 4 5.5v13A1.5 1.5 0 0 0 5.5 20H10M15 8l4 4-4 4M19 12H9"/>'),
+};
+
+function layout(atual) {
+  const ativos = S.editais.filter((e) => e.ativo !== false);
+  const vis = visaoAluno();
+  const g = grupoDe(atual);
+  const abas = g.abas.length > 1 ? `<nav class="abas-pg" aria-label="${esc(g.nome)}">${g.abas.map(([k, n]) => `<a href="#/${k}" class="${k === atual ? 'on' : ''}">${n}</a>`).join('')}</nav>` : '';
+  const inf = [['painel', 'Início'], ['calendario', 'Cronograma'], ['questoes', 'Questões'], ['leitura', 'Conteúdo']];
+  return `${MODO_DEMO ? '<div class="demo">Modo demonstração – dados de exemplo salvos só neste navegador</div>' : ''}${vis ? faixaVisao(vis) : ''}
+  <div class="shell">
+    <nav class="side" id="side">
+      <a class="logo-img" href="#/painel" title="PROJETO R.I.S.K."><img src="img/risk-logo.png" alt="PROJETO R.I.S.K." width="220" height="66"></a>
+      ${ativos.length ? `<select id="selEdital" aria-label="Edital">${ativos.map((e) => `<option value="${e.id}" ${e.id === S.edital?.id ? 'selected' : ''}>${esc(e.concurso)}</option>`).join('')}</select>` : ''}
+      ${GRUPOS.map((x) => `<a class="item ${x.id === g.id ? 'ativo' : ''}" href="#/${x.id}">${x.nome}</a>`).join('')}
+      <div class="rodape">
+        <div class="rd-user"><span class="rd-av">${esc((S.profile.nome || S.user.email || '?').trim().charAt(0).toUpperCase())}</span><div><b class="rd-nome">${esc(S.profile.nome || S.user.email)}</b><small>${isAdmin() ? 'Administrador' : 'Aluno'}</small></div></div>
+        <div class="rd-links">${isAdmin() ? `<a href="#/admin" class="${atual === 'admin' ? 'on' : ''}">${RI.adm}<span>Administração${S.pendentes ? ` <i class="badge">${S.pendentes}</i>` : ''}</span></a>` : ''}<a href="#/perfil" class="${atual === 'perfil' ? 'on' : ''}">${RI.perfil}<span>Perfil</span></a><a href="#" id="btnTema">${RI.tema}<span>${tema() === 'dark' ? 'Modo claro' : 'Modo escuro'}</span></a><a href="#" id="btnSair">${RI.sair}<span>Sair</span></a></div>
+      </div>
+    </nav>
+    <main class="main">${faixaVencimento()}<div class="row" style="margin-bottom:8px"><button class="btn sec mini burger" id="burger">${IC.menu}<span>Menu</span></button></div>${abas}<div id="pagina">${loading()}</div></main>
+    <nav class="inf" aria-label="Menu principal">${inf.map(([k, n]) => `<a href="#/${k}" class="${k === g.id ? 'on' : ''}">${n}</a>`).join('')}<a href="#" id="infMais" class="${['horas', 'cronometro', 'simulados', 'perfil', 'admin'].includes(g.id) || ['perfil', 'admin'].includes(atual) ? 'on' : ''}">Mais</a></nav>
+  </div>`;
+}
+
+// Identidade visual do curso: fundo temático (PRF, tribunal, procurador, bombeiro, polícia…)
+const FUNDOS = { rodoviario: 'rodoviario', juridico: 'juridico', bombeiro: 'bombeiro', civil: 'civil', pm: 'pm', federal: 'federal', gm: 'padrao' };
+function identidade() {
+  const h = document.documentElement;
+  let t = 'padrao'; try { t = temaAtual() || 'padrao'; } catch {}
+  let f = FUNDOS[t] || 'padrao';
+  const cargo = [S.edital?.cargo, S.edital?.concurso].filter(Boolean).join(' ');
+  if (t === 'juridico' && /procurad|advoga/i.test(cargo + ' ' + (meuCurso()?.nome || ''))) f = 'procurador';
+  // Foto escolhida pelo administrador para o curso (galeria do app ou foto enviada)
+  const cid = meuCurso()?.id || S.edital?.curso || '';
+  const esc0 = resolverFundo(fundoDoCurso(cid));
+  if (esc0) f = esc0.id;
+  // Sem foto de fundo: o site usa o fundo liso do tema (a escolha de foto foi desativada)
+  void esc0; void f; h.style.removeProperty('--fundo'); delete h.dataset.fundo;
+  h.dataset.curso = t;
+  // Quem tem curso e nunca escolheu claro/escuro começa no modo imersivo (escuro)
+  let salvo = null; try { salvo = localStorage.getItem('risk-tema'); } catch {}
+  if (!salvo && t !== 'padrao') h.dataset.theme = 'dark';
+  if (!h.dataset.theme) h.dataset.theme = tema(); // fixa claro/escuro para o fundo combinar com os cartões
+}
+
+// Páginas que o aluno não pode "perder" ao trocar de tela: leitura de um tópico, questões, pegadinhas, tabela-verdade e redação.
+// Ao sair delas, a página fica guardada (com respostas, abas e rolagem); ao voltar para o mesmo endereço, ela reaparece igual.
+const GUARDAR = /^#\/(leitura\?a=[^/&]+\/[^&]+|questoes|pegadinhas|tabela-verdade|redacao)/;
+const GUARDADAS = new Map();
+let rotaAtual = null;
+const lerRolagem = () => { try { return JSON.parse(sessionStorage.getItem('risk-rolagem')) || {}; } catch { return {}; } };
+const gravarRolagem = (h, y) => { try { const r = lerRolagem(); r[h] = Math.round(y); const ks = Object.keys(r); if (ks.length > 40) delete r[ks[0]]; sessionStorage.setItem('risk-rolagem', JSON.stringify(r)); } catch {} };
+let tRol = null; window.addEventListener('scroll', () => { clearTimeout(tRol); tRol = setTimeout(() => { if (rotaAtual && GUARDAR.test(rotaAtual)) gravarRolagem(rotaAtual, window.scrollY); }, 250); }, { passive: true });
+export const esquecerPaginas = () => GUARDADAS.clear();
+async function rota() {
+  identidade();
+  const hash = location.hash || '#/painel';
+  const [nome, query] = (location.hash.replace(/^#\/?/, '') || 'painel').split('?');
+  const k = PAGINAS[nome] && (nome !== 'admin' || isAdmin()) ? nome : 'painel';
+  document.querySelectorAll('.modal-bg').forEach((m) => m.remove()); // trocar de página fecha janelas abertas
+  const velha = document.getElementById('pagina');
+  if (velha && rotaAtual && rotaAtual !== hash && GUARDAR.test(rotaAtual) && velha.children.length && !velha.querySelector(':scope > .loading')) {
+    GUARDADAS.delete(rotaAtual); GUARDADAS.set(rotaAtual, { no: velha, y: window.scrollY }); gravarRolagem(rotaAtual, window.scrollY);
+    while (GUARDADAS.size > 6) GUARDADAS.delete(GUARDADAS.keys().next().value);
+  }
+  rotaAtual = hash;
+  root.innerHTML = layout(k);
+  document.title = `${PAGINAS[k][0]} · PROJETO R.I.S.K.`; atualizaTitulo();
+  abasSobTitulo();
+  document.getElementById('burger').onclick = () => document.getElementById('side').classList.toggle('aberto');
+  document.getElementById('infMais').onclick = (e) => { e.preventDefault(); document.getElementById('side').classList.toggle('aberto'); };
+  document.querySelectorAll('#side a[href^="#/"]').forEach((a) => a.addEventListener('click', () => document.getElementById('side').classList.remove('aberto')));
+  document.getElementById('btnSair').onclick = (e) => { e.preventDefault(); auth.signOut(); location.hash = ''; location.reload(); };
+  document.getElementById('btnTema').onclick = (e) => { e.preventDefault(); alternaTema(); GUARDADAS.clear(); rotaAtual = null; rota(); };
+  const vC = document.getElementById('visCurso'), vB = document.getElementById('visBanca');
+  if (vC) vC.onchange = () => { entrarVisao(vC.value); location.reload(); };
+  if (vB) vB.onchange = () => { entrarVisao(visaoAluno().curso, vB.value); location.reload(); };
+  const vS = document.getElementById('visSair'); if (vS) vS.onclick = () => { sairVisao(); location.hash = '#/admin'; location.reload(); };
+  const sel = document.getElementById('selEdital');
+  if (sel) sel.onchange = async () => { await trocarEdital(sel.value); GUARDADAS.clear(); rotaAtual = null; rota(); };
+  const el = document.getElementById('pagina');
+  const guardada = GUARDADAS.get(hash);
+  if (guardada) { // volta para a página exatamente como o aluno deixou
+    GUARDADAS.delete(hash); el.replaceWith(guardada.no);
+    requestAnimationFrame(() => window.scrollTo(0, guardada.y)); flutuante(); return;
+  }
+  try {
+    const mod = await PAGINAS[k][2]();
+    await mod.render(el, new URLSearchParams(query || ''));
+  } catch (e) {
+    console.error(e);
+    el.innerHTML = `<div class="card"><h3>Algo deu errado</h3><p class="muted">${esc(e.message)}</p></div>`;
+  }
+  if (rotaAtual !== hash) return; // o aluno já foi para outra página enquanto esta carregava
+  // Depois de o celular fechar o app em segundo plano, volta para o ponto da leitura em que o aluno estava
+  const y = GUARDAR.test(hash) ? lerRolagem()[hash] : 0;
+  if (y) requestAnimationFrame(() => setTimeout(() => window.scrollTo(0, y), 60)); else window.scrollTo(0, 0);
+  flutuante();
+}
+export const recarregar = rota;
+
+// Visitante sem login: a página inicial é a tela de entrada
+const ROTA_LOGIN = /^#\/(entrar|criar|esqueci)\b/;
+function deslogado() {
+  const modo = () => (ROTA_LOGIN.test(location.hash) ? location.hash.slice(2).split(/[?&]/)[0] : 'entrar');
+  if (!ROTA_LOGIN.test(location.hash)) history.replaceState(null, '', location.pathname + location.search + '#/entrar');
+  telaLogin(modo());
+  if (window.__riskDeslog) return; window.__riskDeslog = true;
+  window.addEventListener('hashchange', () => { if (S.user) return; if (!ROTA_LOGIN.test(location.hash)) history.replaceState(null, '', location.pathname + location.search + '#/entrar'); telaLogin(modo()); });
+}
+
+function telaLogin(modo = 'entrar') {
+  root.innerHTML = `<div class="login cinema"><canvas class="fx" aria-hidden="true"></canvas><div class="card vidro">
+    ${logo3D('vivo')}
+    <p class="login-frase">Organizador de estudos</p>
+    ${(() => { try { return localStorage.getItem('risk-comprar'); } catch { return null; } })() ? `<div class="aviso-compra">${modo === 'criar' ? 'Crie a conta com o <b>e-mail que vai usar na compra</b>.' : 'Entre na sua conta.'} Em seguida você vai para o pagamento, e o acesso é liberado sozinho.</div>` : ''}
+    ${modo !== 'esqueci' ? `<button class="btn sec btn-google" id="google" type="button"><svg width="18" height="18" viewBox="0 0 48 48" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-7.9l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 38.2 44 33 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg> ${modo === 'criar' ? 'Cadastrar com Google' : 'Entrar com Google'}</button>
+    <div class="ou"><span>ou com e-mail</span></div>` : '<p class="muted" style="text-align:center">Informe seu e-mail para receber o link de troca de senha.</p>'}
+    <form id="f">
+      ${modo === 'criar' ? '<div class="campo"><label>Seu nome</label><input name="nome" required style="width:100%"></div>' : ''}
+      <div class="campo"><label>E-mail</label><input name="email" type="email" required autocomplete="email" style="width:100%"></div>
+      ${modo !== 'esqueci' ? `<div class="campo"><label>Senha</label><input name="senha" type="password" required minlength="6" autocomplete="${modo === 'criar' ? 'new-password' : 'current-password'}" style="width:100%"></div>` : ''}
+      ${modo === 'criar' ? CHECK_TERMOS : ''}
+      <button class="btn" style="width:100%">${{ entrar: 'Entrar', criar: 'Criar conta', esqueci: 'Enviar link para trocar a senha' }[modo]}</button>
+    </form>
+    ${modo === 'criar' ? `<p class="muted" style="font-size:13px;text-align:center;margin:10px 0 0">${(() => { try { return localStorage.getItem('risk-comprar'); } catch { return null; } })() ? 'Comprando com o mesmo e-mail, o acesso é liberado automaticamente.' : 'Quem compra um curso tem o acesso liberado automaticamente. Os demais cadastros passam pela aprovação do administrador.'}</p>` : ''}
+    <div class="row" style="margin-top:12px;justify-content:space-between">
+      ${modo !== 'entrar' ? '<button class="linkbtn" data-m="entrar">Já tenho conta</button>' : '<button class="linkbtn" data-m="criar">Criar conta</button>'}
+      ${modo === 'entrar' ? '<button class="linkbtn" data-m="esqueci">Esqueci a senha</button>' : ''}
+    </div></div></div>`;
+  faiscas(root.querySelector('.login .fx')); inclinar(root.querySelector('.login .card.vidro'));
+  root.querySelectorAll('[data-m]').forEach((b) => (b.onclick = () => { location.hash = '#/' + b.dataset.m; }));
+  const g = root.querySelector('#google'); if (g) g.onclick = () => auth.signInGoogle();
+  root.querySelector('#f').onsubmit = async (e) => {
+    e.preventDefault();
+    const f = Object.fromEntries(new FormData(e.target));
+    const b = e.target.querySelector('button'); b.disabled = true;
+    try {
+      if (modo === 'entrar') { await auth.signIn(f.email, f.senha); location.reload(); }
+      else if (modo === 'criar') {
+        const r = await auth.signUp(f.email, f.senha, f.nome);
+        if (r.access_token) location.reload(); else { toast('Conta criada! Confirme pelo link enviado ao seu e-mail. Depois, o administrador aprova o seu acesso.'); telaLogin('entrar'); }
+      } else { await auth.resetPassword(f.email); toast('Se o e-mail existir, enviamos o link.'); telaLogin('entrar'); }
+    } catch (err) { toast(err.message, 'erro'); b.disabled = false; }
+  };
+}
+
+
+function telaAviso(titulo, texto, verificar = false, corrigir = false, cursos = false) {
+  root.innerHTML = `<div class="login"><div class="card" style="text-align:center">
+    <div class="login-logo"><img src="img/${tema() === 'dark' ? 'risk-logo-h' : 'risk-logo-h-claro'}.webp" alt="PROJETO R.I.S.K."></div>
+    <h2>${esc(titulo)}</h2><p class="muted">${texto}</p>
+    <div class="row" style="justify-content:center;margin-top:14px">${verificar ? '<button class="btn" id="avV">Verificar de novo</button>' : ''}${corrigir ? '<button class="btn sec" id="avC">Corrigir meus dados</button>' : ''}<button class="btn sec" id="avS">Sair</button></div></div></div>`;
+  root.querySelector('#avS').onclick = () => { auth.signOut(); location.hash = ''; location.reload(); };
+  const v = root.querySelector('#avV'); if (v) v.onclick = () => location.reload();
+  const c = root.querySelector('#avC'); if (c) c.onclick = () => telaCadastroCurso();
+}
+
+
+// Primeiro acesso: o aluno escolhe o curso do edital dele e informa os dados para o administrador conferir.
+function telaCadastroCurso() {
+  const p = S.profile;
+  root.innerHTML = `<div class="login"><div class="card" style="max-width:560px">
+    <div class="login-logo"><img src="img/${tema() === 'dark' ? 'risk-logo-h' : 'risk-logo-h-claro'}.webp" alt="PROJETO R.I.S.K."></div>
+    <h2 style="margin-bottom:4px">Complete o seu cadastro</h2>
+    <p class="muted" style="margin-top:0">${p.status === 'aprovado' ? 'Falta pouco! Informe seus dados de contato para entrar. É por eles que avisamos sobre renovação e novidades.' : 'Escolha o curso do concurso que você vai fazer. Você só vai ver as matérias do seu edital. O administrador confere os dados e libera o acesso.'}</p>
+    <form id="fc">
+      ${p.curso && cursoInfo(p.curso) ? `<div class="campo"><label>Curso</label><div class="curso-op curso-fixo"><span><b>${esc(cursoInfo(p.curso).nome)}</b><small>Liberado pela sua compra</small></span></div><input type="hidden" name="curso" value="${esc(p.curso)}"></div>`
+        : `<div class="campo"><label>Curso</label><div class="cursos-op">${CURSOS.map((c) => `<label class="curso-op"><input type="radio" name="curso" value="${c.id}" ${p.curso_solicitado === c.id ? 'checked' : ''} required><span><b>${esc(c.nome)}</b><small>${esc(c.edital)}</small></span></label>`).join('')}</div></div>`}
+      <div class="campo"><label>E-mail de contato</label><input value="${esc(S.user.email || p.email || '')}" disabled style="width:100%"><small class="muted">É por este e-mail que o administrador avisa sobre renovação e novidades.</small></div>
+      <div class="campo"><label>Nome completo</label><input name="nome" required style="width:100%" value="${esc(p.nome || '')}"></div>
+      <div class="row"><div class="campo" style="flex:1"><label>CPF</label><input name="cpf" inputmode="numeric" maxlength="14" placeholder="000.000.000-00" required style="width:100%" value="${esc(p.cpf || '')}"></div>
+        <div class="campo" style="flex:1"><label>WhatsApp</label><input name="telefone" inputmode="tel" placeholder="(31) 90000-0000" required style="width:100%" value="${esc(p.telefone || '')}"></div></div>
+      <div class="campo"><label>Cidade / UF</label><input name="cidade" placeholder="Pirapora/MG" required style="width:100%" value="${esc(p.cidade || '')}"></div>
+      ${p.termos_aceitos_em ? '' : CHECK_TERMOS}
+      <button class="btn" style="width:100%">${p.status === 'aprovado' ? 'Salvar e entrar' : 'Enviar para aprovação'}</button>
+    </form>
+    <div class="row" style="justify-content:center;margin-top:10px"><button class="btn sec mini" id="fcS">Sair</button></div></div></div>`;
+  root.querySelector('#fcS').onclick = () => { auth.signOut(); location.hash = ''; location.reload(); };
+  root.querySelector('#fc').onsubmit = async (e) => {
+    e.preventDefault();
+    const f = Object.fromEntries(new FormData(e.target));
+    const cpf = String(f.cpf).replace(/\D/g, '');
+    if (cpf.length !== 11) return toast('Confira o CPF: são 11 números.', 'erro');
+    const b = e.target.querySelector('button'); b.disabled = true;
+    try {
+      const v = { nome: f.nome.trim(), cpf, telefone: f.telefone.trim(), cidade: f.cidade.trim(), curso_solicitado: f.curso, dados_ok_em: new Date().toISOString() };
+      if (!p.termos_aceitos_em) Object.assign(v, { termos_aceitos_em: new Date().toISOString(), termos_versao: TERMOS_VERSAO });
+      await db.update('profiles', { id: 'eq.' + S.user.id }, v);
+      Object.assign(S.profile, v);
+      toast(S.profile.status === 'aprovado' ? 'Dados salvos! Bons estudos.' : 'Cadastro enviado! Agora é só aguardar a aprovação.');
+      location.reload();
+    } catch (err) { toast(err.message, 'erro'); b.disabled = false; }
+  };
+}
+
+const CHECK_TERMOS = `<label class="check" style="font-size:13.5px;margin:4px 0 12px;align-items:flex-start"><input type="checkbox" name="termos" required style="margin-top:3px"> <span>Li e aceito os <a href="termos.html" target="_blank" rel="noopener">Termos de Uso</a> e a <a href="privacidade.html" target="_blank" rel="noopener">Política de Privacidade</a>.</span></label>`;
+
+// Quem já tinha conta antes dos Termos aceita uma única vez
+function telaAceite() {
+  root.innerHTML = `<div class="login"><div class="card" style="max-width:560px">
+    <div class="login-logo"><img src="img/${tema() === 'dark' ? 'risk-logo-h' : 'risk-logo-h-claro'}.webp" alt="PROJETO R.I.S.K."></div>
+    <h2 style="margin-bottom:4px">Atualizamos nossos termos</h2>
+    <p class="muted" style="margin-top:0">Para continuar usando o PROJETO R.I.S.K., leia e aceite os Termos de Uso e a Política de Privacidade. Neles explicamos quais dados guardamos, para quê, por quanto tempo e como você pode baixar ou excluir os seus dados a qualquer momento (Perfil → Privacidade e dados).</p>
+    <form id="fa">${CHECK_TERMOS}<button class="btn" style="width:100%">Aceitar e continuar</button></form>
+    <div class="row" style="justify-content:center;margin-top:10px"><button class="btn sec mini" id="faS">Sair</button></div></div></div>`;
+  root.querySelector('#faS').onclick = () => { auth.signOut(); location.hash = ''; location.reload(); };
+  root.querySelector('#fa').onsubmit = async (e) => {
+    e.preventDefault();
+    const b = e.target.querySelector('button'); b.disabled = true;
+    try { await db.update('profiles', { id: 'eq.' + S.user.id }, { termos_aceitos_em: new Date().toISOString(), termos_versao: TERMOS_VERSAO }); location.reload(); }
+    catch (err) { toast(err.message, 'erro'); b.disabled = false; }
+  };
+}
+
+function telaNovaSenha() {
+  root.innerHTML = `<div class="login"><div class="card"><h2>Nova senha</h2><form id="f"><div class="campo"><label>Nova senha</label><input name="s" type="password" minlength="6" required style="width:100%"></div><button class="btn">Salvar</button></form></div></div>`;
+  root.querySelector('#f').onsubmit = async (e) => {
+    e.preventDefault();
+    try { await auth.updatePassword(new FormData(e.target).get('s')); toast('Senha alterada.'); location.reload(); } catch (err) { toast(err.message, 'erro'); }
+  };
+}
+
+iniciar();
+if ('serviceWorker' in navigator && location.protocol === 'https:') {
+  const tinha = !!navigator.serviceWorker.controller, abriu = Date.now();
+  navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).then((r) => r.update()).catch(() => {});
+  // Saiu versão nova do site: recarrega sozinho uma vez (só logo ao abrir, para não atrapalhar quem já está estudando)
+  navigator.serviceWorker.addEventListener('controllerchange', () => {
+    if (!tinha || Date.now() - abriu > 20000 || sessionStorage.getItem('risk-sw-rec')) return;
+    try { sessionStorage.setItem('risk-sw-rec', '1'); } catch {}
+    location.reload();
+  });
+}
+// Com o app já aberto, guarda no aparelho (sem abrir na memória) os textos das matérias do curso do aluno,
+// para a leitura e as questões abrirem rápido depois. Não faz isso em conexão lenta ou com economia de dados ligada.
+setTimeout(async () => {
+  try {
+    const cx = navigator.connection; if (cx && (cx.saveData || /(^|-)2g$/.test(cx.effectiveType || ''))) return;
+    const sw = navigator.serviceWorker && (await navigator.serviceWorker.ready); if (!sw?.active) return;
+    const { PROF_IDS } = await import('./leitura/prof/meta.js');
+    const c = meuCurso(); const doCurso = c ? new Set(c.materias.map((m) => m.id)) : null;
+    const ids = PROF_IDS.filter((id) => !doCurso || doCurso.has(id));
+    sw.active.postMessage({ tipo: 'pre-carregar', urls: ids.map((id) => `js/leitura/prof/${id}.js`) });
+  } catch {}
+}, 8000);
+
+
+// Abas do grupo: ficam logo abaixo do título da página (se a página não tiver título, ficam no topo).
+let obsAbas = null;
+function abasSobTitulo() {
+  if (obsAbas) obsAbas.disconnect();
+  const nav = document.querySelector('.abas-pg'), pg = document.getElementById('pagina');
+  if (!nav || !pg) return;
+  const topo = nav.nextSibling;
+  const coloca = () => {
+    const h1 = pg.querySelector('h1');
+    const cab = h1 && (h1.closest('header, .crh-topo, .qb-cab, .sm-topo, .ct-cab, .dp-cab, .cr-cab, .in-topo') || (h1.parentElement === pg ? h1 : null));
+    if (!cab || !pg.contains(cab)) { if (nav.parentElement === pg) pg.before(nav); return; }
+    let alvo = cab;
+    if (cab === h1 && cab.nextElementSibling?.matches('p.muted')) alvo = cab.nextElementSibling;
+    if (alvo.nextElementSibling !== nav) alvo.after(nav);
+  };
+  coloca();
+  obsAbas = new MutationObserver(() => { if (!nav.isConnected || nav.parentElement === pg || true) { obsAbas.disconnect(); coloca(); obsAbas.observe(pg, { childList: true, subtree: true }); } });
+  obsAbas.observe(pg, { childList: true, subtree: true });
+}
