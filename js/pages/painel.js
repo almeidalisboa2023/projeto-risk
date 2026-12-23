@@ -33,6 +33,8 @@ export async function render(el) {
   const atr = ed ? atrasados().length : 0;
   const sug = ed ? sugestoes(3) : [];
 
+  // Revisar: abre o banco de questões já filtrado na matéria do tópico
+  const linkRevisar = (tp) => { const r = acharLeitura(tp.materia, tp.topico); return r?.mat?.id ? `#/questoes?m=${encodeURIComponent(r.mat.id)}` : '#/questoes'; };
   const linkEstudar = (t) => { const r = acharLeitura(t.materia, t.topico); return r?.a ? `#/leitura?a=${r.mat.id}/${r.a.id}` : '#/calendario'; };
   const dx = dataExtenso(h).replace(/-feira/, '').replace(/ de \d{4}$/, ''); const dia = dx.charAt(0).toUpperCase() + dx.slice(1);
   const blocos = tarefasHoje.length ? `${abertas.length} ${abertas.length === 1 ? 'bloco' : 'blocos'} para hoje` : 'sem blocos para hoje';
@@ -52,7 +54,7 @@ export async function render(el) {
   </section>
   <div class="in-col">
     <section class="in-cx"><h2>Revisar agora</h2>
-      ${sug.length ? sug.map((s) => `<div class="in-it"><div><b>${esc(s.tp.materia)} · ${esc(s.tp.topico.length > 60 ? s.tp.topico.slice(0, 60) + '…' : s.tp.topico)}</b><span>${esc(s.motivo)}</span></div><a class="btn sec in-b" href="#/questoes?t=${s.tp.id}">Revisar</a></div>`).join('') : '<p class="in-vazio">Nenhuma revisão urgente. Continue registrando suas questões para o site apontar os pontos fracos.</p>'}
+      ${sug.length ? sug.map((s) => `<div class="in-it"><div><b>${esc(s.tp.materia)} · ${esc(s.tp.topico.length > 60 ? s.tp.topico.slice(0, 60) + '…' : s.tp.topico)}</b><span>${esc(s.motivo)}</span></div><a class="btn sec in-b" href="${linkRevisar(s.tp)}">Revisar</a></div>`).join('') : '<p class="in-vazio">Nenhuma revisão urgente. Continue registrando suas questões para o site apontar os pontos fracos.</p>'}
     </section>
   </div>
   <div id="avisosBox" class="in-avisos"></div>`;
