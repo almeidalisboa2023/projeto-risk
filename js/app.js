@@ -49,6 +49,7 @@ const PAGINAS = {
   apostilas: ['Apostilas', IC['apostilas'], () => import('./pages/apostilas.js')],
   materiais: ['Materiais', IC['materiais'], () => import('./pages/materiais.js')],
   simulados: ['Simulados', IC['simulados'], () => import('./pages/provas.js')],
+  'simulado-sem': ['Simulado semanal', IC['simulados'], () => import('./pages/simulado-sem.js')],
   'simulado-treino': ['Simulado', IC['simulados'], () => import('./pages/simulados.js')],
   'simulados-pdf': ['Simulados em PDF', IC['simulados'], () => import('./pages/simulados-pdf.js')],
   edital: ['Edital', IC['edital'], () => import('./pages/edital.js')],
@@ -117,7 +118,7 @@ const GRUPOS = [
   { id: 'leitura', nome: 'Conteúdo', abas: [['leitura', 'Tópicos'], ['apostilas', 'Apostilas'], ['materiais', 'Materiais'], ['edital', 'Edital']] },
   { id: 'horas', nome: 'Desempenho', abas: [['horas', 'Desempenho']] },
   { id: 'cronometro', nome: 'Cronômetro', abas: [['cronometro', 'Cronômetro']] },
-  { id: 'simulados', nome: 'Simulados e redação', abas: [['simulados', 'Simulados'], ['simulados-pdf', 'Simulados em PDF'], ['redacao', 'Redação']], extra: ['simulado-treino'] },
+  { id: 'simulados', nome: 'Simulados e redação', abas: [['simulados', 'Simulados'], ['simulados-pdf', 'Simulados em PDF'], ['redacao', 'Redação']], extra: ['simulado-treino', 'simulado-sem'] },
 ];
 const grupoDe = (k) => GRUPOS.find((g) => g.abas.some(([x]) => x === k) || (g.extra || []).includes(k)) || GRUPOS[0];
 

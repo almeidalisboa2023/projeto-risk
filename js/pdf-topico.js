@@ -172,6 +172,12 @@ class Pagina {
     if (alinha === 'right') x -= largura(t, tam, neg); else if (alinha === 'center') x -= largura(t, tam, neg) / 2;
     this.ops.push(`BT /F${1 + (neg ? 1 : 0) + (ita ? 2 : 0)} ${n2(tam * K)} Tf ${rgb(cor)} rg ${n2(x * K)} ${n2((PH - y) * K)} Td (${pdfStr(t)}) Tj ET`);
   }
+  // círculo (4 curvas de Bézier): preenchido ou só contorno
+  circ(cx, cy, r, cor, lw = 2, preenche = false) {
+    const k = 0.5523 * r, X = (v) => n2(v * K), Y = (v) => n2((PH - v) * K);
+    const c = `${X(cx + r)} ${Y(cy)} m ${X(cx + r)} ${Y(cy - k)} ${X(cx + k)} ${Y(cy - r)} ${X(cx)} ${Y(cy - r)} c ${X(cx - k)} ${Y(cy - r)} ${X(cx - r)} ${Y(cy - k)} ${X(cx - r)} ${Y(cy)} c ${X(cx - r)} ${Y(cy + k)} ${X(cx - k)} ${Y(cy + r)} ${X(cx)} ${Y(cy + r)} c ${X(cx + k)} ${Y(cy + r)} ${X(cx + r)} ${Y(cy + k)} ${X(cx + r)} ${Y(cy)} c`;
+    this.ops.push(preenche ? `${rgb(cor)} rg ${c} f` : `${rgb(cor)} RG ${n2(lw * K)} w ${c} S`);
+  }
   imagem(nome, x, y, w, h) { this.ops.push(`q ${n2(w * K)} 0 0 ${n2(h * K)} ${n2(x * K)} ${n2((PH - y - h) * K)} cm /${nome} Do Q`); }
   get conteudo() { return this.ops.join('\n'); }
 }

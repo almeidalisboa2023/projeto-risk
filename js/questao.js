@@ -192,6 +192,8 @@ export function htmlQuestao(q, ctx, n = '', extra = '') {
   return `${cab}${tx}<p class="qx-e">${esc(q.p)}</p>${op}${resp}<div class="lt-q-res"></div>${rod}`;
 }
 let ULT = null; // última alternativa marcada (o caderno de erros guarda o que o aluno respondeu)
+// Para quem corrige fora da tela de questão (simulados): informa o que o aluno marcou, para o caderno de erros guardar
+export const lembrarMarcada = (q, r) => { ULT = { q, r }; };
 export function responder(box, q, r) {
   ULT = { q, r };
   const ok = q.alts ? Number(r) === q.r : (r === '1') === q.c;
