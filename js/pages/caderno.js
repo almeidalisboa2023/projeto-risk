@@ -99,7 +99,7 @@ export async function render(el) {
   const L5 = 'ABCDE';
   function cartaoAuto(r) {
     const q = r.q || {}, me = Array.isArray(q.alts);
-    const link = r.assuntoId ? `#/leitura?a=${encodeURIComponent(r.mat)}/${encodeURIComponent(r.assuntoId)}` : '';
+    const link = '';
     const cargos = (r.cargos || []).map((id) => `<span class="cd-cg">${esc(cursoInfo(id)?.curto || id)}</span>`).join('');
     let resp = '';
     if (me) {

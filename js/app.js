@@ -58,6 +58,8 @@ const PAGINAS = {
 };
 // Páginas que existem, mas não aparecem no menu (abertas por links de dentro do app)
 const OCULTAS = new Set(['tabela-verdade']);
+// Plataforma de questões: o conteúdo de estudo fica desativado (os arquivos continuam no site)
+const DESATIVADAS = new Set(['calendario', 'leitura', 'apostilas', 'materiais', 'edital', 'redacao']);
 const root = document.getElementById('app');
 
 export function tema() { return document.documentElement.dataset.theme || 'dark'; } // padrão da marca: escuro
@@ -113,12 +115,10 @@ function faixaVencimento() {
 // Menu: 6 itens. Cada item abre um grupo de telas, que aparecem como abas no topo da página.
 const GRUPOS = [
   { id: 'painel', nome: 'Início', abas: [['painel', 'Início']] },
-  { id: 'calendario', nome: 'Cronograma', abas: [['calendario', 'Cronograma']] },
   { id: 'questoes', nome: 'Questões', abas: [['questoes', 'Resolver'], ['caderno', 'Caderno de erros'], ['registrar', 'Registrar questões']], extra: ['tabela-verdade'] },
-  { id: 'leitura', nome: 'Conteúdo', abas: [['leitura', 'Tópicos'], ['apostilas', 'Apostilas'], ['materiais', 'Materiais'], ['edital', 'Edital']] },
   { id: 'horas', nome: 'Desempenho', abas: [['horas', 'Desempenho']] },
   { id: 'cronometro', nome: 'Cronômetro', abas: [['cronometro', 'Cronômetro']] },
-  { id: 'simulados', nome: 'Simulados e redação', abas: [['simulados', 'Simulados'], ['simulados-pdf', 'Simulados em PDF'], ['redacao', 'Redação']], extra: ['simulado-treino', 'simulado-sem'] },
+  { id: 'simulados', nome: 'Simulados', abas: [['simulados', 'Simulados'], ['simulados-pdf', 'Simulados em PDF']], extra: ['simulado-treino', 'simulado-sem'] },
 ];
 const grupoDe = (k) => GRUPOS.find((g) => g.abas.some(([x]) => x === k) || (g.extra || []).includes(k)) || GRUPOS[0];
 
@@ -134,7 +134,7 @@ function layout(atual) {
   const vis = visaoAluno();
   const g = grupoDe(atual);
   const abas = g.abas.length > 1 ? `<nav class="abas-pg" aria-label="${esc(g.nome)}">${g.abas.map(([k, n]) => `<a href="#/${k}" class="${k === atual ? 'on' : ''}">${n}</a>`).join('')}</nav>` : '';
-  const inf = [['painel', 'Início'], ['calendario', 'Cronograma'], ['questoes', 'Questões'], ['leitura', 'Conteúdo']];
+  const inf = [['painel', 'Início'], ['questoes', 'Questões'], ['simulados', 'Simulados'], ['horas', 'Desempenho']];
   return `${MODO_DEMO ? '<div class="demo">Modo demonstração – dados de exemplo salvos só neste navegador</div>' : ''}${vis ? faixaVisao(vis) : ''}
   <div class="shell">
     <nav class="side" id="side">
@@ -147,7 +147,7 @@ function layout(atual) {
       </div>
     </nav>
     <main class="main">${faixaVencimento()}<div class="row" style="margin-bottom:8px"><button class="btn sec mini burger" id="burger">${IC.menu}<span>Menu</span></button></div>${abas}<div id="pagina">${loading()}</div></main>
-    <nav class="inf" aria-label="Menu principal">${inf.map(([k, n]) => `<a href="#/${k}" class="${k === g.id ? 'on' : ''}">${n}</a>`).join('')}<a href="#" id="infMais" class="${['horas', 'cronometro', 'simulados', 'perfil', 'admin'].includes(g.id) || ['perfil', 'admin'].includes(atual) ? 'on' : ''}">Mais</a></nav>
+    <nav class="inf" aria-label="Menu principal">${inf.map(([k, n]) => `<a href="#/${k}" class="${k === g.id ? 'on' : ''}">${n}</a>`).join('')}<a href="#" id="infMais" class="${['cronometro', 'perfil', 'admin'].includes(g.id) || ['perfil', 'admin'].includes(atual) ? 'on' : ''}">Mais</a></nav>
   </div>`;
 }
 
@@ -185,7 +185,7 @@ async function rota() {
   identidade();
   const hash = location.hash || '#/painel';
   const [nome, query] = (location.hash.replace(/^#\/?/, '') || 'painel').split('?');
-  const k = PAGINAS[nome] && (nome !== 'admin' || isAdmin()) ? nome : 'painel';
+  const k = PAGINAS[nome] && !DESATIVADAS.has(nome) && (nome !== 'admin' || isAdmin()) ? nome : 'painel';
   document.querySelectorAll('.modal-bg').forEach((m) => m.remove()); // trocar de página fecha janelas abertas
   const velha = document.getElementById('pagina');
   if (velha && rotaAtual && rotaAtual !== hash && GUARDAR.test(rotaAtual) && velha.children.length && !velha.querySelector(':scope > .loading')) {

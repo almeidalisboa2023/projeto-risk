@@ -16,8 +16,8 @@ let BANCO = null, HIST = null, sessao = { feitas: 0, ok: 0 };
 try { const g = JSON.parse(sessionStorage.getItem('risk-qb')); if (g?.F) F = { ...F, ...g.F }; if (g?.sessao) sessao = g.sessao; } catch {}
 const guardarQb = () => { try { sessionStorage.setItem('risk-qb', JSON.stringify({ F, sessao })); } catch {} };
 // Origem de questão de prova real: "Banca · Concurso ANO · Cargo · item N". O número do item não é mostrado.
-const ORIG_RISK = '__risk';
-const nomeBanca = (v) => (v === ORIG_RISK ? 'R.I.S.K Inéditas' : v);
+export const ORIG_RISK = '__risk';
+export const nomeBanca = (v) => (v === ORIG_RISK ? 'R.I.S.K Inéditas' : v);
 const sa = (t) => String(t).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
 // Bancas que o app reconhece sozinho pela origem da questão (basta a banca aparecer em qualquer parte do texto de origem).
 const BANCAS = [
@@ -29,8 +29,9 @@ const BANCAS = [
   ['CONSULTEC', ['consultec']], ['Gestão Concurso', ['gestao concursos', 'gestao concurso']], ['Mérito', ['merito']], ['Avança SP', ['avanca sp']],
   ['Exército / Marinha / Aeronáutica', ['eceme', 'esa', 'marinha', 'aeronautica']],
 ].map(([nome, al]) => [nome, al.map((a) => new RegExp('(^|[^a-z0-9])' + a.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '([^a-z0-9]|$)'))]);
+export const BANCAS_NOMES = () => BANCAS.map(([n]) => n);
 // Origem: "Banca · Concurso ANO · Cargo · item N". O número do item não é mostrado nem usado.
-function origem(o) {
+export function origem(o) {
   const lim = String(o || '').replace(/\s*[·\-–]\s*(item|questão|questao)\s*\d+\s*$/i, '').trim();
   if (!lim) return { banca: ORIG_RISK, conc: '' };
   const partes = lim.split(/\s*[·|]\s*/).filter(Boolean), n = sa(lim);
@@ -122,7 +123,7 @@ export async function render(el, query) {
   el.innerHTML = `
   <div class="qb">
     <header class="qb-cab"><h1>Questões</h1><p class="muted">${resumoQ(parcial, tot)}</p></header>
-    ${daCal ? `<div class="qb-cal"><span></span><div><small>Do seu cronograma</small><b>${esc(tp.topico)}</b></div><span class="sp"></span><a class="btn sec mini" href="#/calendario">← Voltar ao calendário</a></div>` : ''}
+    ${false ? `<div class="qb-cal"><span></span><div><small>Do seu cronograma</small><b>${esc(tp.topico)}</b></div><span class="sp"></span><a class="btn sec mini" href="#/calendario">← Voltar ao calendário</a></div>` : ''}
     <div class="qb-filtros qc-pan">
       <div class="qb-f"><label>Matéria</label><select id="fM"><option value="">Todas as matérias</option>${BANCO.meta.map((m) => `<option value="${m.id}" ${m.id === F.m ? 'selected' : ''}>${esc(m.nome)} (${num(m.n)})</option>`).join('')}</select></div>
       <div class="qb-f"><label>Assunto</label><select id="fA" ${F.m ? '' : 'disabled'}><option value="">${F.m ? 'Todos os assuntos' : 'Escolha a matéria primeiro'}</option>${(BANCO.meta.find((m) => m.id === F.m)?.assuntos || []).map((a) => `<option value="${a.id}" ${a.id === F.a ? 'selected' : ''}>${esc(a.titulo)} (${num(a.n)})</option>`).join('')}</select></div>

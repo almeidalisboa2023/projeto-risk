@@ -1940,6 +1940,9 @@ td.rq-t { white-space: nowrap; } td.rq-t .btn { margin-left: 8px; }
 :root[data-theme="dark"] .lt-q .lt-hist.ok, .lt-qtema .lt-q .lt-hist.ok { background: #145233; color: #CFF7DD; } :root[data-theme="dark"] .lt-q .lt-hist.erro, .lt-qtema .lt-q .lt-hist.erro { background: #5A1D26; color: #FFD9D9; }
 .lt-q .qx-data { font-size: 13px; color: var(--qx-mut); }
 .lt-q .qx-e { font-size: 18px; line-height: 1.6; margin: 4px 0 16px; color: var(--qx-txt); }
+.lt-q .qx-e { white-space: pre-line; }
+.lt-q .lt-tx-img img { max-height: 420px; display: block; margin: 8px auto; }
+.lt-q .lt-tx { white-space: pre-line; }
 
 /* alternativas A–E */
 .lt-q .lt-alts { display: flex; flex-direction: column; gap: 10px; }
