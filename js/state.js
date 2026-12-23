@@ -14,6 +14,7 @@ export async function carregarTudo() {
   // Conteúdos enviados em PDF pelo administrador (entram na leitura das matérias)
   // Ajustes de matérias por curso feitos pelo administrador (incluir/excluir)
   S.cursosAjustes = await db.selectAll('cursos_ajustes', {}).catch(() => []);
+  try { const [{ aplicarCursos }, extras] = await Promise.all([import('./cursos.js'), db.selectAll('cursos_extra', {}).catch(() => [])]); aplicarCursos(extras, S.cursosAjustes); } catch (e) { console.error(e); }
   S.conteudos = await db.selectAll('conteudos', { ativo: 'eq.true', order: 'created_at.asc' }).catch(() => []);
   S.edicoes = await db.selectAll('leitura_edicoes', {}).catch(() => []);
   S.sessoes = await db.selectAll('sessoes_estudo', { user_id: 'eq.' + S.user.id, order: 'data.asc' }).catch(() => []);

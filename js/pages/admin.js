@@ -6,7 +6,7 @@ import { parseCSV, toCSV, baixar } from '../csv.js';
 import { recarregar } from '../app.js';
 import { cursoInfo, CURSOS } from '../cursos.js';
 import { criarAviso } from '../avisos.js';
-import { materiasCursos } from './admin-cursos.js';
+import { materiasCursos, gerenciarCursos } from './admin-cursos.js';
 import { conteudoPdf } from './admin-pdf.js';
 import { usuarios, conferir } from './admin-usuarios.js';
 import { cursosVenda } from './admin-vitrine.js';
@@ -24,6 +24,7 @@ const PASTAS = [
   ['vitrine', '', 'Produtos da Hotmart', 'Cursos vendidos na Hotmart e o curso liberado em cada compra (a vitrine não aparece mais no app)'],
   ['compras', '', 'Compras Hotmart', 'Pagamentos recebidos e liberações automáticas'],
   ['materias', '', 'Matérias e fundo dos cursos', 'Incluir ou tirar matérias e escolher a foto de fundo de cada curso'],
+  ['cursos', '', 'Cursos', 'Criar um novo curso ou apagar cursos existentes'],
   ['pdfs', '', 'Conteúdo em PDF', 'Enviar PDF para virar conteúdo programático'],
   ['avisos', '', 'Avisos da página inicial', 'Publicar recados para os alunos (conteúdo novo, simulado, datas)'],
   ['erros', '', 'Erros reportados', 'Avisos de erro enviados pelos alunos'],
@@ -42,7 +43,7 @@ export async function render(el, q) {
   const atual = () => render(el, q);
   const F = {
     usuarios: () => usuarios(box, atual), cadastros: () => cadastros(box, atual), vitrine: () => cursosVenda(box), compras: () => compras(box),
-    materias: () => materiasCursos(box), pdfs: () => conteudoPdf(box), erros: () => reportes(box), importar: () => migracao(box),
+    materias: () => materiasCursos(box), cursos: () => gerenciarCursos(box), pdfs: () => conteudoPdf(box), erros: () => reportes(box), importar: () => migracao(box),
     excluidas: () => excluidas(box, atual), backup: () => backup(box), avisos: () => avisosAdm(box, atual),
   };
   try { await F[pasta[0]](); } catch (e) { box.innerHTML = `<p class="bad">${esc(e.message)}</p>`; }

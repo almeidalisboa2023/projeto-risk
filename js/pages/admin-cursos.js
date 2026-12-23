@@ -3,7 +3,7 @@ import { S } from '../state.js';
 import { db } from '../backend.js';
 import { esc } from '../util.js';
 import { toast } from '../ui.js';
-import { CURSOS, cursoInfo, materiasDoCurso } from '../cursos.js';
+import { CURSOS, CURSOS_APAGADOS, BANCAS, cursoInfo, materiasDoCurso } from '../cursos.js';
 import { MATERIAS_TODAS, comConteudos } from '../leitura/index.js';
 import { storage } from '../backend.js';
 import { GALERIA, prepararFoto } from '../fundos.js';
@@ -90,4 +90,48 @@ export function materiasCursos(box) {
     };
   };
   comecar(); desenha();
+}
+
+// Administrador · Cursos: criar um curso novo e apagar (ou restaurar) cursos existentes.
+const TEMAS = [['padrao', 'Neutro R.I.S.K.'], ['rodoviario', 'PRF (rodovia)'], ['federal', 'Polícia Federal'], ['civil', 'Polícia Civil'], ['pm', 'Polícia Militar'], ['bombeiro', 'Bombeiro Militar'], ['juridico', 'Tribunal / Jurídico']];
+const slug = (t) => String(t).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 60);
+export function gerenciarCursos(box) {
+  const desenha = () => {
+    box.innerHTML = `<h3 style="margin-top:0">Cursos (${CURSOS.length})</h3>
+      <div id="gcL">${CURSOS.map((c) => `<div class="row" style="border-top:1px solid var(--borda);padding:8px 0"><span style="flex:1"><b>${esc(c.nome)}</b><br><span class="muted" style="font-size:12.5px">${c.banca ? esc(BANCAS[c.banca]?.nome || c.banca) : 'banca a definir'}${c.extra ? ' · criado por você' : ''}</span></span><button class="btn sec mini" data-ap="${esc(c.id)}">Apagar</button></div>`).join('') || '<p class="muted">Nenhum curso.</p>'}</div>
+      <div class="card" style="margin-top:14px"><h3 style="margin-top:0">Novo curso</h3>
+        <div class="campo"><label>Nome completo</label><input id="gcN" style="width:100%" placeholder="Ex.: Banco do Brasil · Escriturário 2027"></div>
+        <div class="row"><div class="campo" style="flex:1;min-width:160px"><label>Nome curto</label><input id="gcC" style="width:100%" placeholder="Ex.: BB 2027"></div>
+          <div class="campo" style="flex:1;min-width:160px"><label>Banca</label><select id="gcB" style="width:100%"><option value="">A definir</option>${Object.entries(BANCAS).map(([k, v]) => `<option value="${k}">${esc(v.nome)}</option>`).join('')}</select></div>
+          <div class="campo" style="flex:1;min-width:160px"><label>Visual</label><select id="gcT" style="width:100%">${TEMAS.map(([k, n]) => `<option value="${k}">${n}</option>`).join('')}</select></div></div>
+        <div class="campo"><label>Descrição (opcional)</label><input id="gcD" style="width:100%"></div>
+        <div class="row"><span class="sp"></span><button class="btn verde" id="gcOk">Criar curso</button></div></div>
+      ${CURSOS_APAGADOS.length ? `<h3>Cursos apagados</h3>${CURSOS_APAGADOS.map((c) => `<div class="row" style="border-top:1px solid var(--borda);padding:8px 0"><span style="flex:1">${esc(c.nome)}</span><button class="btn sec mini" data-rs="${esc(c.id)}">Restaurar</button></div>`).join('')}` : ''}`;
+    box.querySelectorAll('[data-ap]').forEach((b) => (b.onclick = async () => {
+      const c = cursoInfo(b.dataset.ap);
+      if (!confirm(`Apagar o curso “${c.nome}”?\n\nAlunos desse curso ficam sem curso definido até você escolher outro para eles. As pastas de simulado do curso continuam salvas.`)) return;
+      try {
+        if (c.extra) await db.remove('cursos_extra', { id: 'eq.' + c.id });
+        else { await db.insert('cursos_ajustes', [{ curso: c.id, removido: true, atualizado_em: new Date().toISOString() }], { upsert: true, onConflict: 'curso' }); S.cursosAjustes = [...(S.cursosAjustes || []).filter((x) => x.curso !== c.id), { ...((S.cursosAjustes || []).find((x) => x.curso === c.id) || { curso: c.id }), removido: true }]; CURSOS_APAGADOS.push(c); }
+        CURSOS.splice(CURSOS.indexOf(c), 1); toast('Curso apagado.'); desenha();
+      } catch (e) { toast(e.message, 'erro'); }
+    }));
+    box.querySelectorAll('[data-rs]').forEach((b) => (b.onclick = async () => {
+      const i = CURSOS_APAGADOS.findIndex((x) => x.id === b.dataset.rs), c = CURSOS_APAGADOS[i];
+      try {
+        await db.update('cursos_ajustes', { curso: 'eq.' + c.id }, { removido: false });
+        S.cursosAjustes = (S.cursosAjustes || []).map((x) => (x.curso === c.id ? { ...x, removido: false } : x));
+        CURSOS_APAGADOS.splice(i, 1); CURSOS.push(c); toast('Curso restaurado.'); desenha();
+      } catch (e) { toast(e.message, 'erro'); }
+    }));
+    box.querySelector('#gcOk').onclick = async (ev) => {
+      const nome = box.querySelector('#gcN').value.trim(), curto = box.querySelector('#gcC').value.trim() || nome, id = slug(nome);
+      if (!nome || !id) return toast('Escreva o nome do curso.', 'erro');
+      if (CURSOS.some((c) => c.id === id)) return toast('Já existe um curso com esse nome.', 'erro');
+      ev.target.disabled = true;
+      const reg = { id, nome, curto, banca: box.querySelector('#gcB').value, tema: box.querySelector('#gcT').value, edital: box.querySelector('#gcD').value.trim() };
+      try { await db.insert('cursos_extra', [reg]); CURSOS.push({ ...reg, materias: [], extra: true }); toast('Curso criado.'); desenha(); } catch (e) { toast(e.message, 'erro'); ev.target.disabled = false; }
+    };
+  };
+  desenha();
 }

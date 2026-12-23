@@ -94,6 +94,11 @@ export const CURSOS = [
       m('portugues'), m('rlm'), m('mpes'), m('administracao'), m('administrativo'), m('constitucional'), m('financeiro'), m('etica-cidadania'), m('informatica'),
     ],
   },
+  {
+    id: 'bnb-2027', tema: 'padrao', nome: 'Banco do Nordeste · 2027', curto: 'Banco do Nordeste 2027', banca: '',
+    edital: 'Curso em preparação para o concurso do Banco do Nordeste (2027). A banca e o edital serão definidos quando forem divulgados.',
+    materias: [m('portugues'), m('rlm'), m('informatica'), m('administracao'), m('financeiro'), m('constitucional'), m('administrativo')],
+  },
 ];
 export const cursoInfo = (id) => CURSOS.find((c) => c.id === id) || null;
 
@@ -141,3 +146,11 @@ export function filtrarMaterias(todas, perfil = S.profile) {
   for (const mat of todas) if (mat.nova && (mat.cursos || []).includes(c.id) && !fora.has(mat.id)) out.push(mat);
   return out;
 }
+
+// Cursos criados ou apagados pelo administrador: os criados (tabela cursos_extra) entram na lista; os apagados saem dela.
+export function aplicarCursos(extras = [], ajustes = []) {
+  const fora = new Set(ajustes.filter((a) => a.removido).map((a) => a.curso));
+  for (const e of extras) if (!CURSOS.some((c) => c.id === e.id)) CURSOS.push({ id: e.id, tema: e.tema || 'padrao', nome: e.nome, curto: e.curto || e.nome, banca: e.banca || '', edital: e.edital || '', materias: [], extra: true });
+  for (let i = CURSOS.length - 1; i >= 0; i--) if (fora.has(CURSOS[i].id)) { (CURSOS_APAGADOS.push(CURSOS[i])); CURSOS.splice(i, 1); }
+}
+export const CURSOS_APAGADOS = [];
