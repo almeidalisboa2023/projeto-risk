@@ -127,7 +127,7 @@ export async function render(el) {
   const totMes = S.sessoes.filter((s) => s.data >= mesIni).reduce((x, s) => x + s.minutos, 0);
   const MESES_ = ['janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho', 'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro'];
   el.innerHTML = `<header class="dp-cab"><div><h1 class="pg-tit">Desempenho</h1><p class="muted">${fmtH(totAll)} de estudo no total · ${fmtH(totMes)} em ${MESES_[hoje().getMonth()]}</p></div>
-    <div class="dp-bt"><button class="btn sec" id="dpLancar">Lançar horas</button><button class="btn" id="dpCrono">Iniciar cronômetro</button></div></header>
+    <div class="dp-bt"><button class="btn sec" id="dpInsta">Gerar resumo para o Instagram</button><button class="btn sec" id="dpLancar">Lançar horas</button><button class="btn" id="dpCrono">Iniciar cronômetro</button></div></header>
   <nav class="abas-pg dp-abas" id="dpAbas">${[7, 30, 90].map((n) => `<a href="#" data-n="${n}" class="${dper === n ? 'on' : ''}">${n} dias</a>`).join('')}</nav>
   ${horasHTML(dper)}
   ${desempenhoHTML(dper)}
@@ -163,6 +163,7 @@ export async function render(el) {
   </div>`;
 
   const $ = (s) => el.querySelector(s);
+  el.querySelector('#dpInsta').onclick = async () => (await import('../resumo-insta.js')).abrir(dper);
   el.querySelectorAll('#dpAbas a').forEach((a) => (a.onclick = (e) => { e.preventDefault(); dper = Number(a.dataset.n); render(el); }));
   $('#dpLancar').onclick = () => { $('#mMat').scrollIntoView({ behavior: 'smooth', block: 'center' }); $('#mMat').focus(); };
   $('#dpCrono').onclick = () => { location.hash = '#/cronometro'; return;
