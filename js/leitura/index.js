@@ -23,6 +23,7 @@ import { STF_JURIS } from './stf-const.js';
 import { COMPLEMENTO } from './complemento.js';
 import { OP2 } from './pcmg2.js';
 import { ML_IMG } from './ml-img.js';
+import { ADM_INEDITAS } from './adm-ineditas.js';
 
 // Cor e ícone de cada matéria (quadro colorido da página de leitura)
 const VISUAL = {
@@ -50,7 +51,7 @@ const comNovos = (m) => { const x = TOPICOS_EXTRA[m.id]; if (!x) return m;
 // Questões de RLM ganham a resolução passo a passo (marca o assunto em cada questão)
 const marcaRlm = (m) => (m.id !== 'rlm' && m.id !== 'fisica' ? m : { ...m, assuntos: m.assuntos.map((a) => ({ ...a, quiz: (a.quiz || []).map((q) => ({ ...q, [m.id === 'rlm' ? 'rlm' : 'fis']: a.id })) })) });
 // Banco de questões (Operação PCMG 2.0, Traumatologia, Criminologia e Medicina Legal com imagens): entra como assuntos novos de cada matéria
-const comOp2 = (m) => { const x = [...(OP2[m.id] || []), ...(m.id === 'medicina-legal' ? ML_IMG : [])]; if (!x.length) return m;
+const comOp2 = (m) => { const x = [...(OP2[m.id] || []), ...(m.id === 'medicina-legal' ? ML_IMG : []), ...(m.id === 'administrativo' ? ADM_INEDITAS : [])]; if (!x.length) return m;
   const ids = new Set(m.assuntos.map((a) => a.id)); return { ...m, assuntos: [...m.assuntos, ...x.filter((a) => !ids.has(a.id)).map((a) => ({ html: '', chaves: [], arts: 'Operação PCMG 2.0', ...a }))] }; };
 const BASES = [portugues, rlm, constitucional, administrativo, processo, penal, transito, belovale, ...NOVAS];
 const montar = (m0) => { const m = marcaRlm(comGab(aprofundar(comOp2(comNovos(m0))))); return { ...m, cor: VISUAL[m.id]?.[0] || m.cor || '#6B6458', ico: VISUAL[m.id]?.[1] || m.ico || '📖', atualizado: m.atualizado || 'novembro de 2026', ...(m.id === 'constituicao-supremo' ? { consulta: true, assuntos: m.assuntos.map((a) => ({ ...a, consulta: true })) } : {}) }; };

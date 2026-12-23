@@ -3211,3 +3211,4 @@ input, select, textarea { font-size: 16px; }
 .ri-prev canvas{height:min(62vh,640px);width:auto;max-width:100%;aspect-ratio:1080/1920;border-radius:8px}
 .ri-bt{display:flex;gap:10px;margin-top:12px;flex-wrap:wrap}
 .ri-prev{overflow:hidden}.modal:has(.ri-prev){overflow-x:hidden}
+.lt-gx { white-space: pre-line; }
