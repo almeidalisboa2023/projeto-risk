@@ -17,7 +17,7 @@ const tam = (b) => (b > 1048576 ? (b / 1048576).toFixed(1) + ' MB' : Math.max(1,
 export const SECOES = {
   apostila: { rota: 'apostilas', nome: 'Apostilas', um: 'apostila', ico: '', novo: 'nova apostila' },
   material: { rota: 'materiais', nome: 'Materiais', um: 'material', ico: '', novo: 'novo material' },
-  simulado: { rota: 'simulados', nome: 'Simulados', um: 'simulado', ico: '', novo: 'novo simulado' },
+  simulado: { rota: 'simulados-pdf', nome: 'Simulados', um: 'simulado', ico: '', novo: 'novo simulado' },
 };
 const tipoDe = (a) => (SECOES[a.tipo] ? a.tipo : 'apostila');
 
@@ -325,7 +325,7 @@ async function quadroSimulados(el, lista) {
     const vis = ord.filter((a) => (filtro === 'todos' || (filtro === 'feitos') === F.has(a.id)) && (!t || (a.titulo + ' ' + (a.categoria || '') + ' ' + (a.materia || '')).toLowerCase().includes(t)));
     el.querySelector('#smL').innerHTML = vis.map((a) => {
       const lock = bloqueado(a), ok = F.has(a.id);
-      return `<a class="sm-card ${lock ? 'lock' : ''} ${ok ? 'ok' : ''}" href="${lock ? '#/simulados' : '#/simulados?ver=' + a.id}" data-id="${a.id}">
+      return `<a class="sm-card ${lock ? 'lock' : ''} ${ok ? 'ok' : ''}" href="${lock ? '#/simulados-pdf' : '#/simulados-pdf?ver=' + a.id}" data-id="${a.id}">
         <div class="sm-info"><b>${esc(a.titulo)}</b><small>${esc(a.categoria || a.materia || 'Simulado')}${a.quiz?.length ? ' · ' + a.quiz.length + ' questões' : ''}${ok ? ' · ✓ resolvido' : ''}</small></div>
         <div class="sm-data"><i></i><span>${lock ? '' : ''}${a.liberar_em ? dataBR(a.liberar_em) : 'Liberado'}</span></div></a>`;
     }).join('') || `<div class="card"><p class="muted" style="margin:0">${lista.length ? 'Nenhum simulado neste filtro.' : 'Os simulados do seu curso aparecem aqui assim que forem disponibilizados.'}</p></div>`;
