@@ -116,6 +116,8 @@ export function materiasDoCurso(c, ajustes = S.cursosAjustes || []) {
 // Filtra a lista completa de matérias para o aluno: só as do curso, sem as removidas pelo administrador,
 // e com os assuntos restritos ao que o edital cobra. Sem curso definido (contas antigas) ou administrador: tudo.
 export function filtrarMaterias(todas, perfil = S.profile) {
+  return todas; // plataforma de questões: todos os alunos têm acesso ao mesmo conteúdo geral (sem edital específico)
+  // eslint-disable-next-line no-unreachable
   const v = perfil === S.profile ? visaoAluno() : null;
   if (v) perfil = { role: 'aluno', curso: v.curso, materias_removidas: [] };
   if (!perfil || perfil.role === 'admin') return todas;

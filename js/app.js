@@ -138,7 +138,6 @@ function layout(atual) {
   <div class="shell">
     <nav class="side" id="side">
       <a class="logo-img" href="#/painel" title="PROJETO R.I.S.K."><img src="img/risk-logo.png" alt="PROJETO R.I.S.K." width="220" height="66"></a>
-      ${ativos.length ? `<select id="selEdital" aria-label="Edital">${ativos.map((e) => `<option value="${e.id}" ${e.id === S.edital?.id ? 'selected' : ''}>${esc(e.concurso)}</option>`).join('')}</select>` : ''}
       ${GRUPOS.map((x) => `<a class="item ${x.id === g.id ? 'ativo' : ''}" href="#/${x.id}">${x.nome}</a>`).join('')}
       <div class="rodape">
         <div class="rd-user"><span class="rd-av">${esc((S.profile.nome || S.user.email || '?').trim().charAt(0).toUpperCase())}</span><div><b class="rd-nome">${esc(S.profile.nome || S.user.email)}</b><small>${isAdmin() ? 'Administrador' : 'Aluno'}</small></div></div>
