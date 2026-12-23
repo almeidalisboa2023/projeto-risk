@@ -22,33 +22,39 @@ export async function render(el, q) {
 const cabeca = (t, sub) => `<header class="pv-cab"><h1 class="pg-tit">${t}</h1>${sub ? `<p class="muted">${sub}</p>` : ''}</header>`;
 
 // ---------- 1) gerar ----------
-function telaGerar(el) {
-  const mats = SS.materiasComQuestoes(), doEd = SS.nomesDoEdital();
-  const marcadas = new Set(mats.filter((m) => doEd.has(m.nome)).map((m) => m.id));
-  el.innerHTML = `${cabeca('Simulado semanal', 'Gerado do banco de questões: escolha o conteúdo e o tamanho da prova.')}
+async function telaGerar(el) {
+  const mats = SS.materiasComQuestoes(), doEd = SS.nomesDoEdital(), MAX = SS.MAX_POR_MATERIA;
+  const { BANCAS_NOMES, ORIG_RISK, nomeBanca } = await import('./questoes.js');
+  const bancas = [[ORIG_RISK, nomeBanca(ORIG_RISK)], ...BANCAS_NOMES().map((n) => [n, n])];
+  el.innerHTML = `${cabeca('Simulado semanal', `Gerado do banco de questões. Até ${MAX} questões por matéria.`)}
   <section class="ss-card"><h2>Conteúdo</h2>
-    <div class="ss-topo-l"><span class="muted">Marque as matérias que entram no simulado</span><span class="sp"></span><button class="linkbtn" id="ssTodas" type="button">todas</button><button class="linkbtn" id="ssNenhuma" type="button">nenhuma</button></div>
-    <div class="ss-mats">${mats.map((m) => `<label class="ss-mat"><input type="checkbox" value="${esc(m.id)}" ${marcadas.has(m.id) ? 'checked' : ''}><span>${esc(m.nome)}</span><em>${m.n.toLocaleString('pt-BR')} q.</em></label>`).join('') || '<p class="muted">Nenhuma matéria com questões liberada ainda.</p>'}</div>
+    <div class="ss-topo-l"><span class="muted">Defina quantas questões de cada matéria entram (0 a ${MAX})</span><span class="sp"></span><b id="ssTot">0 questões</b><button class="linkbtn" id="ssZera" type="button">zerar</button></div>
+    <div class="ss-mats">${mats.map((m) => { const ini = doEd.has(m.nome) ? Math.min(5, MAX, m.n) : 0; return `<div class="ss-mat ${ini ? 'on' : ''}"><span>${esc(m.nome)}<em>${m.n.toLocaleString('pt-BR')} no banco</em></span><div class="ss-step"><button type="button" data-d="-1" aria-label="Menos">−</button><input type="number" min="0" max="${Math.min(MAX, m.n)}" value="${ini}" data-id="${esc(m.id)}" inputmode="numeric"><button type="button" data-d="1" aria-label="Mais">+</button></div></div>`; }).join('') || '<p class="muted">Nenhuma matéria com questões liberada ainda.</p>'}</div>
   </section>
-  <section class="ss-card"><h2>Formato</h2>
+  <section class="ss-card"><h2>Filtros</h2>
     <div class="ss-form">
-      <div class="campo"><label>Questões</label><select id="ssN">${[10, 20, 30, 40, 60].map((n) => `<option ${n === 30 ? 'selected' : ''}>${n}</option>`).join('')}</select></div>
-      <div class="campo"><label>Tipo</label><select id="ssT"><option value="me">Múltipla escolha (A a E)</option><option value="ce">Certo ou Errado</option><option value="misto">Misto</option></select></div>
+      <div class="campo"><label>Tipo</label><select id="ssT"><option value="me">Múltipla escolha (A a E)</option><option value="ce">Certo ou Errado</option><option value="misto">Todos</option></select></div>
+      <div class="campo"><label>Banca</label><select id="ssB"><option value="">Todas as bancas</option>${bancas.map(([v, n]) => `<option value="${esc(v)}">${esc(n)}</option>`).join('')}</select></div>
+      <div class="campo"><label>Situação</label><select id="ssS"><option value="prioriza">Priorizar não resolvidas</option><option value="novas">Só não resolvidas</option><option value="todas">Todas</option></select></div>
     </div>
-    <label class="check"><input type="checkbox" id="ssNovas" checked> <span>Priorizar questões que ainda não resolvi</span></label>
     <div class="ss-bt"><button class="btn" id="ssGerar" type="button">Gerar simulado</button><span class="muted" id="ssSt"></span></div>
   </section>`;
-  const caixas = () => [...el.querySelectorAll('.ss-mat input')];
-  el.querySelector('#ssTodas').onclick = () => caixas().forEach((c) => (c.checked = true));
-  el.querySelector('#ssNenhuma').onclick = () => caixas().forEach((c) => (c.checked = false));
+  const ins = () => [...el.querySelectorAll('.ss-mat input')];
+  const val = (i) => Math.max(0, Math.min(Number(i.max), Math.floor(Number(i.value) || 0)));
+  const atualiza = () => { let t = 0; ins().forEach((i) => { const v = val(i); i.value = v; t += v; i.closest('.ss-mat').classList.toggle('on', v > 0); }); el.querySelector('#ssTot').textContent = `${t} ${t === 1 ? 'questão' : 'questões'}`; };
+  el.querySelector('.ss-mats').onclick = (e) => { const b = e.target.closest('button[data-d]'); if (!b) return; const i = b.parentNode.querySelector('input'); i.value = val(i) + Number(b.dataset.d); atualiza(); };
+  el.querySelector('.ss-mats').oninput = atualiza;
+  el.querySelector('#ssZera').onclick = () => { ins().forEach((i) => (i.value = 0)); atualiza(); };
+  atualiza();
   el.querySelector('#ssGerar').onclick = async (ev) => {
-    const ids = caixas().filter((c) => c.checked).map((c) => c.value);
-    if (!ids.length) return toast('Escolha pelo menos uma matéria.', 'erro');
+    const cotas = {}; ins().forEach((i) => { const v = val(i); if (v) cotas[i.dataset.id] = v; });
+    const pedido = Object.values(cotas).reduce((a, b) => a + b, 0);
+    if (!pedido) return toast('Escolha pelo menos uma questão.', 'erro');
     const b = ev.target, st = el.querySelector('#ssSt'); b.disabled = true; b.textContent = 'Gerando…';
     try {
-      const sim = await SS.gerar({ mats: ids, n: Number(el.querySelector('#ssN').value), tipo: el.querySelector('#ssT').value, novas: el.querySelector('#ssNovas').checked, salt: Date.now() % 100000 }, (t) => { st.textContent = t; });
+      const sim = await SS.gerar({ cotas, tipo: el.querySelector('#ssT').value, banca: el.querySelector('#ssB').value, situacao: el.querySelector('#ssS').value, salt: Date.now() % 100000 }, (t) => { st.textContent = t; });
       SS.salvar(sim);
-      if (sim.n < Number(el.querySelector('#ssN').value)) toast(`O banco só tem ${sim.n} questões com essas opções; o simulado ficou com ${sim.n}.`);
+      if (sim.n < pedido) toast(`Com esses filtros o banco tem só ${sim.n} das ${pedido} questões pedidas.`);
       render(el, new URLSearchParams());
     } catch (e) { toast(e.message || 'Não foi possível gerar o simulado.', 'erro'); b.disabled = false; b.textContent = 'Gerar simulado'; st.textContent = ''; }
   };
