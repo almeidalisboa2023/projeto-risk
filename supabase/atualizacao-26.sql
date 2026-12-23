@@ -3,12 +3,13 @@
 --
 -- O que muda:
 --  • O administrador cria pastas (uma por curso) com imagem de capa e envia quantos simulados em PDF quiser.
---  • O aluno aprovado vê as pastas e os simulados, e pode abrir ou baixar.
+--  • Cada pasta pertence a um curso: o aluno aprovado vê só as pastas do curso dele, e pode abrir ou baixar.
 --  • Os PDFs e as capas ficam num espaço privado (bucket "simulados").
 
 create table if not exists public.sim_pastas (
   id uuid primary key default gen_random_uuid(),
   nome text not null,
+  curso text,                       -- curso (id) a que a pasta pertence; vazio = todos os cursos
   capa text,                        -- caminho da imagem de capa no bucket "simulados"
   ordem bigint default 0,
   created_at timestamptz default now()
@@ -22,15 +23,16 @@ create table if not exists public.sim_arquivos (
   ordem bigint default 0,
   created_at timestamptz default now()
 );
+alter table public.sim_pastas add column if not exists curso text;
 alter table public.sim_pastas enable row level security;
 alter table public.sim_arquivos enable row level security;
 
 drop policy if exists "sim_pastas le" on public.sim_pastas;
-create policy "sim_pastas le" on public.sim_pastas for select using (public.is_admin() or public.meu_status() = 'aprovado');
+create policy "sim_pastas le" on public.sim_pastas for select using (public.is_admin() or (public.meu_status() = 'aprovado' and (curso is null or curso = public.meu_curso())));
 drop policy if exists "sim_pastas admin" on public.sim_pastas;
 create policy "sim_pastas admin" on public.sim_pastas for all using (public.is_admin()) with check (public.is_admin());
 drop policy if exists "sim_arquivos le" on public.sim_arquivos;
-create policy "sim_arquivos le" on public.sim_arquivos for select using (public.is_admin() or public.meu_status() = 'aprovado');
+create policy "sim_arquivos le" on public.sim_arquivos for select using (public.is_admin() or exists (select 1 from public.sim_pastas p where p.id = pasta_id));
 drop policy if exists "sim_arquivos admin" on public.sim_arquivos;
 create policy "sim_arquivos admin" on public.sim_arquivos for all using (public.is_admin()) with check (public.is_admin());
 

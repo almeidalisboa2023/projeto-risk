@@ -4,6 +4,7 @@ import { db, storage } from '../backend.js';
 import { esc } from '../util.js';
 import { toast, loading } from '../ui.js';
 import { carregaPdfJs } from '../pdf-questoes.js';
+import { CURSOS, cursoInfo, meuCurso } from '../cursos.js';
 
 const B = 'simulados';
 const tam = (b) => (b > 1048576 ? (b / 1048576).toFixed(1) + ' MB' : Math.max(1, Math.round(b / 1024)) + ' KB');
@@ -29,7 +30,7 @@ export async function render(el, q) {
   let pastas = [], arqs = [];
   try {
     [pastas, arqs] = await Promise.all([db.select('sim_pastas', { order: 'ordem.asc,created_at.asc' }), db.select('sim_arquivos', { order: 'ordem.asc,created_at.asc' })]);
-  } catch (e) { el.innerHTML = `<div class="card"><p>${esc(e.message)}</p></div>`; return; }
+  } catch (e) { el.innerHTML = `<div class="card"><p><b>Simulados ainda não foi ativado no banco de dados.</b></p><p class="muted">${isAdmin() ? 'Rode o arquivo supabase/atualizacao-26.sql no Supabase (SQL Editor > New query > Run) e recarregue a página.' : 'Avise o administrador.'}</p><p class="muted" style="font-size:12px">${esc(e.message)}</p></div>`; return; }
   const pid = q?.get('p'), aid = q?.get('ver');
   const pasta = pastas.find((x) => x.id === pid);
   if (aid) { const a = arqs.find((x) => x.id === aid); if (a) return leitor(el, a, pastas.find((x) => x.id === a.pasta_id)); }
@@ -38,17 +39,20 @@ export async function render(el, q) {
 }
 
 // ---------- Pastas ----------
-async function lista(el, pastas, arqs) {
-  const adm = isAdmin();
-  el.innerHTML = `<div class="row"><h1 style="margin:0">Simulados</h1><span class="sp"></span>${adm ? '<button class="btn mini" id="spNova">+ Nova pasta</button>' : ''}</div>
+async function lista(el, pastas0, arqs, filtro = '') {
+  const adm = isAdmin(), meu = meuCurso()?.id;
+  const pastas = adm ? pastas0.filter((p) => !filtro || p.curso === filtro) : pastas0.filter((p) => !p.curso || p.curso === meu);
+  el.innerHTML = `<div class="row"><h1 style="margin:0">Simulados${!adm && meuCurso() ? ' · ' + esc(meuCurso().curto) : ''}</h1><span class="sp"></span>${adm ? '<button class="btn mini" id="spNova">+ Nova pasta</button>' : ''}</div>
+    ${adm ? `<div class="row" style="margin-top:10px"><select id="spFil"><option value="">Todos os cursos</option>${CURSOS.map((c) => `<option value="${c.id}" ${c.id === filtro ? 'selected' : ''}>${esc(c.curto)}</option>`).join('')}</select></div>` : ''}
     <div id="spForm"></div>
     ${pastas.length ? `<div class="sp-grade">${pastas.map((p) => `<div class="sp-pasta"><a class="sp-capa" href="#/simulados?p=${p.id}" data-capa="${esc(p.capa || '')}"><span class="sp-ini">${esc(p.nome.slice(0, 2).toUpperCase())}</span></a>
-      <div class="sp-info"><a href="#/simulados?p=${p.id}"><b>${esc(p.nome)}</b></a><small>${arqs.filter((x) => x.pasta_id === p.id).length} simulado(s)</small>
+      <div class="sp-info"><a href="#/simulados?p=${p.id}"><b>${esc(p.nome)}</b></a><small>${p.curso ? esc(cursoInfo(p.curso)?.curto || p.curso) + ' · ' : ''}${arqs.filter((x) => x.pasta_id === p.id).length} simulado(s)</small>
       ${adm ? `<div class="row" style="gap:6px;margin-top:8px"><button class="btn sec mini" data-ed="${p.id}">Editar</button><button class="btn sec mini" data-rm="${p.id}">Excluir</button></div>` : ''}</div></div>`).join('')}</div>`
       : `<div class="card"><p class="muted" style="margin:0">${adm ? 'Nenhuma pasta ainda. Clique em “Nova pasta” para criar a primeira.' : 'Os simulados aparecem aqui assim que forem disponibilizados.'}</p></div>`}`;
   el.querySelectorAll('[data-capa]').forEach(async (a) => { const u = await capaUrl(a.dataset.capa); if (u) { a.style.backgroundImage = `url(${u})`; a.classList.add('tem'); } });
   if (!adm) return;
-  el.querySelector('#spNova').onclick = () => formPasta(el, null, () => render(el));
+  el.querySelector('#spFil').onchange = (e) => lista(el, pastas0, arqs, e.target.value);
+  el.querySelector('#spNova').onclick = () => { formPasta(el, null, () => render(el), filtro); el.querySelector('#spForm').scrollIntoView({ behavior: 'smooth' }); };
   el.querySelectorAll('[data-ed]').forEach((b) => (b.onclick = () => { formPasta(el, pastas.find((x) => x.id === b.dataset.ed), () => render(el)); el.querySelector('#spForm').scrollIntoView({ behavior: 'smooth' }); }));
   el.querySelectorAll('[data-rm]').forEach((b) => (b.onclick = async () => {
     const p = pastas.find((x) => x.id === b.dataset.rm), fs = arqs.filter((x) => x.pasta_id === p.id);
@@ -57,21 +61,24 @@ async function lista(el, pastas, arqs) {
   }));
 }
 
-function formPasta(el, p, volta) {
+function formPasta(el, p, volta, cursoIni = '') {
   const box = el.querySelector('#spForm');
   box.innerHTML = `<div class="card" style="margin-top:12px"><h3 style="margin-top:0">${p ? 'Editar pasta' : 'Nova pasta'}</h3>
-    <div class="campo"><label>Nome (ex.: o curso)</label><input id="spN" style="width:100%" value="${esc(p?.nome || '')}" placeholder="Ex.: Polícia Civil MG"></div>
+    <div class="campo"><label>Curso</label><select id="spCur" style="width:100%"><option value="">Escolha o curso…</option>${CURSOS.map((c) => `<option value="${c.id}" ${(p?.curso || cursoIni) === c.id ? 'selected' : ''}>${esc(c.nome)}</option>`).join('')}</select></div>
+    <div class="campo"><label>Nome da pasta</label><input id="spN" style="width:100%" value="${esc(p?.nome || '')}" placeholder="Ex.: Polícia Civil MG"></div>
     <div class="campo"><label>Imagem de capa ${p?.capa ? '(deixe em branco para manter a atual)' : ''}</label><input type="file" id="spC" accept="image/*"></div>
     <div class="row"><span class="sp"></span><button class="btn sec" id="spX">Cancelar</button><button class="btn verde" id="spOk">${p ? 'Salvar' : 'Criar pasta'}</button></div></div>`;
   box.querySelector('#spX').onclick = () => (box.innerHTML = '');
   box.querySelector('#spOk').onclick = async (ev) => {
     const nome = box.querySelector('#spN').value.trim(), f = box.querySelector('#spC').files[0];
+    const curso = box.querySelector('#spCur').value;
+    if (!curso) return toast('Escolha o curso da pasta.', 'erro');
     if (!nome) return toast('Escreva o nome da pasta.', 'erro');
     ev.target.disabled = true; ev.target.textContent = 'Salvando…';
     try {
       let capa = p?.capa || null;
       if (f) { const novo = `capas/${Date.now()}.jpg`; await storage.upload(B, novo, await reduzir(f)); if (capa) storage.remove(B, capa).catch(() => {}); capa = novo; }
-      if (p) await db.update('sim_pastas', { id: 'eq.' + p.id }, { nome, capa }); else await db.insert('sim_pastas', [{ nome, capa, ordem: Date.now() }]);
+      if (p) await db.update('sim_pastas', { id: 'eq.' + p.id }, { nome, capa, curso }); else await db.insert('sim_pastas', [{ nome, capa, curso, ordem: Date.now() }]);
       toast('Salvo.'); volta();
     } catch (e) { toast(e.message, 'erro'); ev.target.disabled = false; ev.target.textContent = p ? 'Salvar' : 'Criar pasta'; }
   };
