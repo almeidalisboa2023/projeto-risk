@@ -40,7 +40,8 @@ const POR_PAG = 10;
 // Tópico completo = cerca de 1 hora de leitura (55 min ou mais) e 100 questões ou mais
 // Matéria de consulta (Constituição e o Supremo): conteúdo do STF sob demanda, conta como completa
 // Tópico ainda não baixado (texto aprofundado sob demanda): minutos e questões vêm de prof/meta.js
-const topicoCompleto = (a) => !!a.consulta || (a._min ?? minutosLeitura(a.html + (a.aprof || ''), 0)) >= 55 && (a._q ?? (a.quiz || []).length) >= 100;
+const metaDe = (a) => ({ min: a.meta?.min ?? 55, q: a.meta?.q ?? 100 });
+const topicoCompleto = (a) => !!a.consulta || (a._min ?? minutosLeitura(a.html + (a.aprof || ''), 0)) >= metaDe(a).min && (a._q ?? (a.quiz || []).length) >= metaDe(a).q;
 const materiaCompleta = (m) => m.assuntos.length > 0 && m.assuntos.every(topicoCompleto);
 let REV = null; // { 'materia' ou 'materia/assunto': [motivos] }
 async function carregarRevisoes(mats) {
@@ -248,7 +249,7 @@ function leitura(el, q, mat, idx) {
       <h2 class="lt-h">${esc(a.titulo)}</h2>
       <p class="muted lt-sub">${a.editado ? 'Revisado pelo administrador' : 'Atualizado em ' + esc(String(mat.atualizado || '').split(' · ')[0]) + ' · ' + (a.quiz || []).length + ' questões neste tópico'}</p>
       <p class="muted lt-ia">Texto, questões e flashcards elaborados com auxílio de inteligência artificial e revisados pela equipe do PROJETO R.I.S.K. Achou algo errado? Use “Reportar erro”.</p>
-      ${isAdmin() ? `<div class="st-admin">${bolas(mat, a)} <b>${topicoCompleto(a) ? 'Tópico completo' : `Faltam: ${minutosLeitura(a.html + (a.aprof || ''), 0) < 55 ? `leitura (${minutosLeitura(a.html + (a.aprof || ''), 0)} de 55 min)` : ''}${minutosLeitura(a.html + (a.aprof || ''), 0) < 55 && (a.quiz || []).length < 100 ? ' e ' : ''}${(a.quiz || []).length < 100 ? `questões (${(a.quiz || []).length} de 100)` : ''}`}</b>
+      ${isAdmin() ? `<div class="st-admin">${bolas(mat, a)} <b>${topicoCompleto(a) ? 'Tópico completo' : `Faltam: ${minutosLeitura(a.html + (a.aprof || ''), 0) < metaDe(a).min ? `leitura (${minutosLeitura(a.html + (a.aprof || ''), 0)} de ${metaDe(a).min} min)` : ''}${minutosLeitura(a.html + (a.aprof || ''), 0) < metaDe(a).min && (a.quiz || []).length < metaDe(a).q ? ' e ' : ''}${(a.quiz || []).length < metaDe(a).q ? `questões (${(a.quiz || []).length} de ${metaDe(a).q})` : ''}`}</b>
         ${(REV?.[mat.id + '/' + a.id] || []).length ? `<span class="muted">· ${esc(REV[mat.id + '/' + a.id].join('; '))}</span>` : ''}<span class="sp"></span>
         <button class="btn mini sec" id="stMarca">${(REV?.[mat.id + '/' + a.id] || []).some((x) => x !== 'Erro reportado por aluno') ? 'Tirar marca de atualização' : 'Marcar para atualizar'}</button></div>` : ''}
       <div class="abas lt-abas" id="ltAbas">

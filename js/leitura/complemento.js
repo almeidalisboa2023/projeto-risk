@@ -1,6 +1,7 @@
 // Complemento de revisão: quadros de fixação anexados ao fim dos tópicos (matéria → assunto).
 // Entram na leitura (aba Aprofundamento) e fecham a meta de 55 min de leitura por tópico.
 import { peg, box, C, E } from './blocos.js';
+import { GEO } from './comp-geopolitica.js';
 
 const tab = (cab, linhas) => `<table class="tab"><tr>${cab.map((c) => `<th>${c}</th>`).join('')}</tr>${linhas.map((l) => `<tr>${l.map((c, i) => `<td>${i === 0 ? `<b>${c}</b>` : c}</td>`).join('')}</tr>`).join('')}</table>`;
 const lista = (itens) => `<ul>${itens.map((i) => `<li>${i}</li>`).join('')}</ul>`;
@@ -457,3 +458,5 @@ const MAIS = {
   },
 };
 for (const [m, as] of Object.entries(MAIS)) for (const [a, html] of Object.entries(as)) COMPLEMENTO[m][a].html += html;
+
+COMPLEMENTO.geopolitica = { ...(COMPLEMENTO.geopolitica || {}), ...GEO };

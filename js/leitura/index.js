@@ -28,7 +28,7 @@ const VISUAL = {
   penal: ['#C8102E', '⚖️'], administrativo: ['#0F766E', '🗂'], belovale: ['#1E3A8A', '🏘'], 'processo-penal': ['#7B3FA0', '🔎'], transito: ['#D4A017', '🚦'],
 };
 // Ordem do quadro; processo penal vem antes de penal para "Direito Penal e Processual Penal" achar os dois
-const junta = (a, x) => (x ? { ...a, aprof: (a.aprof || '') + (x.html || ''), quiz: [...(a.quiz || []), ...(x.quiz || [])] } : a);
+const junta = (a, x) => (x ? { ...a, aprof: (a.aprof || '') + (x.html || ''), quiz: [...(a.quiz || []), ...(x.quiz || [])], ...(x.meta ? { meta: x.meta } : {}) } : a);
 // Texto aprofundado (profundo.js) substitui o texto curto do assunto e soma as questões novas
 // O texto antigo não se perde: vai para a aba Aprofundamento como leitura complementar.
 const fundo = (a, p) => (p && !p.html ? { ...a, quiz: [...(p.quiz || []), ...(a.quiz || [])] } : p ? { ...a, html: p.html, aprof: `<h3 class="lt-aprof">📚 Leitura complementar: outros exemplos e quadros</h3>${p.ant || ''}${a.html || ''}${a.aprof || ''}`, quiz: [...(p.quiz || []), ...(a.quiz || [])], profundo: true } : a);
