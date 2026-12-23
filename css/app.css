@@ -2992,8 +2992,8 @@ input:focus, select:focus, textarea:focus { border-color: #d6a83d; outline: none
   .in-col { grid-template-columns: 1fr; }
   .in-topo h1, .qb-cab h1 { font-size: 26px; }
   .qb-filtros.qc-pan { grid-template-columns: 1fr 1fr; } .qb-filtros .qb-busca { grid-column: 1 / -1; }
-  .inf { display: grid; grid-template-columns: repeat(5, 1fr); position: fixed; left: 0; right: 0; bottom: 0; z-index: 50; background: #0b0b0d; border-top: 1px solid var(--borda); padding-bottom: env(safe-area-inset-bottom); }
-  .inf a { text-align: center; padding: 14px 2px; font: 500 12.5px 'IBM Plex Sans', sans-serif; color: #9aa3b2; text-decoration: none; }
+  .inf { display: grid; grid-template-columns: repeat(6, 1fr); position: fixed; left: 0; right: 0; bottom: 0; z-index: 50; background: #0b0b0d; border-top: 1px solid var(--borda); padding-bottom: env(safe-area-inset-bottom); }
+  .inf a { text-align: center; padding: 14px 1px; font: 500 11.5px 'IBM Plex Sans', sans-serif; color: #9aa3b2; text-decoration: none; }
   .inf a.on { color: #d6a83d; font-weight: 600; box-shadow: inset 0 2px 0 #d6a83d; }
 }
 @media (max-width: 560px) { .in-num { grid-template-columns: 1fr 1fr; } .in-num > div { padding: 16px; } .in-num b { font-size: 24px; } .qb-pp button { min-width: 40px; height: 40px; } }
@@ -3212,3 +3212,14 @@ input, select, textarea { font-size: 16px; }
 .ri-bt{display:flex;gap:10px;margin-top:12px;flex-wrap:wrap}
 .ri-prev{overflow:hidden}.modal:has(.ri-prev){overflow-x:hidden}
 .lt-gx { white-space: pre-line; }
+/* Simulados em pastas */
+.sp-grade { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 14px; margin-top: 14px; }
+.sp-pasta { background: var(--card); border: 1px solid var(--borda); border-radius: 14px; overflow: hidden; }
+.sp-capa { display: flex; align-items: center; justify-content: center; aspect-ratio: 16/10; background: var(--pill) center/cover no-repeat; text-decoration: none; }
+.sp-capa.tem .sp-ini { display: none; }
+.sp-ini { font-family: Montserrat, sans-serif; font-weight: 800; font-size: 34px; color: var(--txt2); }
+.sp-info { padding: 12px 14px 14px; display: flex; flex-direction: column; gap: 2px; }
+.sp-info a { color: var(--txt); text-decoration: none; }
+.sp-info small { color: var(--txt2); }
+.sp-arq { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin: 0 0 10px; }
+.sp-an { display: flex; flex-direction: column; gap: 2px; min-width: 0; flex: 1; }

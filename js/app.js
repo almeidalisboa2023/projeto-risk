@@ -48,7 +48,7 @@ const PAGINAS = {
   redacao: ['Treino de redação', IC['redacao'], () => import('./pages/redacao-treino.js')],
   apostilas: ['Apostilas', IC['apostilas'], () => import('./pages/apostilas.js')],
   materiais: ['Materiais', IC['materiais'], () => import('./pages/materiais.js')],
-  simulados: ['Simulados', IC['simulados'], () => import('./pages/provas.js')],
+  simulados: ['Simulados', IC['simulados'], () => import('./pages/simulados-pastas.js')],
   'simulado-sem': ['Simulado semanal', IC['simulados'], () => import('./pages/simulado-sem.js')],
   'simulado-treino': ['Simulado', IC['simulados'], () => import('./pages/simulados.js')],
   'simulados-pdf': ['Simulados em PDF', IC['simulados'], () => import('./pages/simulados-pdf.js')],
@@ -59,7 +59,7 @@ const PAGINAS = {
 // Páginas que existem, mas não aparecem no menu (abertas por links de dentro do app)
 const OCULTAS = new Set(['tabela-verdade']);
 // Plataforma de questões: o conteúdo de estudo fica desativado (os arquivos continuam no site)
-const DESATIVADAS = new Set(['calendario', 'leitura', 'apostilas', 'materiais', 'edital', 'redacao', 'simulados', 'simulados-pdf', 'simulado-sem', 'simulado-treino']);
+const DESATIVADAS = new Set(['calendario', 'leitura', 'apostilas', 'materiais', 'edital', 'redacao', 'simulados-pdf', 'simulado-sem', 'simulado-treino']);
 const root = document.getElementById('app');
 
 export function tema() { return document.documentElement.dataset.theme || 'dark'; } // padrão da marca: escuro
@@ -116,6 +116,7 @@ function faixaVencimento() {
 const GRUPOS = [
   { id: 'painel', nome: 'Início', abas: [['painel', 'Início']] },
   { id: 'questoes', nome: 'Questões', abas: [['questoes', 'Resolver'], ['caderno', 'Caderno de erros'], ['registrar', 'Registrar questões']], extra: ['tabela-verdade'] },
+  { id: 'simulados', nome: 'Simulados', abas: [['simulados', 'Simulados']] },
   { id: 'horas', nome: 'Desempenho', abas: [['horas', 'Desempenho']] },
   { id: 'cronometro', nome: 'Cronômetro', abas: [['cronometro', 'Cronômetro']] },
 ];
@@ -133,7 +134,7 @@ function layout(atual) {
   const vis = visaoAluno();
   const g = grupoDe(atual);
   const abas = g.abas.length > 1 ? `<nav class="abas-pg" aria-label="${esc(g.nome)}">${g.abas.map(([k, n]) => `<a href="#/${k}" class="${k === atual ? 'on' : ''}">${n}</a>`).join('')}</nav>` : '';
-  const inf = [['painel', 'Início'], ['questoes', 'Questões'], ['horas', 'Desempenho'], ['cronometro', 'Cronômetro']];
+  const inf = [['painel', 'Início'], ['questoes', 'Questões'], ['simulados', 'Simulados'], ['horas', 'Desempenho'], ['cronometro', 'Cronômetro']];
   return `${MODO_DEMO ? '<div class="demo">Modo demonstração – dados de exemplo salvos só neste navegador</div>' : ''}${vis ? faixaVisao(vis) : ''}
   <div class="shell">
     <nav class="side" id="side">
