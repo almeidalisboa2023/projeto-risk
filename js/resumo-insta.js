@@ -36,8 +36,6 @@ export async function desenhar(cv, d) {
   // topo
   const lg = await logo(), lh = 120, lw = (lg.width / lg.height) * lh; c.save(); rr(c, 80, 130, lw, lh, 18); c.clip(); c.fillStyle = '#000'; c.fillRect(80, 130, lw, lh); c.drawImage(lg, 80, 130, lw, lh); c.restore();
   T('MEU RESUMO DE ESTUDOS', W - 80, 205, 30, { peso: 600, cor: COR.ouro, al: 'right' });
-  const per = d.dias ? `${ddm(d.de)} a ${ddm(d.ate)} de ${d.ate.getFullYear()}` : `Desde ${ddm(d.de)} de ${d.de.getFullYear()}`;
-  T(per.toUpperCase(), W - 80, 245, 24, { peso: 500, cor: COR.sec, al: 'right', fam: "'IBM Plex Sans'" });
   c.fillStyle = COR.borda; c.fillRect(80, 290, W - 160, 2);
   // horas
   T(d.dias ? `HORAS ESTUDADAS · ${d.dias} DIAS` : 'HORAS DE ESTUDO · TOTAL', 80, 390, 30, { peso: 600, cor: COR.sec });
@@ -78,6 +76,8 @@ export function abrir(diasInicial = 7) {
     <p class="muted" style="font-size:12px;margin:8px 0 0">Imagem 1080 × 1920 px, no formato dos Stories.</p>`, {
     onMount: (m) => {
       const cv = m.querySelector('#riCv'); let dias = diasInicial;
+      const ajusta = () => { const h = Math.max(300, Math.min(window.innerHeight * 0.58, 640)), w = Math.min(h * 1080 / 1920, m.clientWidth - 60); cv.style.setProperty('width', Math.round(w) + 'px', 'important'); cv.style.setProperty('height', Math.round(w * 1920 / 1080) + 'px', 'important'); cv.style.setProperty('max-width', 'none', 'important'); };
+      ajusta(); window.addEventListener('resize', ajusta);
       const desenha = () => desenhar(cv, dados(dias)).catch((e) => toast('Não foi possível gerar a imagem: ' + (e.message || e), 'erro'));
       m.querySelectorAll('.ri-per button').forEach((b) => (b.onclick = () => { dias = Number(b.dataset.n); m.querySelectorAll('.ri-per button').forEach((x) => x.classList.toggle('on', x === b)); desenha(); }));
       const blob = () => new Promise((ok) => cv.toBlob(ok, 'image/png'));
