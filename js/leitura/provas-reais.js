@@ -1,10 +1,13 @@
 // Provas reais (várias bancas) distribuídas por matéria e assunto. Cada lote novo entra na lista LOTES.
 import IBGP from './pr-ibgp.js';
 import IDECAN from './pr-idecan.js';
-const LOTES = [IBGP, IDECAN];
+import CEBRASPE from './pr-cebraspe.js';
+const LOTES = [IBGP, IDECAN, CEBRASPE];
 const A = (id, titulo, arts, chaves, txt) => ({ id, titulo, arts, chaves, html: `<p>${txt}</p><p><b>Como estudar:</b> use o gabarito comentado de cada questão real para ver o que a banca cobra e consulte a norma indicada.</p>`, quiz: [] });
 // Matérias criadas para receber questões que não cabem nas existentes
 const NOVAS_MAT = {
+  'legislacao-pcdf': { id: 'legislacao-pcdf', nome: 'Legislação da Polícia Civil do DF', cor: '#1F4E79', ico: '🛡', apelidos: ['pcdf', 'policia civil do distrito federal', 'lodf', 'legislacao pcdf', 'escrivao pcdf'],
+    assuntos: [A('estrutura-carreira', 'Estrutura, carreira e atribuições da PCDF', 'Lei 9.264/1996; Decreto-lei 2.266/1985; LODF, art. 119', ['PCDF', 'escrivão', 'carreira', 'institutos', 'ouvidoria'], 'Estrutura organizacional, carreira policial, regime disciplinar e atribuições dos órgãos da Polícia Civil do Distrito Federal, como cobrados em concursos.')] },
   municipais: { id: 'municipais', nome: 'Legislação e Conhecimentos Municipais', cor: '#7C3F00', ico: '🏘', apelidos: ['municipais', 'lei organica', 'conhecimentos do municipio', 'legislacao municipal', 'historia e geografia do municipio'],
     assuntos: [A('leg-municipal', 'Lei Orgânica, regimento e estatutos municipais', 'CF, arts. 29 e 30 e leis locais', ['lei orgânica', 'vereador', 'câmara municipal'], 'Questões reais sobre a Lei Orgânica, o regimento interno da Câmara e os estatutos dos servidores de cada município, ligadas às regras da Constituição Federal sobre os municípios.'),
       A('hist-local', 'História, geografia e dados do município', 'Conhecimentos locais', ['história', 'população', 'IBGE'], 'Questões reais sobre a história, a formação e os dados do município, cobradas em concursos municipais.')] },
@@ -18,6 +21,7 @@ const NOVAS_MAT = {
 };
 // Assuntos novos dentro de matérias que já existem
 const NOVOS_ASSUNTOS = {
+  extravagante: [A('seg-privada', 'Estatuto da Segurança Privada (Lei 14.967/2024)', 'Lei 14.967/2024', ['segurança privada', 'vigilante', 'agência bancária', 'DPF'], 'Serviços de segurança privada, requisitos do vigilante, obrigações das instituições financeiras e competências da Polícia Federal.')],
   'direitos-humanos': [A('eca', 'ECA, Convenção sobre os Direitos da Criança e proteção integral', 'Lei 8.069/1990; Decreto 99.710/1990', ['ECA', 'criança', 'adolescente', 'proteção integral'], 'Estatuto da Criança e do Adolescente, Convenção sobre os Direitos da Criança e política de convivência familiar e comunitária.'),
     A('socioeducativo', 'Sistema socioeducativo e regras internacionais', 'Lei 12.594/2012; Regras de Beijing, Mandela e Havana', ['socioeducativo', 'internação', 'Regras de Mandela', 'Regras de Havana'], 'Atendimento socioeducativo, Central de Vagas, código de ética do DEGASE e as regras internacionais sobre adolescentes e presos.')],
   penal: [A('tortura', 'Crime de tortura (Lei 9.455/1997)', 'Lei 9.455/1997', ['tortura', 'agente público', 'perda do cargo'], 'Definição do crime de tortura, penas, causas de aumento e efeitos da condenação.')],
