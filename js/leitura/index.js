@@ -23,7 +23,7 @@ import { STF_JURIS } from './stf-const.js';
 import { COMPLEMENTO } from './complemento.js';
 import { OP2 } from './pcmg2.js';
 import { ML_IMG } from './ml-img.js';
-import { PROVAS_EXTRA, PROVAS_MATERIAS } from './provas-reais.js';
+import { PROVAS_EXTRA, PROVAS_MATERIAS, PROVAS_ASSUNTOS } from './provas-reais.js';
 import { ADM_INEDITAS } from './adm-ineditas.js';
 import { ADM_L02 } from './adm-l02.js';
 import { ADM_L03 } from './adm-l03.js';
@@ -58,7 +58,7 @@ const comNovos = (m) => { const x = TOPICOS_EXTRA[m.id]; if (!x) return m;
 // Questões de RLM ganham a resolução passo a passo (marca o assunto em cada questão)
 const marcaRlm = (m) => (m.id !== 'rlm' && m.id !== 'fisica' ? m : { ...m, assuntos: m.assuntos.map((a) => ({ ...a, quiz: (a.quiz || []).map((q) => ({ ...q, [m.id === 'rlm' ? 'rlm' : 'fis']: a.id })) })) });
 // Banco de questões (Operação PCMG 2.0, Traumatologia, Criminologia e Medicina Legal com imagens): entra como assuntos novos de cada matéria
-const comOp2 = (m) => { const x = [...(OP2[m.id] || []), ...(m.id === 'medicina-legal' ? ML_IMG : []), ...(m.id === 'administrativo' ? [...ADM_INEDITAS, ...ADM_L02, ...ADM_L03, ...ADM_L04, ...ADM_L05, ...ADM_L06, ...ADM_L07] : [])]; if (!x.length) return m;
+const comOp2 = (m) => { const x = [...(OP2[m.id] || []), ...(m.id === 'medicina-legal' ? ML_IMG : []), ...(PROVAS_ASSUNTOS[m.id] || []), ...(m.id === 'administrativo' ? [...ADM_INEDITAS, ...ADM_L02, ...ADM_L03, ...ADM_L04, ...ADM_L05, ...ADM_L06, ...ADM_L07] : [])]; if (!x.length) return m;
   const ids = new Set(m.assuntos.map((a) => a.id)); return { ...m, assuntos: [...m.assuntos, ...x.filter((a) => !ids.has(a.id)).map((a) => ({ html: '', chaves: [], arts: 'Operação PCMG 2.0', ...a }))] }; };
 const BASES = [portugues, rlm, constitucional, administrativo, processo, penal, transito, belovale, ...NOVAS, ...PROVAS_MATERIAS];
 const montar = (m0) => { const m = marcaRlm(comGab(aprofundar(comOp2(comNovos(m0))))); return { ...m, cor: VISUAL[m.id]?.[0] || m.cor || '#6B6458', ico: VISUAL[m.id]?.[1] || m.ico || '📖', atualizado: m.atualizado || 'novembro de 2026', ...(m.id === 'constituicao-supremo' ? { consulta: true, assuntos: m.assuntos.map((a) => ({ ...a, consulta: true })) } : {}) }; };
