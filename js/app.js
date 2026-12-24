@@ -85,9 +85,9 @@ async function iniciar() {
   if (S.profile.role !== 'admin' && !S.profile.termos_aceitos_em && S.profile.status !== 'recusado' && !MODO_DEMO) return telaAceite();
   if (S.profile.role !== 'admin' && S.profile.status === 'pendente') {
     const c = cursoInfo(S.profile.curso_solicitado);
-    return telaAviso('Cadastro em análise', `Olá, ${esc((S.profile.nome || '').split(' ')[0] || 'tudo bem')}! Recebemos o seu cadastro (${esc(S.user.email)})${c ? ` para o curso <b>${esc(c.nome)}</b>` : ''}. Se você comprou pela Hotmart com este e-mail, o acesso é liberado sozinho assim que o pagamento for confirmado (Pix e cartão em minutos; boleto em até 3 dias úteis). Caso contrário, o administrador confere os seus dados e libera. Clique em “Verificar de novo” depois de pagar.`, true, true, true);
+    return telaAviso('Cadastro em análise', `Olá, ${esc((S.profile.nome || '').split(' ')[0] || 'tudo bem')}! Recebemos o seu cadastro (${esc(S.user.email)})${c ? ` para o curso <b>${esc(c.nome)}</b>` : ''}. Se você comprou pela Hotmart com este e-mail, o acesso é liberado sozinho assim que o pagamento for confirmado (Pix e cartão em minutos; boleto em até 3 dias úteis). Caso contrário, o administrador confere os seus dados e libera. Clique em “Verificar de novo” depois de pagar.`, true, true, true, 'Liberar acesso');
   }
-  if (acessoVencido(S.profile)) return telaAviso('Seu acesso venceu', `O seu acesso venceu em <b>${fmtData(S.profile.acesso_ate)}</b>. O seu histórico continua guardado: renovando, você volta de onde parou. Depois de pagar a renovação com este e-mail (${esc(S.user.email)}), clique em “Verificar de novo”.`, true, false, true);
+  if (acessoVencido(S.profile)) return telaAviso('Seu acesso venceu', `O seu acesso venceu em <b>${fmtData(S.profile.acesso_ate)}</b>. O seu histórico continua guardado: renovando, você volta de onde parou. Depois de pagar a renovação com este e-mail (${esc(S.user.email)}), clique em “Verificar de novo”.`, true, false, true, 'Renovar acesso');
   if (S.profile.role !== 'admin' && S.profile.status === 'recusado') return telaAviso('Cadastro não aprovado', 'O seu cadastro não foi aprovado pelo administrador. Se acha que foi um engano, entre em contato.');
   window.addEventListener('hashchange', rota);
   window.addEventListener('risk-crono', () => { if (/calendario|painel|horas|cronometro/.test(location.hash) || !location.hash) rota(); });
@@ -287,13 +287,22 @@ function telaLogin(modo = 'entrar') {
 }
 
 
-function telaAviso(titulo, texto, verificar = false, corrigir = false, cursos = false) {
+function telaAviso(titulo, texto, verificar = false, corrigir = false, cursos = false, liberar = '') {
   root.innerHTML = `<div class="login"><div class="card" style="text-align:center">
     <div class="login-logo"><img src="img/${tema() === 'dark' ? 'risk-logo-h' : 'risk-logo-h-claro'}.webp" alt="PROJETO R.I.S.K."></div>
     <h2>${esc(titulo)}</h2><p class="muted">${texto}</p>
-    <div class="row" style="justify-content:center;margin-top:14px">${verificar ? '<button class="btn" id="avV">Verificar de novo</button>' : ''}${corrigir ? '<button class="btn sec" id="avC">Corrigir meus dados</button>' : ''}<button class="btn sec" id="avS">Sair</button></div></div></div>`;
+    <div class="row" style="justify-content:center;margin-top:14px">${liberar ? `<button class="btn" id="avL">${esc(liberar)}</button>` : ''}${verificar ? `<button class="btn ${liberar ? 'sec' : ''}" id="avV">Verificar de novo</button>` : ''}${corrigir ? '<button class="btn sec" id="avC">Corrigir meus dados</button>' : ''}<button class="btn sec" id="avS">Sair</button></div></div></div>`;
   root.querySelector('#avS').onclick = () => { auth.signOut(); location.hash = ''; location.reload(); };
   const v = root.querySelector('#avV'); if (v) v.onclick = () => location.reload();
+  const l = root.querySelector('#avL'); if (l) l.onclick = async () => {
+    l.disabled = true; const t0 = l.textContent; l.textContent = 'Abrindo o pagamento…';
+    try {
+      const vt = await import('./pages/vitrine.js'); const lista = await vt.carregarVitrine(); const c = lista.find((x) => x.link_compra);
+      if (c) { location.href = vt.linkCheckout(c.link_compra, S.user?.email || S.profile?.email || '', S.profile?.nome); return; }
+      toast('O pagamento ainda não está disponível. Fale com o administrador.');
+    } catch { toast('Não foi possível abrir o pagamento agora. Tente de novo.'); }
+    l.disabled = false; l.textContent = t0;
+  };
   const c = root.querySelector('#avC'); if (c) c.onclick = () => telaCadastroCurso();
 }
 

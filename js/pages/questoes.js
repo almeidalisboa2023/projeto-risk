@@ -23,7 +23,7 @@ const sa = (t) => String(t).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toL
 const BANCAS = [
   ['Cebraspe', ['cebraspe', 'cespe', 'cespe/unb', 'cespe-unb']], ['FGV', ['fgv', 'fundacao getulio vargas']], ['FCC', ['fcc', 'fundacao carlos chagas']],
   ['Vunesp', ['vunesp']], ['IBFC', ['ibfc']], ['Quadrix', ['quadrix']], ['Instituto AOCP', ['aocp', 'instituto aocp']], ['Cesgranrio', ['cesgranrio']],
-  ['IDECAN', ['idecan']], ['Consulplan', ['consulplan']], ['Fundatec', ['fundatec']], ['IADES', ['iades']], ['Instituto Mais', ['instituto mais']],
+  ['IDECAN', ['idecan']], ['IBGP', ['ibgp']], ['Consulplan', ['consulplan']], ['Fundatec', ['fundatec']], ['IADES', ['iades']], ['Instituto Mais', ['instituto mais']],
   ['FUMARC', ['fumarc']], ['Itame', ['itame']], ['Selecon', ['selecon']], ['FAURGS', ['faurgs']], ['UFPR', ['ufpr', 'nc-ufpr']], ['Legalle', ['legalle']],
   ['Instituto Access', ['access', 'instituto access']], ['IBADE', ['ibade']], ['Objetiva', ['objetiva']], ['Instituto Consulpam', ['consulpam']],
   ['CONSULTEC', ['consultec']], ['Gestão Concurso', ['gestao concursos', 'gestao concurso']], ['Mérito', ['merito']], ['Avança SP', ['avanca sp']],
