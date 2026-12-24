@@ -3230,3 +3230,6 @@ input, select, textarea { font-size: 16px; }
 .sp-arq > .row { width: 100%; }
 #spL { margin-top: 12px; }
 @media (max-width: 760px) { .inf a { font-size: 10.5px; padding-left: 0; padding-right: 0; letter-spacing: -0.1px; } }
+
+.sp-nome-print { display: none; }
+@media print { .sp-nome-print { display: block; position: fixed; top: 0; left: 0; right: 0; padding: 6px 12px; text-align: center; font: 700 12px/1.2 sans-serif; text-transform: uppercase; color: #000; background: #fff; border-bottom: 2px solid #d6a83d; } }

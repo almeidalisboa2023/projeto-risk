@@ -60,10 +60,10 @@ export const auth = {
     save(await parse(res));
     return session.user;
   },
-  async signUp(email, password, nome) {
+  async signUp(email, password, nome, extra = {}) {
     const res = await fetch(`${SUPABASE_URL}/auth/v1/signup`, {
       method: 'POST', headers: { apikey: SUPABASE_ANON_KEY, 'Content-Type': 'application/json' },
-      body: JSON.stringify({ email, password, data: { nome } }),
+      body: JSON.stringify({ email, password, data: { nome, ...extra } }),
     });
     const b = await parse(res);
     if (b.access_token) save(b);

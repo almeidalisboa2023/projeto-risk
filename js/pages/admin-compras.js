@@ -1,5 +1,5 @@
 // Pasta "Compras Hotmart": o que a Hotmart avisou, se o acesso foi liberado e para quem.
-import { db, MODO_DEMO } from '../backend.js';
+import { db, functions, MODO_DEMO } from '../backend.js';
 import { SUPABASE_URL } from '../config.js';
 import { esc, norm } from '../util.js';
 import { toast } from '../ui.js';
@@ -35,7 +35,7 @@ export async function compras(box) {
     }));
   };
   const tentar = async (id) => {
-    try { const ok = await db.rpc('reprocessar_compra', { cid: id }); toast(ok ? 'Acesso liberado!' : 'Ainda não há conta confirmada com este e-mail.'); compras(box); } catch (e) { toast(e.message, 'erro'); }
+    try { const ok = await db.rpc('reprocessar_compra', { cid: id }); if (ok) functions.invoke('avisar-liberacao', { compra_id: id }).catch(() => {}); toast(ok ? 'Acesso liberado! O aluno recebe o aviso por e-mail.' : 'Ainda não há conta confirmada com este e-mail.'); compras(box); } catch (e) { toast(e.message, 'erro'); }
   };
   box.innerHTML = `<div class="row"><h3 style="margin:0">Compras Hotmart (${lista.length})</h3><span class="sp"></span><input type="search" id="cpBusca" placeholder="Buscar nome, e-mail, transação" style="min-width:220px"></div>
     ${semConta.length ? `<p class="cp-alerta">${semConta.length} compra(s) aprovada(s) ainda sem conta com o mesmo e-mail. Quando a pessoa criar a conta (e confirmar o e-mail), o acesso é liberado sozinho. Se ela usou outro e-mail, clique em “Corrigir e-mail”.</p>` : ''}

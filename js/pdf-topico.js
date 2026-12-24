@@ -205,7 +205,9 @@ function desenharLinhas(pg, linhas) {
 
 // Cabeçalho (logo, matéria e seção) e rodapé (tópico e número da página)
 const corta = (t, max, tam, neg) => { t = limpa(t); if (largura(t, tam, neg) <= max) return t; while (t.length > 4 && largura(t + '…', tam, neg) > max) t = t.slice(0, -1); return t.trimEnd() + '…'; };
+const nomePdf = () => limpa(S.profile?.nome || S.user?.email || '');
 function moldura(pg, p, total, info, logo) {
+  const nm = nomePdf(); if (nm) pg.texto(corta('Aluno: ' + nm.toUpperCase(), LARG - 20, 15, true), PW - MX, 34, 15, { neg: true, cor: '#4a4f5a', alinha: 'right' });
   const lh = 60, lw = (logo.w / logo.h) * lh;
   pg.imagem('Lg', MX, 50, lw, lh);
   pg.texto(corta(info.materia, LARG - lw - 40, 22, true), PW - MX, 78, 22, { neg: true, alinha: 'right' });
@@ -409,6 +411,7 @@ function adicionarTopico(L, a, { comQuestoes = true, num = null, marca = null, c
 function cabecalho(pg, info, logo, cor) {
   const tit = linhasDe(info.titulo, LARG - 210, 42).slice(0, 4), alt = Math.max(360, 190 + tit.length * 50 + 120);
   pg.ret(0, 0, PW, alt, '#12151f'); pg.ret(0, alt - 8, PW, 8, cor);
+  { const nm = nomePdf(); if (nm) pg.texto(corta('ALUNO: ' + nm.toUpperCase(), LARG - 20, 15, true), PW - MX, 36, 15, { neg: true, cor: '#E9C46A', alinha: 'right' }); }
   pg.ret(MX - 10, 60, 170, 170 * logo.h / logo.w + 20, '#ffffff'); pg.imagem('Lg', MX, 70, 150, 150 * logo.h / logo.w);
   pg.texto(corta(info.rotulo.toUpperCase(), LARG - 210, 21, true), MX + 200, 100, 21, { neg: true, cor: '#E9C46A' });
   tit.forEach((t, k) => pg.texto(t, MX + 200, 156 + k * 50, 42, { neg: true, cor: '#ffffff' }));

@@ -135,9 +135,14 @@ function dentro(el, pasta, arqs) {
 async function baixar(btn, a) {
   const t = btn.textContent; btn.disabled = true; btn.textContent = 'Baixando…';
   try {
-    const url = URL.createObjectURL(new Blob([await storage.download(B, a.arquivo)], { type: 'application/pdf' })), lk = document.createElement('a');
+    const dados = await storage.download(B, a.arquivo);
+    // O PDF sai com o nome completo do aluno no cabeçalho de todas as páginas
+    const { carimbarPdf } = await import('../pdf-carimbo.js');
+    const nome = S.profile?.nome || S.user?.email || '';
+    const blob = await carimbarPdf(dados, nome, (n, tot) => { btn.textContent = `Preparando ${n}/${tot}`; });
+    const url = URL.createObjectURL(blob), lk = document.createElement('a');
     lk.href = url; lk.download = a.nome.replace(/[\\/:*?"<>|]+/g, ' ').trim() + '.pdf';
-    document.body.appendChild(lk); lk.click(); lk.remove(); setTimeout(() => URL.revokeObjectURL(url), 4000);
+    document.body.appendChild(lk); lk.click(); lk.remove(); setTimeout(() => URL.revokeObjectURL(url), 8000);
   } catch (e) { toast(e.message, 'erro'); }
   btn.disabled = false; btn.textContent = t;
 }
@@ -146,6 +151,7 @@ async function baixar(btn, a) {
 async function leitor(el, a, pasta) {
   el.innerHTML = `<div class="row"><a class="btn sec mini" href="#/simulados?p=${a.pasta_id}">‹ ${esc(pasta?.nome || 'Simulados')}</a><span class="sp"></span>
     <button class="btn sec mini" id="lzMenos">−</button><span class="muted" id="lzZoom" style="font-size:13px;min-width:44px;text-align:center"></span><button class="btn sec mini" id="lzMais">+</button></div>
+    <div class="sp-nome-print">${esc(S.profile?.nome || S.user?.email || '')}</div>
     <h1 style="margin:10px 0 4px">${esc(a.nome)}</h1>
     <div class="row" style="gap:6px;margin:4px 0"><button class="btn sec mini" id="lzBx">Baixar PDF</button></div>
     <p class="muted" style="margin:0 0 10px;font-size:13px" id="lzPag">Carregando…</p><div class="ap-leitor" id="lz"></div>`;

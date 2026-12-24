@@ -1,6 +1,7 @@
 // PDF do Simulado Semanal (padrão R.I.S.K.): capa com a descrição do conteúdo, instruções, questões, folha de respostas,
 // gabarito, controle de desempenho por bloco e gabarito comentado. Mesmo motor vetorial dos demais PDFs do app.
 import { MOTOR_PDF as P } from './pdf-topico.js';
+import { S } from './state.js';
 import { descricao, fmtTempo, rotuloGab, LETRAS } from './simulado-sem.js';
 
 const { quebrar, paginar, desenharLinhas, montaPdf, jpeg, limpa, corta, espera, baixar, faixaDe, COR, PW, PH, MX, LARG, TOPO, BASE, Pagina } = P;
@@ -35,6 +36,7 @@ function quadro(L, cx, rotulo, itens) {
 // ---------- cabeçalho e rodapé (faixa escura com a logo nova) ----------
 function moldura(pg, p, total, info, logo) {
   pg.ret(0, 0, PW, 150, NAVY); pg.ret(0, 150, PW, 6, OURO);
+  { const nm = limpa(S.profile?.nome || S.user?.email || ''); if (nm) pg.texto(corta('ALUNO: ' + nm.toUpperCase(), LARG - 20, 15, true), PW - MX, 134, 15, { neg: true, cor: '#E9C46A', alinha: 'right' }); }
   const lh = 96, lw = (logo.w / logo.h) * lh; pg.imagem('Lg', MX, 27, lw, lh);
   pg.texto(corta(info.titulo, LARG - lw - 40, 24, true), PW - MX, 70, 24, { neg: true, cor: '#ffffff', alinha: 'right' });
   pg.texto(corta(info.sub, LARG - lw - 40, 19, false), PW - MX, 104, 19, { cor: '#9aa3b2', alinha: 'right' });

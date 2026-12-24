@@ -1,4 +1,4 @@
-import { auth, db, MODO_DEMO } from './backend.js';
+import { auth, db, functions, MODO_DEMO } from './backend.js';
 import { S, carregarTudo, trocarEdital, isAdmin, visaoAluno } from './state.js';
 import { esc } from './util.js';
 import { toast, loading } from './ui.js';
@@ -77,7 +77,7 @@ async function iniciar() {
   S.user = u;
   if (tipo === 'recovery') return telaNovaSenha();
   // Compra feita na Hotmart com o mesmo e-mail: libera o acesso na hora
-  try { if (!MODO_DEMO) { const n = await db.rpc('verificar_minha_compra'); if (Number(n) > 0) toast('Pagamento reconhecido! Seu acesso foi liberado.'); } } catch {}
+  try { if (!MODO_DEMO) { const n = await db.rpc('verificar_minha_compra'); if (Number(n) > 0) { toast('Pagamento reconhecido! Seu acesso foi liberado.'); functions.invoke('avisar-liberacao', {}).catch(() => {}); } } } catch {}
   try { await carregarTudo(); } catch (e) { root.innerHTML = `<div class="login"><div class="card"><h2>Não foi possível carregar</h2><p>${esc(e.message)}</p><button class="btn" id="tentaDeNovo">Tentar de novo</button></div></div>`; root.querySelector('#tentaDeNovo').onclick = () => location.reload(); return; }
   if (S.profile.bloqueado) return telaAviso('Acesso bloqueado', 'Fale com o administrador do Projeto R.I.S.K.', false, false, true);
   // Todo aluno informa WhatsApp e dados uma vez (inclusive quem já entrou liberado pela compra)
@@ -237,6 +237,12 @@ function deslogado() {
   window.addEventListener('hashchange', () => { if (S.user) return; if (!ROTA_LOGIN.test(location.hash)) history.replaceState(null, '', location.pathname + location.search + '#/entrar'); telaLogin(modo()); });
 }
 
+function cpfOk(d) {
+  if (!/^\d{11}$/.test(d) || /^(\d)\1{10}$/.test(d)) return false;
+  const dv = (n) => { let s = 0; for (let i = 0; i < n; i++) s += Number(d[i]) * (n + 1 - i); const r = (s * 10) % 11; return r === 10 ? 0 : r; };
+  return dv(9) === Number(d[9]) && dv(10) === Number(d[10]);
+}
+
 function telaLogin(modo = 'entrar') {
   root.innerHTML = `<div class="login cinema"><canvas class="fx" aria-hidden="true"></canvas><div class="card vidro">
     ${logo3D('vivo')}
@@ -245,7 +251,9 @@ function telaLogin(modo = 'entrar') {
     ${modo !== 'esqueci' ? `<button class="btn sec btn-google" id="google" type="button"><svg width="18" height="18" viewBox="0 0 48 48" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-7.9l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 38.2 44 33 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg> ${modo === 'criar' ? 'Cadastrar com Google' : 'Entrar com Google'}</button>
     <div class="ou"><span>ou com e-mail</span></div>` : '<p class="muted" style="text-align:center">Informe seu e-mail para receber o link de troca de senha.</p>'}
     <form id="f">
-      ${modo === 'criar' ? '<div class="campo"><label>Seu nome</label><input name="nome" required style="width:100%"></div>' : ''}
+      ${modo === 'criar' ? `<div class="campo"><label>Nome completo</label><input name="nome" required autocomplete="name" style="width:100%" placeholder="Como está no seu documento"></div>
+      <div class="row"><div class="campo" style="flex:1"><label>CPF</label><input name="cpf" inputmode="numeric" maxlength="14" placeholder="000.000.000-00" required autocomplete="off" style="width:100%"></div>
+        <div class="campo" style="flex:1"><label>WhatsApp</label><input name="telefone" inputmode="tel" placeholder="(31) 90000-0000" required autocomplete="tel" style="width:100%"></div></div>` : ''}
       <div class="campo"><label>E-mail</label><input name="email" type="email" required autocomplete="email" style="width:100%"></div>
       ${modo !== 'esqueci' ? `<div class="campo"><label>Senha</label><input name="senha" type="password" required minlength="6" autocomplete="${modo === 'criar' ? 'new-password' : 'current-password'}" style="width:100%"></div>` : ''}
       ${modo === 'criar' ? CHECK_TERMOS : ''}
@@ -259,6 +267,7 @@ function telaLogin(modo = 'entrar') {
   faiscas(root.querySelector('.login .fx')); inclinar(root.querySelector('.login .card.vidro'));
   root.querySelectorAll('[data-m]').forEach((b) => (b.onclick = () => { location.hash = '#/' + b.dataset.m; }));
   const g = root.querySelector('#google'); if (g) g.onclick = () => auth.signInGoogle();
+  const cp = root.querySelector('#f [name=cpf]'); if (cp) cp.oninput = () => { cp.value = cp.value.replace(/\D/g, '').slice(0, 11).replace(/^(\d{3})(\d)/, '$1.$2').replace(/^(\d{3})\.(\d{3})(\d)/, '$1.$2.$3').replace(/\.(\d{3})(\d{1,2})$/, '.$1-$2'); };
   root.querySelector('#f').onsubmit = async (e) => {
     e.preventDefault();
     const f = Object.fromEntries(new FormData(e.target));
@@ -266,7 +275,11 @@ function telaLogin(modo = 'entrar') {
     try {
       if (modo === 'entrar') { await auth.signIn(f.email, f.senha); location.reload(); }
       else if (modo === 'criar') {
-        const r = await auth.signUp(f.email, f.senha, f.nome);
+        const cpf = String(f.cpf || '').replace(/\D/g, ''), fone = String(f.telefone || '').replace(/\D/g, '');
+        if (f.nome.trim().split(/\s+/).length < 2) { toast('Informe o nome completo (nome e sobrenome).', 'erro'); b.disabled = false; return; }
+        if (!cpfOk(cpf)) { toast('CPF inválido. Confira os 11 números.', 'erro'); b.disabled = false; return; }
+        if (fone.length < 10 || fone.length > 13) { toast('Informe o WhatsApp com DDD.', 'erro'); b.disabled = false; return; }
+        const r = await auth.signUp(f.email, f.senha, f.nome.trim(), { cpf, telefone: f.telefone.trim() });
         if (r.access_token) location.reload(); else { toast('Conta criada! Confirme pelo link enviado ao seu e-mail. Depois, o administrador aprova o seu acesso.'); telaLogin('entrar'); }
       } else { await auth.resetPassword(f.email); toast('Se o e-mail existir, enviamos o link.'); telaLogin('entrar'); }
     } catch (err) { toast(err.message, 'erro'); b.disabled = false; }
@@ -296,9 +309,9 @@ function telaCadastroCurso() {
       ${p.curso && cursoInfo(p.curso) ? `<div class="campo"><label>Curso</label><div class="curso-op curso-fixo"><span><b>${esc(cursoInfo(p.curso).nome)}</b><small>Liberado pela sua compra</small></span></div><input type="hidden" name="curso" value="${esc(p.curso)}"></div>`
         : `<div class="campo"><label>Curso</label><div class="cursos-op">${CURSOS.map((c) => `<label class="curso-op"><input type="radio" name="curso" value="${c.id}" ${p.curso_solicitado === c.id ? 'checked' : ''} required><span><b>${esc(c.nome)}</b><small>${esc(c.edital)}</small></span></label>`).join('')}</div></div>`}
       <div class="campo"><label>E-mail de contato</label><input value="${esc(S.user.email || p.email || '')}" disabled style="width:100%"><small class="muted">É por este e-mail que o administrador avisa sobre renovação e novidades.</small></div>
-      <div class="campo"><label>Nome completo</label><input name="nome" required style="width:100%" value="${esc(p.nome || '')}"></div>
-      <div class="row"><div class="campo" style="flex:1"><label>CPF</label><input name="cpf" inputmode="numeric" maxlength="14" placeholder="000.000.000-00" required style="width:100%" value="${esc(p.cpf || '')}"></div>
-        <div class="campo" style="flex:1"><label>WhatsApp</label><input name="telefone" inputmode="tel" placeholder="(31) 90000-0000" required style="width:100%" value="${esc(p.telefone || '')}"></div></div>
+      <div class="campo"><label>Nome completo</label><input name="nome" required style="width:100%" value="${esc(p.nome || S.user?.user_metadata?.nome || '')}"></div>
+      <div class="row"><div class="campo" style="flex:1"><label>CPF</label><input name="cpf" inputmode="numeric" maxlength="14" placeholder="000.000.000-00" required style="width:100%" value="${esc(p.cpf || S.user?.user_metadata?.cpf || '')}"></div>
+        <div class="campo" style="flex:1"><label>WhatsApp</label><input name="telefone" inputmode="tel" placeholder="(31) 90000-0000" required style="width:100%" value="${esc(p.telefone || S.user?.user_metadata?.telefone || '')}"></div></div>
       <div class="campo"><label>Cidade / UF</label><input name="cidade" placeholder="Pirapora/MG" required style="width:100%" value="${esc(p.cidade || '')}"></div>
       ${p.termos_aceitos_em ? '' : CHECK_TERMOS}
       <button class="btn" style="width:100%">${p.status === 'aprovado' ? 'Salvar e entrar' : 'Enviar para aprovação'}</button>
@@ -309,7 +322,7 @@ function telaCadastroCurso() {
     e.preventDefault();
     const f = Object.fromEntries(new FormData(e.target));
     const cpf = String(f.cpf).replace(/\D/g, '');
-    if (cpf.length !== 11) return toast('Confira o CPF: são 11 números.', 'erro');
+    if (!cpfOk(cpf)) return toast('CPF inválido. Confira os 11 números.', 'erro');
     const b = e.target.querySelector('button'); b.disabled = true;
     try {
       const v = { nome: f.nome.trim(), cpf, telefone: f.telefone.trim(), cidade: f.cidade.trim(), curso_solicitado: f.curso, dados_ok_em: new Date().toISOString() };
