@@ -3233,3 +3233,14 @@ input, select, textarea { font-size: 16px; }
 
 .sp-nome-print { display: none; }
 @media print { .sp-nome-print { display: block; position: fixed; top: 0; left: 0; right: 0; padding: 6px 12px; text-align: center; font: 700 12px/1.2 sans-serif; text-transform: uppercase; color: #000; background: #fff; border-bottom: 2px solid #d6a83d; } }
+
+/* Comentários dos alunos nas questões */
+.cm-ta { width: 100%; box-sizing: border-box; resize: vertical; min-height: 56px; }
+.cm-lista { margin-top: 12px; }
+.cm { padding: 10px 0; border-top: 1px solid var(--borda); }
+.cm-f { margin-left: 22px; padding-left: 12px; border-left: 2px solid var(--borda); border-top: 0; }
+.cm-h { display: flex; gap: 8px; align-items: baseline; }
+.cm-t { margin: 4px 0 6px; font-size: 14px; line-height: 1.5; overflow-wrap: anywhere; }
+.cm-a { display: flex; flex-wrap: wrap; gap: 4px; }
+.cm-b { border: 0; background: transparent; color: var(--txt2); font: 600 12px var(--sans); padding: 4px 8px; border-radius: 4px; cursor: pointer; } .cm-b:hover { background: #3B3A37; color: #fff; } .cm-b.on { color: var(--ouro, #d6a83d); }
+.cm-r { margin-top: 6px; }

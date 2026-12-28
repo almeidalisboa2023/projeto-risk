@@ -188,7 +188,7 @@ export function htmlQuestao(q, ctx, n = '', extra = '') {
   const meta = `<div class="qc-meta"><span><b>Banca:</b> ${esc(bancaDe(q.o))}</span>${ano ? `<span><b>Ano:</b> ${ano}</span>` : ''}${q.nv ? `<span><b>Nível:</b> ${esc(q.nv)}</span>` : ''}${seloHistorico(ctx, q)}</div>`;
   const cab = `<div class="qc-h"><span class="qc-cod">${codigoQ(q)}</span>${n ? `<span class="qc-n">Questão ${n}</span>` : ''}<span class="qc-cam">${cam}</span>${extra}</div>${meta}`;
   const resp = `<div class="qc-acao"><button type="button" class="qc-resp" disabled>RESPONDER</button></div>`;
-  const rod = `<div class="qc-rod"><button type="button" class="qc-b" data-qc="prof" title="Comentário do professor depois de responder"><i></i>COMENTÁRIO DO PROFESSOR</button><button type="button" class="qc-b" data-qc="nota" data-k="${codigoQ(q)}"><i>&#9998;</i>ANOTAÇÕES</button><button type="button" class="qc-b" data-qc="est"><i></i>ESTATÍSTICAS</button></div><div class="qc-painel" hidden></div>`;
+  const rod = `<div class="qc-rod"><button type="button" class="qc-b" data-qc="com" data-k="${codigoQ(q)}"><i>&#128172;</i>COMENTÁRIOS</button><button type="button" class="qc-b" data-qc="nota" data-k="${codigoQ(q)}"><i>&#9998;</i>ANOTAÇÕES</button><button type="button" class="qc-b" data-qc="est"><i></i>ESTATÍSTICAS</button></div><div class="qc-painel" hidden></div>`;
   return `${cab}${tx}<p class="qx-e">${esc(q.p)}</p>${op}${resp}<div class="lt-q-res"></div>${rod}`;
 }
 let ULT = null; // última alternativa marcada (o caderno de erros guarda o que o aluno respondeu)
@@ -287,13 +287,9 @@ if (typeof document !== 'undefined' && !window.__qcSel) {
     const b = t.closest('.qc-b'); if (!b) return;
     ev.preventDefault(); ev.stopPropagation();
     const box = b.closest('.lt-q, .qb-q, .qb-corpo') || b.parentElement.parentElement, pn = box.querySelector('.qc-painel'), k = b.dataset.qc;
-    if (k === 'prof') {
-      const r = box.querySelector('.lt-q-res');
-      if (!r || !r.innerHTML.trim()) { toast('Responda a questão para abrir o comentário do professor.'); return; }
-      r.classList.toggle('qc-fecha'); return;
-    }
     if (pn.dataset.aberto === k && !pn.hidden) { pn.hidden = true; pn.dataset.aberto = ''; return; }
     pn.dataset.aberto = k; pn.hidden = false;
+    if (k === 'com') { import('./comentarios.js').then((m) => m.abrirComentarios(pn, b.dataset.k)); return; }
     if (k === 'nota') {
       const kk = 'risk-nota-' + b.dataset.k; let v = ''; try { v = localStorage.getItem(kk) || ''; } catch {}
       pn.innerHTML = `<textarea class="qc-nota" rows="3" placeholder="Escreva sua anotação sobre esta questão…"></textarea><small class="muted">Fica salva neste aparelho.</small>`;
