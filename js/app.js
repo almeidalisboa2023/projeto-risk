@@ -11,6 +11,17 @@ import { temaAtual } from './temas.js';
 import { faiscas, inclinar, logo3D } from './intro.js';
 import { fundoDoCurso, resolverFundo } from './fundos.js';
 
+// Botão flutuante de suporte (WhatsApp), em todas as telas
+(function suporteZap() {
+  if (document.getElementById('suporteZap')) return;
+  const a = document.createElement('a');
+  a.id = 'suporteZap'; a.className = 'suporte-zap'; a.target = '_blank'; a.rel = 'noopener noreferrer';
+  a.href = 'https://wa.me/5538992420298?text=' + encodeURIComponent('Olá! Preciso de ajuda com o Projeto R.I.S.K.');
+  a.setAttribute('aria-label', 'Suporte pelo WhatsApp'); a.title = 'Suporte pelo WhatsApp';
+  a.innerHTML = '<svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.5a8.4 8.4 0 0 1-12.4 7.4L3 20.5l1.7-5.4A8.4 8.4 0 1 1 21 11.5z"/><path d="M9 8.5c.3 2.6 2.9 5.2 5.5 5.5l1.3-1.3-2-1-.9.7c-.9-.4-1.6-1.1-2-2l.7-.9-1-2z" fill="currentColor" stroke="none"/></svg><span>Suporte</span>';
+  document.body.appendChild(a);
+})();
+
 
 // Ícones do menu: traço fino, todos no mesmo estilo (herdam a cor do texto)
 const svg = (d) => `<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;

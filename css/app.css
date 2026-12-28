@@ -3275,3 +3275,11 @@ input, select, textarea { font-size: 16px; }
 .qd-mat strong { font: 700 22px 'Montserrat', sans-serif; font-variant-numeric: tabular-nums; }
 .qd-pill { background: var(--card2); border: 1px solid var(--borda); border-radius: 10px; padding: 8px 12px; font-size: 13px; line-height: 1.5; color: var(--txt2); }
 @media (max-width: 820px) { .qd-corpo { grid-template-columns: 1fr; } .qd-esq { padding: 0 0 18px; border-right: 0; border-bottom: 1px solid var(--borda); } .qd-mat { grid-template-columns: 40px minmax(0, 1fr) auto; } .qd-pill { grid-column: 2 / 4; } }
+
+/* Botão flutuante de suporte (WhatsApp) */
+.suporte-zap { position: fixed; right: 18px; bottom: 18px; z-index: 900; display: flex; align-items: center; gap: 8px; height: 56px; min-width: 56px; padding: 0 16px; border-radius: 999px; background: var(--ouro2); color: #111; font: 700 14px var(--sans); text-decoration: none; box-shadow: 0 2px 8px rgba(0,0,0,.35); justify-content: center; }
+.suporte-zap:hover { filter: brightness(1.08); }
+.suporte-zap span { display: none; }
+@media (min-width: 861px) { .suporte-zap span { display: inline; } }
+@media (max-width: 860px) { .suporte-zap { width: 56px; padding: 0; bottom: 78px; right: 14px; } }
+@media print { .suporte-zap { display: none; } }
