@@ -84,6 +84,7 @@ async function iniciar() {
   if (S.profile.role !== 'admin' && !S.profile.dados_ok_em && S.profile.status !== 'recusado') return telaCadastroCurso();
   if (S.profile.role !== 'admin' && !S.profile.termos_aceitos_em && S.profile.status !== 'recusado' && !MODO_DEMO) return telaAceite();
   if (S.profile.role !== 'admin' && S.profile.status === 'pendente') {
+    if (!S.profile.curso_solicitado || /[?&]compra=ok/.test(location.search)) return telaPagamento(/[?&]compra=ok/.test(location.search));
     const c = cursoInfo(S.profile.curso_solicitado);
     return telaAviso('Cadastro em análise', `Olá, ${esc((S.profile.nome || '').split(' ')[0] || 'tudo bem')}! Recebemos o seu cadastro (${esc(S.user.email)})${c ? ` para o curso <b>${esc(c.nome)}</b>` : ''}. Se você comprou pela Hotmart com este e-mail, o acesso é liberado sozinho assim que o pagamento for confirmado (Pix e cartão em minutos; boleto em até 3 dias úteis). Caso contrário, o administrador confere os seus dados e libera. Clique em “Verificar de novo” depois de pagar.`, true, true, true, 'Liberar acesso');
   }
@@ -228,13 +229,13 @@ async function rota() {
 export const recarregar = rota;
 
 // Visitante sem login: a página inicial é a tela de entrada
-const ROTA_LOGIN = /^#\/(entrar|criar|esqueci)\b/;
+const ROTA_LOGIN = /^#\/(inicio|guia|entrar|criar|esqueci)\b/;
 function deslogado() {
-  const modo = () => (ROTA_LOGIN.test(location.hash) ? location.hash.slice(2).split(/[?&]/)[0] : 'entrar');
-  if (!ROTA_LOGIN.test(location.hash)) history.replaceState(null, '', location.pathname + location.search + '#/entrar');
+  const modo = () => (ROTA_LOGIN.test(location.hash) ? location.hash.slice(2).split(/[?&]/)[0] : 'inicio');
+  if (!ROTA_LOGIN.test(location.hash)) history.replaceState(null, '', location.pathname + location.search + '#/inicio');
   telaLogin(modo());
   if (window.__riskDeslog) return; window.__riskDeslog = true;
-  window.addEventListener('hashchange', () => { if (S.user) return; if (!ROTA_LOGIN.test(location.hash)) history.replaceState(null, '', location.pathname + location.search + '#/entrar'); telaLogin(modo()); });
+  window.addEventListener('hashchange', () => { if (S.user) return; if (!ROTA_LOGIN.test(location.hash)) history.replaceState(null, '', location.pathname + location.search + '#/inicio'); telaLogin(modo()); });
 }
 
 function cpfOk(d) {
@@ -243,10 +244,133 @@ function cpfOk(d) {
   return dv(9) === Number(d[9]) && dv(10) === Number(d[10]);
 }
 
+let passoGuia = 0;
+function telaInicio() {
+  root.innerHTML = `<div class="login cinema"><canvas class="fx" aria-hidden="true"></canvas><div class="card vidro" style="text-align:center">
+    ${logo3D('vivo')}
+    <p class="login-frase">Organizador de estudos</p>
+    <h2 style="margin:6px 0 4px">Bem-vindo!</h2>
+    <p class="muted" style="margin:0 0 18px">Escolha uma opção para continuar.</p>
+    <button class="btn" id="iTem" style="width:100%;padding:14px;font-size:16px">Já tenho conta</button>
+    <button class="btn sec" id="iNao" style="width:100%;padding:14px;font-size:16px;margin-top:10px">Não tenho conta</button>
+    <p class="muted" style="font-size:13px;margin:16px 0 0">Primeira vez aqui? Toque em “Não tenho conta”: são 4 etapas rápidas, e o pagamento é a última.</p>
+  </div></div>`;
+  faiscas(root.querySelector('.login .fx')); inclinar(root.querySelector('.login .card.vidro'));
+  root.querySelector('#iTem').onclick = () => { location.hash = '#/entrar'; };
+  root.querySelector('#iNao').onclick = () => { if (passoGuia < 2) passoGuia = 0; location.hash = '#/guia'; };
+}
+// Assistente de cadastro: cada etapa só libera a próxima quando está completa
+const ETAPAS = ['Dados', 'Conta', 'E-mail', 'Pagamento', 'Acesso'];
+function stepper(passo, tudo = false) {
+  return ETAPAS.map((nm, i) => {
+    const feito = tudo || i < passo, atual = !tudo && i === passo;
+    return `<div style="flex:1;text-align:center"><div style="width:30px;height:30px;border-radius:50%;margin:0 auto 4px;display:flex;align-items:center;justify-content:center;font:700 14px Montserrat,sans-serif;background:${feito || atual ? '#d6a83d' : 'transparent'};color:${feito || atual ? '#0e1117' : 'inherit'};border:2px solid ${feito || atual ? '#d6a83d' : 'rgba(128,128,128,.45)'};opacity:${feito || atual ? 1 : .6}">${feito ? '✓' : i + 1}</div><div style="font-size:11px;opacity:${atual ? 1 : .6};font-weight:${atual ? 700 : 400}">${nm}</div></div>`;
+  }).join('');
+}
+const GUIA = { nome: '', cpf: '', tel: '', email: '', senha: '', termos: false };
+function guiaSalvar() { try { sessionStorage.setItem('risk-guia', JSON.stringify({ p: passoGuia, nome: GUIA.nome, cpf: GUIA.cpf, tel: GUIA.tel, email: GUIA.email })); } catch {} }
+function guiaRestaurar() { try { const o = JSON.parse(sessionStorage.getItem('risk-guia') || 'null'); if (o && !GUIA.nome) { Object.assign(GUIA, { nome: o.nome, cpf: o.cpf, tel: o.tel, email: o.email }); if (o.p >= 2) passoGuia = o.p; } } catch {} }
+// Os dados e o aceite dos termos já foram dados no assistente: grava no perfil para não pedir de novo depois do pagamento
+async function guiaPerfil() {
+  try {
+    const id = auth.user?.id; if (!id) return;
+    const agora = new Date().toISOString();
+    const v = { dados_ok_em: agora, termos_aceitos_em: agora, termos_versao: TERMOS_VERSAO };
+    if (GUIA.nome) v.nome = GUIA.nome; if (GUIA.cpf) v.cpf = GUIA.cpf; if (GUIA.tel) v.telefone = GUIA.tel;
+    await db.update('profiles', { id: 'eq.' + id }, v);
+  } catch {}
+}
+function telaGuia() {
+  guiaRestaurar();
+  const bolas = stepper(passoGuia);
+  const campo = (rot, nome, extra = '') => `<div class="campo"><label>${rot}</label><input name="${nome}" required style="width:100%" ${extra}></div>`;
+  let corpo = '', titulo = '', botao = 'Próximo';
+  if (passoGuia === 0) {
+    titulo = 'Seus dados';
+    corpo = `<p class="muted" style="margin:0 0 12px;font-size:14px">Preencha como está no seu documento.</p>
+      ${campo('Nome completo', 'nome', `autocomplete="name" placeholder="Nome e sobrenome" value="${esc(GUIA.nome)}"`)}
+      ${campo('CPF', 'cpf', `inputmode="numeric" maxlength="14" placeholder="000.000.000-00" autocomplete="off" value="${esc(GUIA.cpf)}"`)}
+      ${campo('WhatsApp', 'tel', `inputmode="tel" placeholder="(31) 90000-0000" autocomplete="tel" value="${esc(GUIA.tel)}"`)}`;
+  } else if (passoGuia === 1) {
+    titulo = 'E-mail e senha';
+    botao = 'Criar minha conta';
+    corpo = `<p class="muted" style="margin:0 0 12px;font-size:14px">Use o <b>e-mail que vai usar no pagamento</b>. É por ele que o acesso é liberado.</p>
+      ${campo('E-mail', 'email', `type="email" autocomplete="email" value="${esc(GUIA.email)}"`)}
+      ${campo('Senha (mínimo 6 caracteres)', 'senha', 'type="password" minlength="6" autocomplete="new-password"')}
+      ${CHECK_TERMOS}`;
+  } else if (passoGuia === 2) {
+    titulo = 'Confirme o seu e-mail';
+    botao = 'Já confirmei, continuar';
+    corpo = `<p style="margin:0 0 10px;line-height:1.55;font-size:15px">Enviamos um e-mail para <b>${esc(GUIA.email)}</b> com um link.</p>
+      <p style="margin:0 0 14px;line-height:1.55;font-size:15px">Abra o e-mail, toque no link e <b>volte aqui</b>. Não achou? Olhe também o spam.</p>
+      ${GUIA.senha ? '' : campo('Digite a sua senha para continuar', 'senha', 'type="password" autocomplete="current-password"')}
+      <div id="gErro" style="color:#e5484d;font-size:13.5px;min-height:18px;margin-bottom:6px"></div>`;
+  } else {
+    titulo = 'Tudo certo! Falta o pagamento';
+    botao = 'Ir para o pagamento';
+    corpo = `<p style="margin:0 0 10px;line-height:1.55;font-size:15px">Sua conta está confirmada. Toque no botão para pagar na <b>Hotmart</b> (Pix, cartão ou boleto), usando o e-mail <b>${esc(GUIA.email)}</b>.</p>
+      <p class="muted" style="margin:0 0 14px;line-height:1.5;font-size:13.5px">Depois de pagar, é só <b>voltar aqui e entrar</b>. O acesso é liberado sozinho: Pix e cartão em minutos, boleto em até 3 dias úteis.</p>
+      <div id="gErro" style="color:#e5484d;font-size:13.5px;min-height:18px;margin-bottom:6px"></div>`;
+  }
+  root.innerHTML = `<div class="login cinema"><canvas class="fx" aria-hidden="true"></canvas><div class="card vidro">
+    <div style="display:flex;gap:4px;margin:2px 0 16px">${bolas}</div>
+    <h2 style="margin:0 0 6px;text-align:center">${titulo}</h2>
+    <form id="gf">${corpo}
+      <button class="btn" id="gP" style="width:100%;padding:14px;font-size:16px" disabled>${botao}</button>
+    </form>
+    <div class="row" style="margin-top:12px;justify-content:space-between">
+      ${passoGuia === 0 ? '<button class="linkbtn" id="gV" type="button">Início</button>' : passoGuia === 1 ? '<button class="linkbtn" id="gV" type="button">Voltar</button>' : passoGuia === 3 ? '<button class="linkbtn" id="gJ" type="button">Já paguei, entrar</button>' : '<span></span>'}
+      ${passoGuia < 2 ? '<button class="linkbtn" id="gT" type="button">Já tenho conta</button>' : '<button class="linkbtn" id="gT" type="button">Sair do cadastro</button>'}
+    </div></div></div>`;
+  faiscas(root.querySelector('.login .fx')); inclinar(root.querySelector('.login .card.vidro'));
+  const f = root.querySelector('#gf'), btn = root.querySelector('#gP'), erro = () => root.querySelector('#gErro');
+  const val = () => Object.fromEntries(new FormData(f));
+  const ok = () => {
+    const v = val();
+    if (passoGuia === 0) return String(v.nome || '').trim().split(/\s+/).length >= 2 && cpfOk(String(v.cpf || '').replace(/\D/g, '')) && String(v.tel || '').replace(/\D/g, '').length >= 10 && String(v.tel || '').replace(/\D/g, '').length <= 13;
+    if (passoGuia === 1) return /^\S+@\S+\.\S+$/.test(String(v.email || '').trim()) && String(v.senha || '').length >= 6 && !!v.termos;
+    if (passoGuia === 2) return !!(GUIA.senha || String(v.senha || '').length >= 6);
+    return true;
+  };
+  const atualizar = () => { btn.disabled = !ok(); };
+  f.addEventListener('input', atualizar); f.addEventListener('change', atualizar); atualizar();
+  const cp = f.querySelector('[name=cpf]'); if (cp) cp.addEventListener('input', () => { cp.value = cp.value.replace(/\D/g, '').slice(0, 11).replace(/^(\d{3})(\d)/, '$1.$2').replace(/^(\d{3})\.(\d{3})(\d)/, '$1.$2.$3').replace(/\.(\d{3})(\d{1,2})$/, '.$1-$2'); });
+  const v0 = root.querySelector('#gV'); if (v0) v0.onclick = () => { if (passoGuia === 0) { location.hash = '#/inicio'; } else { passoGuia--; telaGuia(); } };
+  root.querySelector('#gT').onclick = () => { if (passoGuia >= 2) { try { sessionStorage.removeItem('risk-guia'); } catch {} GUIA.senha = ''; passoGuia = 0; } location.hash = passoGuia >= 2 ? '#/inicio' : '#/entrar'; };
+  const gj = root.querySelector('#gJ'); if (gj) gj.onclick = () => location.reload();
+  f.onsubmit = async (e) => {
+    e.preventDefault(); if (!ok()) return;
+    const v = val(); btn.disabled = true; const t0 = btn.textContent;
+    try {
+      if (passoGuia === 0) { Object.assign(GUIA, { nome: v.nome.trim(), cpf: v.cpf.replace(/\D/g, ''), tel: v.tel.trim() }); passoGuia = 1; guiaSalvar(); telaGuia(); }
+      else if (passoGuia === 1) {
+        btn.textContent = 'Criando a conta…';
+        Object.assign(GUIA, { email: v.email.trim(), senha: v.senha });
+        const r = await auth.signUp(GUIA.email, GUIA.senha, GUIA.nome, { cpf: GUIA.cpf, telefone: GUIA.tel });
+        if (r.access_token) await guiaPerfil(); passoGuia = r.access_token ? 3 : 2; guiaSalvar(); telaGuia();
+      } else if (passoGuia === 2) {
+        btn.textContent = 'Verificando…';
+        if (v.senha) GUIA.senha = v.senha;
+        try { await auth.signIn(GUIA.email, GUIA.senha); }
+        catch (err) { const m = String(err.message || ''); erro().textContent = /confirm/i.test(m) ? 'Ainda não confirmado. Abra o link do e-mail e tente de novo.' : /invalid|credenciais|senha/i.test(m) ? 'Senha incorreta. Digite de novo.' : m; if (!/confirm/i.test(m)) GUIA.senha = ''; btn.textContent = t0; btn.disabled = false; if (!GUIA.senha) telaGuia(); return; }
+        await guiaPerfil(); passoGuia = 3; guiaSalvar(); telaGuia();
+      } else {
+        btn.textContent = 'Abrindo o pagamento…';
+        const vt = await import('./pages/vitrine.js'); const lista = await vt.carregarVitrine(); const c = lista.find((x) => x.link_compra);
+        if (!c) { erro().textContent = 'O pagamento ainda não está disponível. Fale com o administrador.'; btn.textContent = t0; btn.disabled = false; return; }
+        location.href = vt.linkCheckout(c.link_compra, GUIA.email || auth.user?.email || '', GUIA.nome);
+      }
+    } catch (err) { toast(err.message || 'Não foi possível continuar. Tente de novo.', 'erro'); btn.textContent = t0; btn.disabled = false; }
+  };
+}
+
 function telaLogin(modo = 'entrar') {
+  if (modo === 'inicio') return telaInicio();
+  if (modo === 'guia') return telaGuia();
   root.innerHTML = `<div class="login cinema"><canvas class="fx" aria-hidden="true"></canvas><div class="card vidro">
     ${logo3D('vivo')}
     <p class="login-frase">Organizador de estudos</p>
+    ${modo === 'entrar' && /[?&]compra=ok/.test(location.search) ? '<div class="aviso-compra"><b>Obrigado pela compra!</b> Entre com o e-mail que usou no pagamento para acessar o app.</div>' : ''}
     ${(() => { try { return localStorage.getItem('risk-comprar'); } catch { return null; } })() ? `<div class="aviso-compra">${modo === 'criar' ? 'Crie a conta com o <b>e-mail que vai usar na compra</b>.' : 'Entre na sua conta.'} Em seguida você vai para o pagamento, e o acesso é liberado sozinho.</div>` : ''}
     ${modo !== 'esqueci' ? `<button class="btn sec btn-google" id="google" type="button"><svg width="18" height="18" viewBox="0 0 48 48" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-7.9l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 38.2 44 33 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg> ${modo === 'criar' ? 'Cadastrar com Google' : 'Entrar com Google'}</button>
     <div class="ou"><span>ou com e-mail</span></div>` : '<p class="muted" style="text-align:center">Informe seu e-mail para receber o link de troca de senha.</p>'}
@@ -261,8 +385,8 @@ function telaLogin(modo = 'entrar') {
     </form>
     ${modo === 'criar' ? `<p class="muted" style="font-size:13px;text-align:center;margin:10px 0 0">${(() => { try { return localStorage.getItem('risk-comprar'); } catch { return null; } })() ? 'Comprando com o mesmo e-mail, o acesso é liberado automaticamente.' : 'Quem compra um curso tem o acesso liberado automaticamente. Os demais cadastros passam pela aprovação do administrador.'}</p>` : ''}
     <div class="row" style="margin-top:12px;justify-content:space-between">
-      ${modo !== 'entrar' ? '<button class="linkbtn" data-m="entrar">Já tenho conta</button>' : '<button class="linkbtn" data-m="criar">Criar conta</button>'}
-      ${modo === 'entrar' ? '<button class="linkbtn" data-m="esqueci">Esqueci a senha</button>' : ''}
+      ${modo !== 'entrar' ? '<button class="linkbtn" data-m="entrar">Já tenho conta</button>' : '<button class="linkbtn" data-m="guia">Não tenho conta</button>'}
+      ${modo === 'entrar' ? '<button class="linkbtn" data-m="esqueci">Esqueci a senha</button>' : '<button class="linkbtn" data-m="inicio">Início</button>'}
     </div></div></div>`;
   faiscas(root.querySelector('.login .fx')); inclinar(root.querySelector('.login .card.vidro'));
   root.querySelectorAll('[data-m]').forEach((b) => (b.onclick = () => { location.hash = '#/' + b.dataset.m; }));
@@ -280,12 +404,61 @@ function telaLogin(modo = 'entrar') {
         if (!cpfOk(cpf)) { toast('CPF inválido. Confira os 11 números.', 'erro'); b.disabled = false; return; }
         if (fone.length < 10 || fone.length > 13) { toast('Informe o WhatsApp com DDD.', 'erro'); b.disabled = false; return; }
         const r = await auth.signUp(f.email, f.senha, f.nome.trim(), { cpf, telefone: f.telefone.trim() });
-        if (r.access_token) location.reload(); else { toast('Conta criada! Confirme pelo link enviado ao seu e-mail. Depois, o administrador aprova o seu acesso.'); telaLogin('entrar'); }
+        if (r.access_token) location.reload(); else { toast('Conta criada! Abra o link que enviamos ao seu e-mail para confirmar. Depois é só entrar e tocar em Liberar acesso.'); location.hash = '#/entrar'; }
       } else { await auth.resetPassword(f.email); toast('Se o e-mail existir, enviamos o link.'); telaLogin('entrar'); }
     } catch (err) { toast(err.message, 'erro'); b.disabled = false; }
   };
 }
 
+
+// Depois de pagar: espera a Hotmart confirmar e libera o acesso final
+function telaPagamento(retorno = false) {
+  const nome = esc((S.profile.nome || '').split(' ')[0] || '');
+  root.innerHTML = `<div class="login cinema"><canvas class="fx" aria-hidden="true"></canvas><div class="card vidro" style="text-align:center">
+    <div style="display:flex;gap:4px;margin:2px 0 16px" id="pgSteps">${stepper(3)}</div>
+    <div id="pgCorpo"></div></div></div>`;
+  faiscas(root.querySelector('.login .fx')); inclinar(root.querySelector('.login .card.vidro'));
+  const corpo = root.querySelector('#pgCorpo'); let timer = null;
+  const espera = () => {
+    corpo.innerHTML = `<h2 style="margin:0 0 6px">${retorno ? 'Obrigado pela compra!' : 'Falta o pagamento'}</h2>
+      <p style="margin:0 0 12px;line-height:1.55;font-size:15px">${nome ? nome + ', ' : ''}${retorno ? 'estamos confirmando o seu pagamento. ' : 'assim que o pagamento for confirmado, o seu acesso é liberado. '}Pix e cartão levam poucos minutos; boleto, até 3 dias úteis.</p>
+      <p class="muted" style="margin:0 0 14px;font-size:13.5px"><span id="pgPonto" style="display:inline-block;width:8px;height:8px;border-radius:50%;background:#d6a83d;margin-right:6px"></span>Verificando automaticamente… você pode fechar e voltar depois.</p>
+      <button class="btn" id="pgV" style="width:100%;padding:14px;font-size:16px">Já paguei, verificar agora</button>
+      <button class="btn sec" id="pgI" style="width:100%;margin-top:10px">Ir para o pagamento</button>
+      <div class="row" style="margin-top:12px;justify-content:space-between"><button class="linkbtn" id="pgC">Corrigir meus dados</button><button class="linkbtn" id="pgS">Sair</button></div>`;
+    corpo.querySelector('#pgV').onclick = () => verificar(true);
+    corpo.querySelector('#pgS').onclick = () => { clearInterval(timer); auth.signOut(); location.hash = ''; location.reload(); };
+    corpo.querySelector('#pgC').onclick = () => { clearInterval(timer); telaCadastroCurso(); };
+    corpo.querySelector('#pgI').onclick = async (e) => {
+      const b = e.currentTarget; b.disabled = true; const t0 = b.textContent; b.textContent = 'Abrindo…';
+      try { const vt = await import('./pages/vitrine.js'); const c = (await vt.carregarVitrine()).find((x) => x.link_compra); if (c) { location.href = vt.linkCheckout(c.link_compra, S.user?.email || '', S.profile?.nome); return; } toast('O pagamento ainda não está disponível. Fale com o administrador.'); } catch { toast('Não foi possível abrir o pagamento agora.'); }
+      b.disabled = false; b.textContent = t0;
+    };
+  };
+  const liberado = () => {
+    clearInterval(timer);
+    root.querySelector('#pgSteps').innerHTML = stepper(4, true);
+    corpo.innerHTML = `<div style="font-size:46px;line-height:1;margin:0 0 8px">✓</div>
+      <h2 style="margin:0 0 6px">Acesso liberado!</h2>
+      <p style="margin:0 0 16px;line-height:1.55;font-size:15px">${nome ? nome + ', o' : 'O'} seu pagamento foi confirmado. Já pode começar a estudar.</p>
+      <button class="btn" id="pgOk" style="width:100%;padding:14px;font-size:16px">Entrar no app</button>`;
+    corpo.querySelector('#pgOk').onclick = () => { location.hash = ''; location.reload(); };
+    functions.invoke('avisar-liberacao', {}).catch(() => {});
+  };
+  const verificar = async (manual) => {
+    if (!root.querySelector('#pgCorpo')) { clearInterval(timer); return; }
+    const b = corpo.querySelector('#pgV'); if (manual && b) { b.disabled = true; b.textContent = 'Verificando…'; }
+    try {
+      const n = MODO_DEMO ? 0 : Number(await db.rpc('verificar_minha_compra'));
+      if (n > 0) return liberado();
+      const pr = await db.select('profiles', { id: 'eq.' + S.user.id, select: 'status' }).catch(() => []);
+      if (pr && pr[0] && pr[0].status && pr[0].status !== 'pendente') return liberado();
+      if (manual) toast('Ainda não recebemos a confirmação. Pix e cartão costumam levar poucos minutos.');
+    } catch { if (manual) toast('Não foi possível verificar agora. Tente de novo.'); }
+    if (manual && b) { b.disabled = false; b.textContent = 'Já paguei, verificar agora'; }
+  };
+  espera(); verificar(false); timer = setInterval(() => verificar(false), 10000);
+}
 
 function telaAviso(titulo, texto, verificar = false, corrigir = false, cursos = false, liberar = '') {
   root.innerHTML = `<div class="login"><div class="card" style="text-align:center">
