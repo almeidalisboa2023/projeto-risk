@@ -96,15 +96,252 @@ export function tituloCorreto(s) {
 export const nomePadrao = (nome) => { const id = idCatalogo(nome); return id ? CATALOGO[id].nome : tituloCorreto(nome); };
 
 // Aplica ao objeto da matéria: cria os assuntos que faltam e coloca tudo em ordem de estudo
+
+// Assuntos além do que os editais pedem: [id, título, depois de qual assunto]. Entram na ordem de estudo e aparecem em todas as telas.
+const EXTRAS = {
+  portugues: [
+    ['x-pt-niveis-leitura', 'Níveis de leitura: ideia central, inferência, pressuposto e subentendido', 'interpretacao'],
+    ['x-pt-generos-visuais', 'Textos verbais e não verbais: charge, tirinha, infográfico e propaganda', 'tipologia'],
+    ['x-pt-funcoes-linguagem', 'Funções da linguagem, denotação e conotação', 'variacao-linguistica'],
+    ['x-pt-sinonimia', 'Significação das palavras: sinônimos, antônimos, homônimos e parônimos', 'estrutura-palavras'],
+    ['x-pt-porques', 'Dúvidas frequentes: porquês, mal/mau, a/há, onde/aonde, senão/se não', 'ortografia'],
+    ['x-pt-pronomes', 'Pronomes: pessoais, relativos, demonstrativos, possessivos e indefinidos', 'classes'],
+    ['x-pt-vozes', 'Vozes verbais, verbos irregulares e verbos defectivos', 'verbos'],
+    ['x-pt-periodo-composto', 'Período composto: orações subordinadas substantivas, adjetivas e adverbiais', 'sintaxe'],
+    ['x-pt-reduzidas', 'Orações reduzidas e emprego do “que”, do “se” e do “como”', 'x-pt-periodo-composto'],
+    ['x-pt-paralelismo', 'Paralelismo, ordem das palavras e figuras de sintaxe', 'x-pt-reduzidas'],
+    ['x-pt-oficial-estrutura', 'Manual de Redação da Presidência: estrutura e fechos das comunicações', 'redacao-oficial'],
+  ],
+  rlm: [
+    ['x-rlm-sequencias-logicas', 'Sequências lógicas, padrões e séries de números, letras e figuras', 'logica-argumentacao'],
+    ['x-rlm-calendarios', 'Problemas com datas, calendários, relógios e tempo', 'x-rlm-sequencias-logicas'],
+    ['x-rlm-operacoes', 'Operações fundamentais, critérios de divisibilidade e números primos', 'numeros'],
+    ['x-rlm-grandezas', 'Grandezas proporcionais, regra de três composta e escalas', 'razao'],
+    ['x-rlm-misturas', 'Problemas de média, mistura, velocidade, trabalho e torneiras', 'x-rlm-grandezas'],
+    ['x-rlm-inequacoes', 'Inequações, módulo e problemas de idades', 'equacoes'],
+    ['x-rlm-binomio', 'Binômio de Newton e probabilidade condicional', 'probabilidade'],
+    ['x-rlm-medidas-dispersao', 'Medidas de posição e dispersão: moda, mediana, variância e desvio-padrão', 'estatistica'],
+    ['x-rlm-geo-analitica', 'Geometria plana, analítica e espacial: perímetros, áreas, volumes e Pitágoras', 'geometria'],
+    ['x-rlm-conjuntos-venn', 'Problemas com conjuntos e diagramas de Venn', 'conjuntos'],
+  ],
+  constitucional: [
+    ['x-cf-eficacia', 'Eficácia e aplicabilidade das normas constitucionais (Silva)', 'teoria-constituicao'],
+    ['x-cf-preambulo', 'Preâmbulo, estrutura da Constituição e vigência', 'x-cf-eficacia'],
+    ['x-cf-direitos-coletivos', 'Direitos coletivos, difusos e individuais homogêneos; direitos de 1ª a 4ª dimensão', 'direitos-individuais'],
+    ['x-cf-partidos', 'Partidos políticos e sistema eleitoral', 'nacionalidade'],
+    ['x-cf-processo-legislativo', 'Espécies normativas: emenda, lei complementar, medida provisória e lei delegada', 'legislativo'],
+    ['x-cf-cpi', 'CPI, imunidades parlamentares e Tribunal de Contas', 'x-cf-processo-legislativo'],
+    ['x-cf-crime-responsabilidade', 'Crime de responsabilidade e responsabilidade do Presidente da República', 'executivo'],
+    ['x-cf-conselhos', 'CNJ, CNMP e súmula vinculante', 'judiciario'],
+    ['x-cf-adi-adc-adpf', 'ADI, ADC, ADO e ADPF: legitimidade, procedimento e efeitos', 'controle'],
+    ['x-cf-estado-defesa', 'Estado de defesa, estado de sítio e segurança pública (art. 144)', 'defesa-estado'],
+    ['x-cf-cultura', 'Ciência e tecnologia, comunicação social, cultura, desporto e educação', 'ordem-social-2'],
+  ],
+  administrativo: [
+    ['x-adm-hierarquia', 'Descentralização, desconcentração, hierarquia e controle (tutela)', 'organizacao'],
+    ['x-adm-discricionariedade', 'Discricionariedade, vinculação, mérito administrativo e controle judicial', 'poderes'],
+    ['x-adm-convalidacao', 'Teoria dos motivos determinantes, convalidação e anulação dos atos', 'atos'],
+    ['x-adm-estatuto', 'Cargos, empregos e funções públicas; regimes jurídicos; acumulação', 'agentes'],
+    ['x-adm-pregao', 'Pregão, registro de preços, dispensa e inexigibilidade', 'licitacoes'],
+    ['x-adm-contratos-lei', 'Cláusulas exorbitantes, equilíbrio econômico-financeiro e sanções contratuais', 'contratos'],
+    ['x-adm-desapropriacao', 'Desapropriação, servidão, requisição, tombamento e ocupação temporária', 'bens-intervencao'],
+    ['x-adm-lindb', 'LINDB aplicada ao Direito Administrativo (Lei 13.655/2018)', 'controle'],
+    ['x-adm-pad-mg', 'Estatuto dos servidores de Minas Gerais (Lei 869/1952) e normas estaduais', 'pad-8112'],
+  ],
+  'processo-penal': [
+    ['x-pp-lei-processual', 'Fontes, interpretação e aplicação da lei processual penal', 'principios-pp'],
+    ['x-pp-questoes-prejudiciais', 'Questões e processos incidentes, exceções e incidente de insanidade', 'competencia'],
+    ['x-pp-prisoes', 'Prisão domiciliar, liberdade provisória e fiança', 'preventiva'],
+    ['x-pp-juri', 'Tribunal do Júri: fases, quesitos e plenário', 'procedimentos'],
+    ['x-pp-acordos', 'Acordo de não persecução penal, transação e suspensão condicional do processo', 'tco'],
+    ['x-pp-revisao', 'Revisão criminal, habeas corpus e mandado de segurança criminal', 'recursos-pp'],
+    ['x-pp-cooperacao', 'Cooperação jurídica internacional, extradição e juiz das garantias', 'x-pp-revisao'],
+  ],
+  penal: [
+    ['x-pen-teorias', 'Teorias do crime, da conduta e do resultado; relação de causalidade', 'concurso-pessoas'],
+    ['x-pen-iter', 'Iter criminis, desistência voluntária, arrependimento e crime impossível', 'tipicidade'],
+    ['x-pen-concurso-crimes', 'Concurso de crimes, crime continuado e erro na execução', 'penas-concurso'],
+    ['x-pen-vida', 'Crimes contra a vida: homicídio, induzimento, infanticídio e aborto', 'pessoa-patrimonio'],
+    ['x-pen-lesoes', 'Lesões corporais, periclitação da vida e rixa; crimes contra a honra', 'x-pen-vida'],
+    ['x-pen-liberdade', 'Crimes contra a liberdade pessoal e a inviolabilidade de domicílio', 'x-pen-lesoes'],
+    ['x-pen-patrimonio', 'Furto, roubo, extorsão, estelionato, receptação e demais crimes patrimoniais', 'x-pen-liberdade'],
+    ['x-pen-familia', 'Crimes contra a família, o sentimento religioso e o respeito aos mortos', 'imaterial-paz'],
+    ['x-pen-adm-publica', 'Crimes praticados por funcionário público e contra a Administração em geral', 'fe-administracao'],
+    ['x-pen-justica', 'Crimes contra a administração da justiça e contra o Estado Democrático de Direito', 'x-pen-adm-publica'],
+    ['x-pen-extincao', 'Extinção da punibilidade: prescrição, decadência, perdão e perempção', 'medidas-seguranca'],
+  ],
+  transito: [
+    ['x-trn-comp', 'Competências dos órgãos e entidades de trânsito (CONTRAN, DENATRAN, DETRAN, PRF, municípios)', 'snt'],
+    ['x-trn-cnh', 'CNH: exames, cursos, categorias, ACC, PPD e renovação', 'habilitacao'],
+    ['x-trn-recursos', 'Recursos administrativos: JARI, CETRAN e CONTRAN', 'processo'],
+    ['x-trn-alcool', 'Embriaguez ao volante e fiscalização (Lei Seca)', 'crimes-gerais'],
+  ],
+  civil: [
+    ['x-civ-fatos', 'Fatos, atos e negócios jurídicos; prova e representação', 'bens-negocio'],
+    ['x-civ-inadimplemento', 'Mora, perdas e danos, cláusula penal e arras', 'obrigacoes'],
+    ['x-civ-vicios', 'Vícios redibitórios, evicção e contratos em espécie', 'contratos'],
+    ['x-civ-direitos-reais', 'Direitos reais de garantia, superfície e direito de vizinhança', 'posse-propriedade'],
+    ['x-civ-casamento', 'União estável, divórcio, guarda, tutela e curatela', 'familia'],
+    ['x-civ-ca-idoso', 'Estatuto da Criança e do Adolescente, do Idoso e da Pessoa com Deficiência (aspectos civis)', 'x-civ-casamento'],
+  ],
+  'processo-civil': [
+    ['x-pc-principios', 'Princípios do processo civil e direito intertemporal', 'normas'],
+    ['x-pc-ata', 'Petição inicial, indeferimento e improcedência liminar', 'procedimento-comum'],
+    ['x-pc-contestacao', 'Resposta do réu: contestação, reconvenção e revelia', 'x-pc-ata'],
+    ['x-pc-procedimentos-especiais', 'Procedimentos especiais: possessórias, monitória, inventário e consignação', 'acoes-constitucionais'],
+    ['x-pc-ordem-processos', 'Ordem dos processos no tribunal: IRDR, IAC e reclamação', 'recursos'],
+    ['x-pc-cautelar', 'Honorários, custas, gratuidade da justiça e litigância de má-fé', 'atos-prazos'],
+  ],
+  trabalho: [
+    ['x-trb-principios', 'Princípios do Direito do Trabalho, fontes e prescrição', 'relacao-emprego'],
+    ['x-trb-remuneracao', 'Remuneração, salário e equiparação; FGTS e aviso prévio', 'direitos'],
+    ['x-trb-acidente', 'Acidente do trabalho, doença ocupacional e adicional de insalubridade e periculosidade', 'seguranca-saude-trabalho'],
+    ['x-trb-trabalho-especial', 'Trabalho da mulher, do menor, do doméstico e do temporário', 'contrato-trabalho'],
+    ['x-trb-provas', 'Competência, provas, recursos e execução trabalhista', 'processo-trabalho'],
+  ],
+  previdenciario: [
+    ['x-prev-segurados', 'Filiação, inscrição, qualidade de segurado e carência', 'rgps'],
+    ['x-prev-salario', 'Salário de contribuição, salário de benefício e fator previdenciário', 'beneficios-rgps'],
+    ['x-prev-processo', 'Processo administrativo previdenciário, prescrição e decadência', 'x-prev-salario'],
+    ['x-prev-crimes', 'Crimes previdenciários (arts. 168-A e 337-A do Código Penal)', 'rpps'],
+  ],
+  financeiro: [
+    ['x-fin-sistema-tributario', 'Princípios e limitações do poder de tributar', 'normas-gerais-4320'],
+    ['x-fin-tributos', 'Espécies tributárias, competência tributária e impostos', 'x-fin-sistema-tributario'],
+    ['x-fin-credito', 'Obrigação e crédito tributário, lançamento, suspensão e extinção', 'x-fin-tributos'],
+    ['x-fin-divida', 'Dívida pública, operações de crédito e regra de ouro', 'lrf'],
+    ['x-fin-arcabouco', 'Arcabouço fiscal (LC 200/2023) e metas fiscais', 'x-fin-divida'],
+  ],
+  'ambiental-urbanistico': [
+    ['x-amb-principios', 'Princípios do Direito Ambiental e competências ambientais', 'constituicao-ambiental'],
+    ['x-amb-residuos', 'Política Nacional de Resíduos Sólidos e saneamento básico', 'florestas-agua'],
+    ['x-amb-fauna', 'Fauna, agrotóxicos, mineração e patrimônio cultural', 'unidades-conservacao'],
+    ['x-amb-direito-urbanistico', 'Plano diretor, zoneamento, usucapião urbana e regularização fundiária', 'urbanismo'],
+  ],
+  extravagante: [
+    ['x-ext-estatuto-pcd', 'Crimes de responsabilidade (Decreto-Lei 201/1967 e Lei 1.079/1950)', 'abuso'],
+    ['x-ext-violencia', 'Crimes contra a criança: Lei Menino Bernardo, Lei Henry Borel e Marco Legal da Primeira Infância', 'eca'],
+    ['x-ext-estatuto-cidade', 'Cibercrimes: Lei Carolina Dieckmann, Marco Civil e crimes cibernéticos', 'interceptacao'],
+    ['x-ext-jogos', 'Contravenções penais (Decreto-Lei 3.688/1941)', 'racismo'],
+    ['x-ext-estatuto-pol', 'Estatuto Geral das Guardas Municipais (Lei 13.022/2014)', 'seg-privada'],
+    ['x-ext-fugas', 'Lei de Segurança Nacional revogada e crimes contra o Estado Democrático de Direito', 'lei-15358'],
+  ],
+  redacao: [
+    ['x-red-argumentos', 'Tipos de argumento, tese e contra-argumento', 'estrutura'],
+    ['x-red-proposta', 'Proposta de intervenção e o que bancas exigem', 'criterios-bancas'],
+    ['x-red-oficial', 'Redação oficial na prática: ofício, memorando, requerimento e parecer', 'revisao-gramatical'],
+    ['x-red-discursiva-tecnica', 'Questões discursivas técnicas: como estruturar a resposta e economizar linhas', 'pecas'],
+  ],
+  informatica: [
+    ['x-inf-windows', 'Windows 10/11: área de trabalho, Explorador de Arquivos, atalhos e configurações', 'hardware-so'],
+    ['x-inf-linux', 'Linux: distribuições, kernel, sistema de arquivos, permissões e comandos básicos', 'x-inf-windows'],
+    ['x-inf-linux-comandos', 'Linux na prática: ls, cd, cp, mv, rm, chmod, grep, ps, kill e redirecionamentos', 'x-inf-linux'],
+    ['x-inf-word', 'Editor de texto: Word e Writer (formatação, estilos, tabelas e atalhos)', 'office'],
+    ['x-inf-excel', 'Planilhas: Excel e Calc (fórmulas, funções, referências e gráficos)', 'x-inf-word'],
+    ['x-inf-excel-funcoes', 'Funções do Excel mais cobradas: SE, PROCV, SOMASE, CONT.SE, MÉDIA e ARRED', 'x-inf-excel'],
+    ['x-inf-osi', 'Redes: modelo OSI, TCP/IP, endereçamento IP e portas', 'redes-internet'],
+    ['x-inf-protocolos', 'Protocolos e serviços: HTTP, HTTPS, FTP, SMTP, POP3, IMAP, DNS e DHCP', 'x-inf-osi'],
+    ['x-inf-equip-redes', 'Topologias, equipamentos de rede, Wi-Fi e tipos de rede (LAN, MAN, WAN)', 'x-inf-protocolos'],
+    ['x-inf-malwares', 'Malwares e ataques: vírus, worm, trojan, ransomware, phishing e engenharia social', 'seguranca'],
+    ['x-inf-defesa', 'Defesa: firewall, antivírus, IDS/IPS, VPN, senhas e backup', 'x-inf-malwares'],
+    ['x-inf-colab', 'Ferramentas colaborativas: Google Workspace, Microsoft 365, Teams e videoconferência', 'nuvem-dados'],
+    ['x-inf-ia', 'Inteligência artificial, aprendizado de máquina, big data e IoT', 'x-inf-colab'],
+    ['x-inf-programacao', 'Lógica de programação, algoritmos e fluxogramas', 'banco-dados'],
+    ['x-inf-sistemas', 'Sistemas de informação, governo digital e SEI (processo eletrônico)', 'lgpd-info'],
+  ],
+  'direitos-humanos': [
+    ['x-dh-historia', 'História dos direitos humanos: Iluminismo, revoluções e pós-guerra', 'teoria'],
+    ['x-dh-tpi', 'Tribunal Penal Internacional e Direito Internacional Humanitário', 'sistema-global'],
+    ['x-dh-mulher', 'Proteção à mulher, igualdade racial, LGBT, pessoa idosa e pessoa com deficiência', 'grupos'],
+    ['x-dh-refugiados', 'Refugiados, migrantes, trabalho escravo e tráfico de pessoas', 'x-dh-mulher'],
+    ['x-dh-sistema-prisional', 'Direitos dos presos: Regras de Mandela, Bangkok e Tóquio', 'tortura-dh'],
+  ],
+  'medicina-legal': [
+    ['x-ml-documentos', 'Documentos médico-legais: atestado, relatório, parecer e laudo', 'pericia'],
+    ['x-ml-identificacao', 'Identificação: papiloscopia, odontologia legal, DNA e genética forense', 'antropologia'],
+    ['x-ml-psiquiatria', 'Transtornos mentais, dependência química e responsabilidade penal', 'psicopatologia'],
+    ['x-ml-etica', 'Deontologia médica, responsabilidade profissional e erro médico', 'criminalistica'],
+  ],
+  criminologia: [
+    ['x-cri-historia', 'História da criminologia e biotipologia (Lombroso, Ferri e Garofalo)', 'escolas'],
+    ['x-cri-ecologia', 'Escola de Chicago, teoria da anomia e subculturas delinquentes', 'teorias-sociologicas'],
+    ['x-cri-vitima', 'Vitimodogmática, síndrome da mulher agredida e criminalidade organizada', 'vitimologia'],
+    ['x-cri-politica', 'Política criminal, movimentos Lei e Ordem e Direito Penal do inimigo', 'justica-reconhecimento'],
+    ['x-cri-crimes-modernos', 'Criminalidade moderna: crimes de colarinho branco, cibernéticos e facções', 'x-cri-politica'],
+  ],
+  fisica: [
+    ['x-fis-vetores', 'Grandezas físicas, vetores e sistema de unidades', 'cinematica'],
+    ['x-fis-gravitacao', 'Gravitação universal e leis de Kepler', 'dinamica'],
+    ['x-fis-termodinamica', 'Termodinâmica: leis, gases e máquinas térmicas', 'termologia'],
+    ['x-fis-eletromag', 'Eletrostática, circuitos elétricos, magnetismo e indução', 'eletricidade'],
+    ['x-fis-modernas', 'Física moderna e noções de radiação', 'x-fis-eletromag'],
+  ],
+  geopolitica: [
+    ['x-geo-historia-territorial', 'Formação territorial do Brasil e história das fronteiras', 'territorio'],
+    ['x-geo-clima-relevo', 'Clima, relevo, hidrografia e vegetação do Brasil', 'biomas-dominios'],
+    ['x-geo-energia', 'Matriz energética, mineração e recursos hídricos', 'transportes-economia'],
+    ['x-geo-mundo', 'Geopolítica mundial: ONU, OTAN, BRICS e conflitos atuais', 'blocos-economicos'],
+    ['x-geo-fronteiras', 'Faixa de fronteira, segurança de fronteiras e crimes transnacionais', 'x-geo-mundo'],
+  ],
+  'lingua-estrangeira': [
+    ['x-le-ingles-verbos', 'Inglês: tempos verbais, modais e voz passiva', 'gramatica'],
+    ['x-le-ingles-pronomes', 'Inglês: pronomes, preposições, artigos e phrasal verbs', 'x-le-ingles-verbos'],
+    ['x-le-falsos-cognatos', 'Falsos cognatos e cognatos (inglês e espanhol)', 'espanhol-textos'],
+  ],
+  'etica-cidadania': [
+    ['x-eti-cidadania', 'Cidadania, direitos civis, políticos e sociais', 'cidadania-transparencia'],
+    ['x-eti-corrupcao', 'Corrupção, controle social e transparência', 'x-eti-cidadania'],
+  ],
+  literatura: [
+    ['x-lit-trovadorismo', 'Trovadorismo, Humanismo, Classicismo e Quinhentismo', 'escolas-literarias'],
+    ['x-lit-barroco', 'Barroco, Arcadismo e Romantismo', 'x-lit-trovadorismo'],
+    ['x-lit-realismo', 'Realismo, Naturalismo, Parnasianismo e Simbolismo', 'x-lit-barroco'],
+    ['x-lit-pre-modernismo', 'Pré-Modernismo e Vanguardas europeias', 'x-lit-realismo'],
+    ['x-lit-contemporanea', 'Literatura contemporânea e literatura mineira', 'modernismo'],
+    ['x-lit-poesia', 'Poesia moderna: Drummond, Cecília Meireles, João Cabral e Manuel Bandeira (análise)', 'x-lit-contemporanea'],
+  ],
+  administracao: [
+    ['x-ad-escolas', 'Escolas da administração: clássica, humanística, estruturalista e contingencial', 'tga-funcoes'],
+    ['x-ad-lideranca', 'Liderança, motivação, cultura e clima organizacional', 'gestao-pessoas'],
+    ['x-ad-orcamento-publico', 'Orçamento público e ciclo orçamentário na gestão', 'adm-financeira'],
+    ['x-ad-qualidade', 'Gestão da qualidade, 5S, PDCA, BSC e gestão por processos', 'x-ad-lideranca'],
+    ['x-ad-projetos', 'Gestão de projetos: PMBOK, escopo, prazo e custos', 'x-ad-qualidade'],
+  ],
+  arquivologia: [
+    ['x-arq-terminologia', 'Terminologia arquivística e tipos de arquivo (correntes, intermediários e permanentes)', null],
+    ['x-arq-conarq', 'CONARQ, SINAR e legislação arquivística', null],
+    ['x-arq-descricao', 'Descrição arquivística e instrumentos de pesquisa', null],
+  ],
+  'conhecimentos-gerais': [
+    ['x-cg-politica', 'Organização política do Brasil atual e eleições', null],
+    ['x-cg-economia', 'Economia brasileira: inflação, juros, PIB e política fiscal', null],
+    ['x-cg-direitos', 'Questões sociais: segurança pública, saúde, educação e desigualdade', null],
+  ],
+  'saude-publica': [
+    ['x-sp-epidemiologia', 'Epidemiologia: indicadores, medidas de frequência e estudos', null],
+    ['x-sp-financiamento', 'Financiamento do SUS, regionalização e controle social', null],
+    ['x-sp-ciclos', 'Saúde da criança, da mulher, do idoso e saúde mental', null],
+  ],
+  'prf-multimodal': [
+    ['x-prf-transporte', 'Matriz de transporte brasileira e logística de cargas', 'geografia-amazonia'],
+  ],
+};
+
 export function catalogar(m) {
   const c = CATALOGO[m.id]; if (!c) return m;
-  const ordem = c.ordem || [];
+  const ordem = [...(c.ordem || [])];
+  const idDe = (x) => (Array.isArray(x) ? x[0] : x);
+  for (const [id, titulo, depois] of EXTRAS[m.id] || []) {
+    if (ordem.some((x) => idDe(x) === id)) continue;
+    const k = depois ? ordem.findIndex((x) => idDe(x) === depois) : -1;
+    if (k < 0) ordem.push([id, titulo]); else ordem.splice(k + 1, 0, [id, titulo]);
+  }
   const tem = new Set(m.assuntos.map((a) => a.id));
   const novos = ordem.filter((x) => Array.isArray(x) && !tem.has(x[0])).map(([id, titulo]) => ({
     id, titulo, arts: '', chaves: [], quiz: [], _novo: true,
     html: '<p>Este assunto faz parte do conteúdo programático da matéria. O material de estudo está em preparação; você já pode registrar as questões que fizer sobre ele.</p>',
   }));
-  const pos = new Map(ordem.map((x, i) => [Array.isArray(x) ? x[0] : x, i]));
+  const pos = new Map(ordem.map((x, i) => [idDe(x), i]));
   const todos = [...m.assuntos, ...novos].map((a, i) => ({ a, i })).sort((x, y) => (pos.get(x.a.id) ?? 1000 + x.i) - (pos.get(y.a.id) ?? 1000 + y.i)).map((x) => x.a);
   return { ...m, nome: c.nome, assuntos: todos };
 }
