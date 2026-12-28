@@ -4,6 +4,7 @@ import { db } from '../backend.js';
 import { esc, hoje, iso, parseISO, ddmm, pct, corPct } from '../util.js';
 import { toast, modal } from '../ui.js';
 import { fmtMin } from '../crono.js';
+import { listaMaterias, nomePadrao, idCatalogo } from '../leitura/catalogo.js';
 
 export async function render(el) {
   const ed = S.edital;
@@ -23,7 +24,7 @@ export async function render(el) {
   }
   const proprias = [];
   for (const l of logs) { const m = l.topico_id ? null : (l.materia || '').trim(); if (m && !vistas.has(chave(m))) { vistas.add(chave(m)); proprias.push(m); } }
-  const materias = [...doEdital, ...proprias].sort((a, b) => a.localeCompare(b, 'pt'));
+  const materias = listaMaterias([...doEdital, ...proprias]);
   const feitas = logs.reduce((x, l) => x + (l.feitas || 0), 0), acertos = logs.reduce((x, l) => x + (l.acertos || 0), 0);
   const pTot = pct(acertos, feitas);
   const h = iso(hoje());
@@ -59,19 +60,31 @@ export async function render(el) {
   <div class="card" style="margin-top:16px">
     <h3 style="margin-top:0">Histórico</h3>
     ${logs.length ? `<div style="overflow-x:auto"><table class="tab"><thead><tr><th>Data</th><th>Matéria / assunto</th><th>Questões</th><th>Acertos</th><th>%</th><th>Tempo</th><th></th></tr></thead><tbody>
-      ${logs.slice(0, 200).map((l) => { const p = pct(l.acertos, l.feitas); const t = topById.get(l.topico_id); const d = parseISO(l.data); return `<tr><td>${d ? ddmm(d) + '/' + d.getFullYear() : ''}</td><td>${esc(nomeMat(l))}${t?.topico ? `<div class="muted">${esc(t.topico)}</div>` : ''}</td><td>${l.feitas || 0}</td><td>${l.acertos || 0}</td><td class="${corPct(p)}">${p == null ? '—' : p + '%'}</td><td class="rq-t">${l.minutos ? fmtMin(l.minutos) : '<span class="muted">—</span>'}<button class="btn sec mini" data-tempo="${esc(l.id)}" title="Editar o tempo deste registro">Editar tempo</button></td><td><button class="btn sec mini" data-del="${esc(l.id)}" title="Excluir">✕</button></td></tr>`; }).join('')}
+      ${logs.slice(0, 200).map((l) => { const p = pct(l.acertos, l.feitas); const t = topById.get(l.topico_id); const d = parseISO(l.data); return `<tr><td>${d ? ddmm(d) + '/' + d.getFullYear() : ''}</td><td>${esc(nomeMat(l))}${t?.topico || l.assunto ? `<div class="muted">${esc(t?.topico || l.assunto)}</div>` : ''}</td><td>${l.feitas || 0}</td><td>${l.acertos || 0}</td><td class="${corPct(p)}">${p == null ? '—' : p + '%'}</td><td class="rq-t">${l.minutos ? fmtMin(l.minutos) : '<span class="muted">—</span>'}<button class="btn sec mini" data-tempo="${esc(l.id)}" title="Editar o tempo deste registro">Editar tempo</button></td><td><button class="btn sec mini" data-del="${esc(l.id)}" title="Excluir">✕</button></td></tr>`; }).join('')}
     </tbody></table></div>` : '<p class="muted">Nenhuma questão registrada ainda.</p>'}
   </div>`;
 
   const $ = (id) => el.querySelector('#' + id);
-  const preencheAssuntos = (ts) => {
-    $('rqT').innerHTML = `<option value="">— matéria inteira —</option>` + ts.map((t) => `<option value="${esc(t.id)}">${esc(t.topico)}</option>`).join('');
+  // Assuntos: primeiro os do seu edital; depois TODOS os assuntos da matéria, em ordem de estudo
+  const assuntosCatalogo = async (nome) => {
+    const id = idCatalogo(nome); if (!id) return [];
+    try { const { MATERIAS_TODAS } = await import('../leitura/index.js'); const m = MATERIAS_TODAS.find((x) => x.id === id);
+      return (m?.assuntos || []).filter((a) => !/^(op2-|adm-ineditas)/.test(a.id) && !/simulado/i.test(a.titulo || '')).map((a) => a.titulo).filter(Boolean);
+    } catch { return []; }
+  };
+  const preencheAssuntos = async (ts, nome) => {
+    const sel = $('rqT'); sel.innerHTML = `<option value="">— matéria inteira —</option>` + ts.map((t) => `<option value="${esc(t.id)}">${esc(t.topico)}</option>`).join('');
+    const cat = nome ? await assuntosCatalogo(nome) : [];
+    if ($('rqM').value !== nome && nome) return; // trocou de matéria enquanto carregava
+    const jaTem = new Set(ts.map((t) => chave(t.topico)));
+    const extras = cat.filter((c) => !jaTem.has(chave(c)));
+    if (extras.length) sel.innerHTML += `<optgroup label="Todos os assuntos da matéria (ordem de estudo)">${extras.map((c) => `<option value="c:${esc(c)}">${esc(c)}</option>`).join('')}</optgroup>`;
   };
   $('rqM').onchange = () => {
     const nova = $('rqM').value === '__nova__';
     $('rqN').style.display = nova ? '' : 'none';
     if (nova) $('rqN').focus();
-    preencheAssuntos(nova ? [] : val.filter((t) => t.materia === $('rqM').value));
+    preencheAssuntos(nova ? [] : val.filter((t) => nomePadrao(t.materia) === $('rqM').value), nova ? '' : $('rqM').value);
   };
   // Nova matéria com o nome de uma que já existe: puxa os assuntos do edital
   $('rqN').oninput = () => {
@@ -100,7 +113,7 @@ export async function render(el) {
     if ($('rqA').value === '' || a < 0 || a > f) return toast('Acertos devem estar entre 0 e o total de questões.', 'erro');
     $('rqS').disabled = true;
     try {
-      const [log] = await db.insert('question_logs', [{ user_id: S.user.id, edital_id: ed.id, topico_id: $('rqT').value || null, materia, data, feitas: f, acertos: a, origem: 'externa', ...(minutos ? { minutos } : {}) }]).catch((e) => { if (minutos && /minutos/.test(e.message)) throw new Error('Para salvar o tempo, rode a atualização 25 no Supabase (SQL Editor).'); throw e; });
+      const [log] = await db.insert('question_logs', [{ user_id: S.user.id, edital_id: ed.id, topico_id: ($('rqT').value && !$('rqT').value.startsWith('c:')) ? $('rqT').value : null, ...($('rqT').value.startsWith('c:') ? { assunto: $('rqT').value.slice(2) } : {}), materia, data, feitas: f, acertos: a, origem: 'externa', ...(minutos ? { minutos } : {}) }]).catch((e) => { if (/assunto/.test(e.message)) throw new Error('Para salvar o assunto, rode a atualização 29 no Supabase (SQL Editor).'); if (minutos && /minutos/.test(e.message)) throw new Error('Para salvar o tempo, rode a atualização 25 no Supabase (SQL Editor).'); throw e; });
       S.logs.push(log);
       toast(`Registrado: ${a}/${f} (${pct(a, f)}%)`);
       render(el);

@@ -4,10 +4,11 @@ import { S } from '../state.js';
 import { esc, hoje, iso } from '../util.js';
 import { toast } from '../ui.js';
 import * as crono from '../crono.js';
+import { listaMaterias, nomePadrao } from '../leitura/catalogo.js';
 
 let tick = 0;
 const MAT_FIXAS = ['Lei Orgânica de Minas Gerais'];
-const materias = () => [...new Set([...S.topicos.filter((t) => !t.fora_do_edital).map((t) => t.materia), ...S.sessoes.map((s) => s.materia), ...MAT_FIXAS])].filter(Boolean).sort((a, b) => a.localeCompare(b, 'pt-BR'));
+const materias = () => listaMaterias([...S.topicos.filter((t) => !t.fora_do_edital).map((t) => t.materia), ...S.sessoes.map((s) => s.materia), ...MAT_FIXAS]);
 
 export async function render(el) {
   clearInterval(tick);
@@ -33,7 +34,7 @@ export async function render(el) {
     $('#crZ').onclick = () => { if (confirm('Zerar o cronômetro? O tempo marcado até agora não será salvo.')) crono.zerar(true); };
     $('#crP').onclick = async () => { await crono.parar(); redo(); };
   } else {
-    const ini = async () => { const m = $('#crMat').value.trim(); if (!m) return toast('Escolha a matéria.', 'erro'); await crono.iniciar({ materia: m }); redo(); };
+    const ini = async () => { const m0 = $('#crMat').value.trim(); if (!m0) return toast('Escolha a matéria.', 'erro'); const m = nomePadrao(m0); await crono.iniciar({ materia: m }); redo(); };
     $('#crIni').onclick = ini; $('#crMat').onkeydown = (e) => { if (e.key === 'Enter') ini(); };
   }
 }

@@ -1,5 +1,6 @@
 // Horas de estudo: cronômetro, tabela por matéria e lançamentos manuais (para trazer de outro app).
 import { S } from '../state.js';
+import { listaMaterias } from '../leitura/catalogo.js';
 import { db } from '../backend.js';
 import { esc, hoje, iso, addDias, ddmm, segundaDa, parseISO, pct } from '../util.js';
 import { toast, modal } from '../ui.js';
@@ -79,7 +80,7 @@ function modalDistribuir(itens, ate, depois, trocar = []) {
 }
 
 const MATERIAS_FIXAS = ['Lei Orgânica de Minas Gerais'];
-const materiasConhecidas = () => [...new Set([...S.topicos.filter((t) => !t.fora_do_edital).map((t) => t.materia), ...S.sessoes.map((s) => s.materia), ...MATERIAS_FIXAS])].filter(Boolean).sort((a, b) => a.localeCompare(b, 'pt-BR'));
+const materiasConhecidas = () => listaMaterias([...S.topicos.filter((t) => !t.fora_do_edital).map((t) => t.materia), ...S.sessoes.map((s) => s.materia), ...MATERIAS_FIXAS]);
 
 let dper = 7;
 const DSEM = ['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb'];

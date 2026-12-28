@@ -1,5 +1,5 @@
 import { S, carregarTudo } from '../state.js';
-import { db, auth } from '../backend.js';
+import { db, auth, functions } from '../backend.js';
 import { esc } from '../util.js';
 import { toast, modal } from '../ui.js';
 import { baixarMeusDados, excluirMinhaConta } from '../privacidade.js';
@@ -24,6 +24,12 @@ export async function render(el) {
       <button class="btn" id="salvar">Salvar</button>
       <hr style="border:0;border-top:1px solid var(--borda);margin:18px 0">
       <div class="campo"><label>Nova senha</label><input type="password" id="senha" minlength="6"></div><button class="btn sec" id="trocar">Trocar senha</button></div>
+    <div class="card"><h3>Palavra-chave de recuperação</h3>
+      <p class="muted" style="font-size:13.5px;line-height:1.5;margin-top:0"><b>Para que serve:</b> se você esquecer a senha, é com o seu <b>CPF</b> e esta palavra que recupera a conta, sem depender do e-mail. Tem de 4 a 6 letras ou números (curta de propósito, para ser fácil de lembrar). Guarde com você e não conte a ninguém.</p>
+      <p id="pcSt" class="muted" style="font-size:13.5px;margin:0 0 10px">Verificando…</p>
+      <div class="campo"><label>Nova palavra-chave</label><input id="pcChave" maxlength="6" autocomplete="off" autocapitalize="none" placeholder="4 a 6 letras ou números" style="width:220px"></div>
+      <div class="campo"><label>Sua senha atual (para confirmar que é você)</label><input id="pcSenha" type="password" autocomplete="current-password" style="width:220px"></div>
+      <button class="btn sec" id="pcSalva">Salvar palavra-chave</button></div>
     <div class="card"><h3>Blocos por dia</h3><p class="muted" style="font-size:13px">Quantos blocos de estudo você faz por dia. Usado ao montar a semana automaticamente e ao corrigir atrasos.</p>
       <div class="row"><input type="number" id="nbl" min="1" max="8" value="${blocos.length}" style="width:100px"><button class="btn" id="salvaBl">Salvar</button></div></div>
   </div>
@@ -63,6 +69,14 @@ export async function render(el) {
       };
     },
   });
+  const pcSt = el.querySelector('#pcSt');
+  functions.invoke('recuperar-senha', { acao: 'status' }).then((r) => { pcSt.innerHTML = r.definida ? '<b style="color:#2fa56b">Palavra-chave cadastrada.</b> Você pode trocá-la abaixo.' : '<b style="color:#e5a23d">Você ainda não cadastrou a palavra-chave.</b> Crie uma abaixo para poder recuperar a conta.'; }).catch(() => { pcSt.textContent = 'Não foi possível verificar agora.'; });
+  el.querySelector('#pcSalva').onclick = async () => {
+    const chave = el.querySelector('#pcChave').value.trim(), senha_atual = el.querySelector('#pcSenha').value;
+    if (!/^[A-Za-z0-9À-ÿ]{4,6}$/.test(chave)) return toast('A palavra-chave deve ter de 4 a 6 letras ou números, sem espaços nem símbolos.', 'erro');
+    if (!senha_atual) return toast('Digite a sua senha atual para confirmar.', 'erro');
+    try { await functions.invoke('recuperar-senha', { acao: 'definir', chave, senha_atual }); toast('Palavra-chave salva.'); el.querySelector('#pcChave').value = ''; el.querySelector('#pcSenha').value = ''; pcSt.innerHTML = '<b style="color:#2fa56b">Palavra-chave cadastrada.</b> Você pode trocá-la abaixo.'; } catch (e) { toast(e.message, 'erro'); }
+  };
   el.querySelector('#trocar').onclick = async () => { try { await auth.updatePassword(el.querySelector('#senha').value); toast('Senha alterada.'); } catch (e) { toast(e.message, 'erro'); } };
   el.querySelector('#salvaBl').onclick = async () => {
     const n = Math.max(1, Math.min(8, Number(el.querySelector('#nbl').value) || 3));

@@ -229,7 +229,7 @@ async function rota() {
 export const recarregar = rota;
 
 // Visitante sem login: a página inicial é a tela de entrada
-const ROTA_LOGIN = /^#\/(inicio|guia|entrar|criar|esqueci)\b/;
+const ROTA_LOGIN = /^#\/(inicio|guia|entrar|criar|esqueci|recuperar)\b/;
 function deslogado() {
   const modo = () => (ROTA_LOGIN.test(location.hash) ? location.hash.slice(2).split(/[?&]/)[0] : 'inicio');
   if (!ROTA_LOGIN.test(location.hash)) history.replaceState(null, '', location.pathname + location.search + '#/inicio');
@@ -267,7 +267,9 @@ function stepper(passo, tudo = false) {
     return `<div style="flex:1;text-align:center"><div style="width:30px;height:30px;border-radius:50%;margin:0 auto 4px;display:flex;align-items:center;justify-content:center;font:700 14px Montserrat,sans-serif;background:${feito || atual ? '#d6a83d' : 'transparent'};color:${feito || atual ? '#0e1117' : 'inherit'};border:2px solid ${feito || atual ? '#d6a83d' : 'rgba(128,128,128,.45)'};opacity:${feito || atual ? 1 : .6}">${feito ? '✓' : i + 1}</div><div style="font-size:11px;opacity:${atual ? 1 : .6};font-weight:${atual ? 700 : 400}">${nm}</div></div>`;
   }).join('');
 }
-const GUIA = { nome: '', cpf: '', tel: '', email: '', senha: '', termos: false };
+const GUIA = { nome: '', cpf: '', tel: '', email: '', senha: '', chave: '', termos: false };
+const CHAVE_RE = /^[A-Za-z0-9À-ÿ]{4,6}$/;
+const campoChave = (rot) => `<div class="campo"><label>${rot}</label><input name="chave" maxlength="6" autocomplete="off" autocapitalize="none" placeholder="4 a 6 letras ou números" style="width:100%"><small class="muted" style="display:block;margin-top:4px;line-height:1.4"><b>Para que serve:</b> se um dia você esquecer a senha, é com o seu CPF e esta palavra que você recupera a conta, sem depender do e-mail. Guarde com você e não conte a ninguém. Máximo de 6 caracteres para ser fácil de lembrar.</small></div>`;
 function guiaSalvar() { try { sessionStorage.setItem('risk-guia', JSON.stringify({ p: passoGuia, nome: GUIA.nome, cpf: GUIA.cpf, tel: GUIA.tel, email: GUIA.email })); } catch {} }
 function guiaRestaurar() { try { const o = JSON.parse(sessionStorage.getItem('risk-guia') || 'null'); if (o && !GUIA.nome) { Object.assign(GUIA, { nome: o.nome, cpf: o.cpf, tel: o.tel, email: o.email }); if (o.p >= 2) passoGuia = o.p; } } catch {} }
 // Os dados e o aceite dos termos já foram dados no assistente: grava no perfil para não pedir de novo depois do pagamento
@@ -279,6 +281,10 @@ async function guiaPerfil() {
     if (GUIA.nome) v.nome = GUIA.nome; if (GUIA.cpf) v.cpf = GUIA.cpf; if (GUIA.tel) v.telefone = GUIA.tel;
     await db.update('profiles', { id: 'eq.' + id }, v);
   } catch {}
+  if (GUIA.chave && GUIA.senha) {
+    try { await functions.invoke('recuperar-senha', { acao: 'definir', chave: GUIA.chave, senha_atual: GUIA.senha }); GUIA.chave = ''; }
+    catch { toast('Não foi possível salvar a palavra-chave agora. Você pode criar no seu Perfil.'); }
+  }
 }
 function telaGuia() {
   guiaRestaurar();
@@ -297,6 +303,7 @@ function telaGuia() {
     corpo = `<p class="muted" style="margin:0 0 12px;font-size:14px">Use o <b>e-mail que vai usar no pagamento</b>. É por ele que o acesso é liberado.</p>
       ${campo('E-mail', 'email', `type="email" autocomplete="email" value="${esc(GUIA.email)}"`)}
       ${campo('Senha (mínimo 6 caracteres)', 'senha', 'type="password" minlength="6" autocomplete="new-password"')}
+      ${campoChave('Palavra-chave de recuperação')}
       ${CHECK_TERMOS}`;
   } else if (passoGuia === 2) {
     titulo = 'Confirme o seu e-mail';
@@ -304,6 +311,7 @@ function telaGuia() {
     corpo = `<p style="margin:0 0 10px;line-height:1.55;font-size:15px">Enviamos um e-mail para <b>${esc(GUIA.email)}</b> com um link.</p>
       <p style="margin:0 0 14px;line-height:1.55;font-size:15px">Abra o e-mail, toque no link e <b>volte aqui</b>. Não achou? Olhe também o spam.</p>
       ${GUIA.senha ? '' : campo('Digite a sua senha para continuar', 'senha', 'type="password" autocomplete="current-password"')}
+      ${GUIA.chave ? '' : campoChave('Digite a palavra-chave que você escolheu')}
       <div id="gErro" style="color:#e5484d;font-size:13.5px;min-height:18px;margin-bottom:6px"></div>`;
   } else {
     titulo = 'Tudo certo! Falta o pagamento';
@@ -328,8 +336,8 @@ function telaGuia() {
   const ok = () => {
     const v = val();
     if (passoGuia === 0) return String(v.nome || '').trim().split(/\s+/).length >= 2 && cpfOk(String(v.cpf || '').replace(/\D/g, '')) && String(v.tel || '').replace(/\D/g, '').length >= 10 && String(v.tel || '').replace(/\D/g, '').length <= 13;
-    if (passoGuia === 1) return /^\S+@\S+\.\S+$/.test(String(v.email || '').trim()) && String(v.senha || '').length >= 6 && !!v.termos;
-    if (passoGuia === 2) return !!(GUIA.senha || String(v.senha || '').length >= 6);
+    if (passoGuia === 1) return /^\S+@\S+\.\S+$/.test(String(v.email || '').trim()) && String(v.senha || '').length >= 6 && CHAVE_RE.test(String(v.chave || '').trim()) && !!v.termos;
+    if (passoGuia === 2) return !!(GUIA.senha || String(v.senha || '').length >= 6) && !!(GUIA.chave || CHAVE_RE.test(String(v.chave || '').trim()));
     return true;
   };
   const atualizar = () => { btn.disabled = !ok(); };
@@ -345,12 +353,12 @@ function telaGuia() {
       if (passoGuia === 0) { Object.assign(GUIA, { nome: v.nome.trim(), cpf: v.cpf.replace(/\D/g, ''), tel: v.tel.trim() }); passoGuia = 1; guiaSalvar(); telaGuia(); }
       else if (passoGuia === 1) {
         btn.textContent = 'Criando a conta…';
-        Object.assign(GUIA, { email: v.email.trim(), senha: v.senha });
+        Object.assign(GUIA, { email: v.email.trim(), senha: v.senha, chave: String(v.chave).trim() });
         const r = await auth.signUp(GUIA.email, GUIA.senha, GUIA.nome, { cpf: GUIA.cpf, telefone: GUIA.tel });
         if (r.access_token) await guiaPerfil(); passoGuia = r.access_token ? 3 : 2; guiaSalvar(); telaGuia();
       } else if (passoGuia === 2) {
         btn.textContent = 'Verificando…';
-        if (v.senha) GUIA.senha = v.senha;
+        if (v.senha) GUIA.senha = v.senha; if (v.chave) GUIA.chave = String(v.chave).trim();
         try { await auth.signIn(GUIA.email, GUIA.senha); }
         catch (err) { const m = String(err.message || ''); erro().textContent = /confirm/i.test(m) ? 'Ainda não confirmado. Abra o link do e-mail e tente de novo.' : /invalid|credenciais|senha/i.test(m) ? 'Senha incorreta. Digite de novo.' : m; if (!/confirm/i.test(m)) GUIA.senha = ''; btn.textContent = t0; btn.disabled = false; if (!GUIA.senha) telaGuia(); return; }
         await guiaPerfil(); passoGuia = 3; guiaSalvar(); telaGuia();
@@ -364,7 +372,42 @@ function telaGuia() {
   };
 }
 
+// Recuperar a senha pelo CPF + palavra-chave (a função "recuperar-senha" confere tudo; 5 erros bloqueiam por 30 minutos)
+const fmtCpf = (v) => v.replace(/\D/g, '').slice(0, 11).replace(/^(\d{3})(\d)/, '$1.$2').replace(/^(\d{3})\.(\d{3})(\d)/, '$1.$2.$3').replace(/\.(\d{3})(\d{1,2})$/, '.$1-$2');
+function telaRecuperar(ticket = '') {
+  const e1 = !ticket;
+  root.innerHTML = `<div class="login cinema"><canvas class="fx" aria-hidden="true"></canvas><div class="card vidro">
+    ${logo3D('vivo')}
+    <h2 style="margin:6px 0 6px;text-align:center">${e1 ? 'Recuperar a senha' : 'Crie a nova senha'}</h2>
+    <p class="muted" style="margin:0 0 14px;font-size:14px;text-align:center">${e1 ? 'Digite o seu CPF e a <b>palavra-chave</b> que você criou ao fazer o cadastro.' : 'Identidade confirmada. Escolha a nova senha e repita para confirmar.'}</p>
+    <form id="rf">
+      ${e1 ? `<div class="campo"><label>CPF</label><input name="cpf" required inputmode="numeric" maxlength="14" placeholder="000.000.000-00" autocomplete="off" style="width:100%"></div>
+      <div class="campo"><label>Palavra-chave</label><input name="chave" required maxlength="6" autocomplete="off" autocapitalize="none" placeholder="4 a 6 letras ou números" style="width:100%"></div>`
+      : `<div class="campo"><label>Nova senha (mínimo 6 caracteres)</label><input name="s1" type="password" required minlength="6" autocomplete="new-password" style="width:100%"></div>
+      <div class="campo"><label>Confirmar a nova senha</label><input name="s2" type="password" required minlength="6" autocomplete="new-password" style="width:100%"></div>`}
+      <div id="rErro" style="color:#e5484d;font-size:13.5px;min-height:18px;margin-bottom:6px"></div>
+      <button class="btn" id="rB" style="width:100%;padding:14px;font-size:16px">${e1 ? 'Verificar' : 'Salvar nova senha'}</button>
+    </form>
+    <div class="row" style="margin-top:12px;justify-content:space-between"><button class="linkbtn" data-m="entrar">Voltar ao login</button>${e1 ? '<button class="linkbtn" data-m="esqueci">Receber link por e-mail</button>' : ''}</div></div></div>`;
+  faiscas(root.querySelector('.login .fx')); inclinar(root.querySelector('.login .card.vidro'));
+  root.querySelectorAll('[data-m]').forEach((b) => (b.onclick = () => { location.hash = '#/' + b.dataset.m; }));
+  const f = root.querySelector('#rf'), erro = (t) => { root.querySelector('#rErro').textContent = t || ''; };
+  const cp = f.querySelector('[name=cpf]'); if (cp) cp.addEventListener('input', () => { cp.value = fmtCpf(cp.value); });
+  f.onsubmit = async (e) => {
+    e.preventDefault(); erro(''); const v = Object.fromEntries(new FormData(f)), btn = root.querySelector('#rB'); const t0 = btn.textContent;
+    if (e1 && !cpfOk(String(v.cpf).replace(/\D/g, ''))) return erro('CPF inválido. Confira os 11 números.');
+    if (!e1 && v.s1 !== v.s2) return erro('As senhas não são iguais. Digite de novo.');
+    btn.disabled = true; btn.textContent = e1 ? 'Verificando…' : 'Salvando…';
+    try {
+      if (e1) { const r = await functions.invoke('recuperar-senha', { acao: 'verificar', cpf: v.cpf.replace(/\D/g, ''), chave: v.chave }); telaRecuperar(r.ticket); return; }
+      await functions.invoke('recuperar-senha', { acao: 'redefinir', ticket, senha: v.s1 });
+      toast('Senha trocada! Agora é só entrar com a nova senha.'); location.hash = '#/entrar'; telaLogin('entrar');
+    } catch (err) { erro(err.message || 'Não foi possível continuar. Tente de novo.'); btn.disabled = false; btn.textContent = t0; }
+  };
+}
+
 function telaLogin(modo = 'entrar') {
+  if (modo === 'recuperar') return telaRecuperar();
   if (modo === 'inicio') return telaInicio();
   if (modo === 'guia') return telaGuia();
   root.innerHTML = `<div class="login cinema"><canvas class="fx" aria-hidden="true"></canvas><div class="card vidro">
@@ -386,7 +429,7 @@ function telaLogin(modo = 'entrar') {
     ${modo === 'criar' ? `<p class="muted" style="font-size:13px;text-align:center;margin:10px 0 0">${(() => { try { return localStorage.getItem('risk-comprar'); } catch { return null; } })() ? 'Comprando com o mesmo e-mail, o acesso é liberado automaticamente.' : 'Quem compra um curso tem o acesso liberado automaticamente. Os demais cadastros passam pela aprovação do administrador.'}</p>` : ''}
     <div class="row" style="margin-top:12px;justify-content:space-between">
       ${modo !== 'entrar' ? '<button class="linkbtn" data-m="entrar">Já tenho conta</button>' : '<button class="linkbtn" data-m="guia">Não tenho conta</button>'}
-      ${modo === 'entrar' ? '<button class="linkbtn" data-m="esqueci">Esqueci a senha</button>' : '<button class="linkbtn" data-m="inicio">Início</button>'}
+      ${modo === 'entrar' ? '<button class="linkbtn" data-m="recuperar">Esqueci a senha</button>' : '<button class="linkbtn" data-m="inicio">Início</button>'}
     </div></div></div>`;
   faiscas(root.querySelector('.login .fx')); inclinar(root.querySelector('.login .card.vidro'));
   root.querySelectorAll('[data-m]').forEach((b) => (b.onclick = () => { location.hash = '#/' + b.dataset.m; }));
