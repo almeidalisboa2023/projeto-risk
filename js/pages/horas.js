@@ -5,7 +5,7 @@ import { db } from '../backend.js';
 import { esc, hoje, iso, addDias, ddmm, segundaDa, parseISO, pct } from '../util.js';
 import { toast, modal } from '../ui.js';
 import * as crono from '../crono.js';
-import { cardDia } from '../questoes-dia.js';
+import { montarQuestoesDia } from '../questoes-dia.js';
 import { nomePadrao } from '../leitura/catalogo.js';
 
 let per = 'mes', de = null, ate = null, tick = null;
@@ -84,7 +84,7 @@ function modalDistribuir(itens, ate, depois, trocar = []) {
 const MATERIAS_FIXAS = ['Lei Orgânica de Minas Gerais'];
 const materiasConhecidas = () => listaMaterias([...S.topicos.filter((t) => !t.fora_do_edital).map((t) => t.materia), ...S.sessoes.map((s) => s.materia), ...MATERIAS_FIXAS]);
 
-let dper = 7, ddia = null; // ddia: dia mostrado em "Questões do dia" (vazio = hoje)
+let dper = 7;
 const DSEM = ['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb'];
 // Acerto por dia e por matéria no período (usa só as questões registradas)
 function desempenhoHTML(n) {
@@ -133,7 +133,7 @@ export async function render(el) {
     <div class="dp-bt"><button class="btn sec" id="dpInsta">Gerar resumo para o Instagram</button><button class="btn sec" id="dpLancar">Lançar horas</button><button class="btn" id="dpCrono">Iniciar cronômetro</button></div></header>
   <nav class="abas-pg dp-abas" id="dpAbas">${[7, 30, 90].map((n) => `<a href="#" data-n="${n}" class="${dper === n ? 'on' : ''}">${n} dias</a>`).join('')}</nav>
   ${horasHTML(dper)}
-  ${(() => { const d = ddia || iso(hoje()), ehHoje = d === iso(hoje()); return cardDia(d, ehHoje ? 'Questões de hoje' : 'Questões de ' + ddmm(parseISO(d)) + '/' + d.slice(0, 4), `<div class="qd-nav"><button class="btn sec mini" data-dd="-1" aria-label="Dia anterior">‹</button><button class="btn sec mini" data-dd="0" ${ehHoje ? 'disabled' : ''}>Hoje</button><button class="btn sec mini" data-dd="1" aria-label="Próximo dia" ${ehHoje ? 'disabled' : ''}>›</button></div>`); })()}
+  <div id="qdBox"></div>
   ${desempenhoHTML(dper)}
   <h2 class="dp-sec">Horas e cronômetro</h2>
   <datalist id="dlmat">${mats.map((m) => `<option value="${esc(m)}">`).join('')}</datalist>
@@ -168,7 +168,7 @@ export async function render(el) {
 
   const $ = (s) => el.querySelector(s);
   el.querySelector('#dpInsta').onclick = async () => (await import('../resumo-insta.js')).abrir(dper);
-  el.querySelectorAll('[data-dd]').forEach((b) => (b.onclick = () => { const k = Number(b.dataset.dd); ddia = k === 0 ? null : iso(addDias(parseISO(ddia || iso(hoje())), k)); render(el); }));
+  montarQuestoesDia(el.querySelector('#qdBox'), 'Questões por matéria');
   el.querySelectorAll('#dpAbas a').forEach((a) => (a.onclick = (e) => { e.preventDefault(); dper = Number(a.dataset.n); render(el); }));
   $('#dpLancar').onclick = () => { $('#mMat').scrollIntoView({ behavior: 'smooth', block: 'center' }); $('#mMat').focus(); };
   $('#dpCrono').onclick = () => { location.hash = '#/cronometro'; return;
