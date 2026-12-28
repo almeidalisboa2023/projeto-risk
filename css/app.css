@@ -3283,3 +3283,7 @@ input, select, textarea { font-size: 16px; }
 @media (min-width: 861px) { .suporte-zap span { display: inline; } }
 @media (max-width: 860px) { .suporte-zap { width: 56px; padding: 0; bottom: 78px; right: 14px; } }
 @media print { .suporte-zap { display: none; } }
+
+.login-erro { margin: 0 0 12px; padding: 10px 12px; border: 1px solid var(--vermelho); border-radius: 8px; color: var(--txt); font-size: 14px; line-height: 1.45; text-align: left; }
+.login-erro b { color: var(--vermelho); }
+.login-erro a { color: var(--ouro2); font-weight: 600; }

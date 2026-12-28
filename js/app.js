@@ -460,7 +460,18 @@ function telaLogin(modo = 'entrar') {
         const r = await auth.signUp(f.email, f.senha, f.nome.trim(), { cpf, telefone: f.telefone.trim() });
         if (r.access_token) location.reload(); else { toast('Conta criada! Abra o link que enviamos ao seu e-mail para confirmar. Depois é só entrar e tocar em Liberar acesso.'); location.hash = '#/entrar'; }
       } else { await auth.resetPassword(f.email); toast('Se o e-mail existir, enviamos o link.'); telaLogin('entrar'); }
-    } catch (err) { toast(err.message, 'erro'); b.disabled = false; }
+    } catch (err) {
+      b.disabled = false;
+      if (modo === 'entrar' && err.message === 'E-mail ou senha incorretos.') {
+        // O Supabase responde igual para "conta inexistente" e "senha errada": confere se a conta existe para avisar direito
+        let sit = null; try { sit = await db.rpc('situacao_email', { p_email: String(f.email || '') }); } catch { /* sem a atualização 32: mensagem genérica */ }
+        let box = root.querySelector('#lgErro'); if (!box) { box = document.createElement('div'); box.id = 'lgErro'; box.className = 'login-erro'; box.setAttribute('role', 'alert'); e.target.querySelector('button').before(box); }
+        if (sit === 'nenhum') { box.innerHTML = '<b>Conta não encontrada.</b> Não há cadastro nem compra com este e-mail. Confira se digitou certo ou <a href="#/guia">crie sua conta</a>.'; return; }
+        if (sit === 'compra') { box.innerHTML = '<b>Encontramos sua compra, mas ainda não há conta.</b> <a href="#/guia">Crie sua conta</a> com este mesmo e-mail e o acesso é liberado automaticamente.'; return; }
+        if (sit === 'conta') { box.innerHTML = '<b>Senha incorreta.</b> Tente de novo ou use “Esqueci a senha”.'; return; }
+      }
+      toast(err.message, 'erro');
+    }
   };
 }
 
