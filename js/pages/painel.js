@@ -7,6 +7,7 @@ import { caixaAvisos } from '../avisos.js';
 import { meuCurso } from '../cursos.js';
 import { convite } from './convite.js';
 import { acharLeitura } from '../leitura/index.js';
+import { cardDia } from '../questoes-dia.js';
 
 const fmtH = (m) => `${Math.floor((m || 0) / 60)}h${String(Math.round((m || 0) % 60)).padStart(2, '0')}`;
 const virg = (n) => String(n).replace('.', ',');
@@ -52,6 +53,7 @@ export async function render(el) {
     <div><span>Acerto em 7 dias</span><b>${ac7 != null ? virg(ac7) + '%' : '—'}</b>${dAc != null ? `<em class="${dAc >= 0 ? 'ok' : 'bad'}">${dAc >= 0 ? '+' : '−'}${virg(Math.abs(dAc))} ${Math.abs(dAc) === 1 ? 'ponto' : 'pontos'}</em>` : '<em>sem semana anterior</em>'}</div>
     <div><span>Sequência</span><b>${seq} ${seq === 1 ? 'dia' : 'dias'}</b><em>${seq ? 'estudando sem parar' : 'estude hoje para começar'}</em></div>
   </section>
+  ${cardDia(iso(hoje()), 'Questões de hoje por matéria')}
   <div class="in-col">
     <section class="in-cx"><h2>Revisar agora</h2>
       ${sug.length ? sug.map((s) => `<div class="in-it"><div><b>${esc(s.tp.materia)} · ${esc(s.tp.topico.length > 60 ? s.tp.topico.slice(0, 60) + '…' : s.tp.topico)}</b><span>${esc(s.motivo)}</span></div><a class="btn sec in-b" href="${linkRevisar(s.tp)}">Revisar</a></div>`).join('') : '<p class="in-vazio">Nenhuma revisão urgente. Continue registrando suas questões para o site apontar os pontos fracos.</p>'}

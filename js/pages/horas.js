@@ -5,6 +5,8 @@ import { db } from '../backend.js';
 import { esc, hoje, iso, addDias, ddmm, segundaDa, parseISO, pct } from '../util.js';
 import { toast, modal } from '../ui.js';
 import * as crono from '../crono.js';
+import { cardDia } from '../questoes-dia.js';
+import { nomePadrao } from '../leitura/catalogo.js';
 
 let per = 'mes', de = null, ate = null, tick = null;
 
@@ -82,7 +84,7 @@ function modalDistribuir(itens, ate, depois, trocar = []) {
 const MATERIAS_FIXAS = ['Lei Orgânica de Minas Gerais'];
 const materiasConhecidas = () => listaMaterias([...S.topicos.filter((t) => !t.fora_do_edital).map((t) => t.materia), ...S.sessoes.map((s) => s.materia), ...MATERIAS_FIXAS]);
 
-let dper = 7;
+let dper = 7, ddia = null; // ddia: dia mostrado em "Questões do dia" (vazio = hoje)
 const DSEM = ['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb'];
 // Acerto por dia e por matéria no período (usa só as questões registradas)
 function desempenhoHTML(n) {
@@ -90,7 +92,7 @@ function desempenhoHTML(n) {
   const ini = iso(addDias(h, -n + 1)), L = S.logs.filter((l) => l.data >= ini && l.data <= iso(h));
   const k = n <= 7 ? 7 : n <= 30 ? 15 : 13, t = n / k, cols = [];
   for (let i = 0; i < k; i++) { const a = iso(addDias(h, -n + 1 + Math.round(i * t))), b = iso(addDias(h, -n + Math.round((i + 1) * t))); const x = L.filter((l) => l.data >= a && l.data <= b); const f = x.reduce((s, l) => s + (l.feitas || 0), 0), ac = x.reduce((s, l) => s + (l.acertos || 0), 0); cols.push({ d: parseISO(a), p: f ? Math.round((ac / f) * 100) : null }); }
-  const mats = new Map(); for (const l of L) { const m = tp.get(l.topico_id)?.materia || l.materia || 'Outros'; const a = mats.get(m) || [0, 0]; a[0] += l.feitas || 0; a[1] += l.acertos || 0; mats.set(m, a); }
+  const mats = new Map(); for (const l of L) { const m = nomePadrao(tp.get(l.topico_id)?.materia || l.materia || 'Outros'); const a = mats.get(m) || [0, 0]; a[0] += l.feitas || 0; a[1] += l.acertos || 0; mats.set(m, a); }
   const ml = [...mats].filter(([, a]) => a[0] > 0).sort((x, y) => y[1][0] - x[1][0]).slice(0, 8);
   const barras = cols.some((c) => c.p != null) ? `<div class="dp-bars">${cols.map((c) => `<div class="dp-col"><span class="dp-v">${c.p == null ? '—' : c.p + '%'}</span><div class="dp-b">${c.p ? `<i style="height:${c.p}%"></i>` : ''}</div><span class="dp-d">${n <= 7 ? DSEM[c.d.getDay()] + ' ' + c.d.getDate() : ddmm(c.d)}</span></div>`).join('')}</div>` : '<p class="muted">Nenhuma questão registrada neste período.</p>';
   return `<div class="dp-card"><h2>Acerto por dia</h2>${barras}</div>
@@ -131,6 +133,7 @@ export async function render(el) {
     <div class="dp-bt"><button class="btn sec" id="dpInsta">Gerar resumo para o Instagram</button><button class="btn sec" id="dpLancar">Lançar horas</button><button class="btn" id="dpCrono">Iniciar cronômetro</button></div></header>
   <nav class="abas-pg dp-abas" id="dpAbas">${[7, 30, 90].map((n) => `<a href="#" data-n="${n}" class="${dper === n ? 'on' : ''}">${n} dias</a>`).join('')}</nav>
   ${horasHTML(dper)}
+  ${(() => { const d = ddia || iso(hoje()), ehHoje = d === iso(hoje()); return cardDia(d, ehHoje ? 'Questões de hoje' : 'Questões de ' + ddmm(parseISO(d)) + '/' + d.slice(0, 4), `<div class="qd-nav"><button class="btn sec mini" data-dd="-1" aria-label="Dia anterior">‹</button><button class="btn sec mini" data-dd="0" ${ehHoje ? 'disabled' : ''}>Hoje</button><button class="btn sec mini" data-dd="1" aria-label="Próximo dia" ${ehHoje ? 'disabled' : ''}>›</button></div>`); })()}
   ${desempenhoHTML(dper)}
   <h2 class="dp-sec">Horas e cronômetro</h2>
   <datalist id="dlmat">${mats.map((m) => `<option value="${esc(m)}">`).join('')}</datalist>
@@ -165,6 +168,7 @@ export async function render(el) {
 
   const $ = (s) => el.querySelector(s);
   el.querySelector('#dpInsta').onclick = async () => (await import('../resumo-insta.js')).abrir(dper);
+  el.querySelectorAll('[data-dd]').forEach((b) => (b.onclick = () => { const k = Number(b.dataset.dd); ddia = k === 0 ? null : iso(addDias(parseISO(ddia || iso(hoje())), k)); render(el); }));
   el.querySelectorAll('#dpAbas a').forEach((a) => (a.onclick = (e) => { e.preventDefault(); dper = Number(a.dataset.n); render(el); }));
   $('#dpLancar').onclick = () => { $('#mMat').scrollIntoView({ behavior: 'smooth', block: 'center' }); $('#mMat').focus(); };
   $('#dpCrono').onclick = () => { location.hash = '#/cronometro'; return;
