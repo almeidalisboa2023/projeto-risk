@@ -1,6 +1,7 @@
 // Peças comuns das questões da leitura, das apostilas e dos simulados:
 // histórico por aluno ("acertou/errou anteriormente"), contagem nas questões do dia, gabarito com fala de professor,
 // alternativas embaralhadas (para o gabarito não ficar previsível) e flashcards.
+import { tiraFonte } from './leitura/vf.js';
 import { registrarAuto } from './caderno-store.js';
 import { S } from './state.js';
 import { db } from './backend.js';
@@ -189,7 +190,7 @@ export function htmlQuestao(q, ctx, n = '', extra = '') {
   const cab = `<div class="qc-h"><span class="qc-cod">${codigoQ(q)}</span>${n ? `<span class="qc-n">Questão ${n}</span>` : ''}<span class="qc-cam">${cam}</span>${extra}</div>${meta}`;
   const resp = `<div class="qc-acao"><button type="button" class="qc-resp" disabled>RESPONDER</button></div>`;
   const rod = `<div class="qc-rod"><button type="button" class="qc-b" data-qc="com" data-k="${codigoQ(q)}"><i>&#128172;</i>COMENTÁRIOS</button><button type="button" class="qc-b" data-qc="nota" data-k="${codigoQ(q)}"><i>&#9998;</i>ANOTAÇÕES</button><button type="button" class="qc-b" data-qc="est"><i></i>ESTATÍSTICAS</button></div><div class="qc-painel" hidden></div>`;
-  return `${cab}${tx}<p class="qx-e">${esc(q.p)}</p>${op}${resp}<div class="lt-q-res"></div>${rod}`;
+  return `${cab}${tx}<p class="qx-e">${esc(tiraFonte(q.p))}</p>${op}${resp}<div class="lt-q-res"></div>${rod}`;
 }
 let ULT = null; // última alternativa marcada (o caderno de erros guarda o que o aluno respondeu)
 // Para quem corrige fora da tela de questão (simulados): informa o que o aluno marcou, para o caderno de erros guardar
@@ -219,7 +220,7 @@ export function cartoesAuto(quiz, max = 8) {
     .sort((a, b) => hash(a.p) - hash(b.p)).slice(0, max)
     .map((q) => {
       const h = hash(q.p), fala = String(q.prof || q.x || q.e || '').trim();
-      return [`<small>Certo ou errado?</small>${esc(q.p)}`,
+      return [`<small>Certo ou errado?</small>${esc(tiraFonte(q.p))}`,
         `<b>${um(q.c ? VIRA_C : VIRA_E, h)}</b> ${esc(corta(fala, 360))}${q.e && q.e !== fala ? `<small>${esc(corta(q.e, 160))}</small>` : ''}`, q.c ? 'ok' : 'erro'];
     });
 }

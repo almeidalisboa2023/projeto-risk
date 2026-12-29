@@ -1,6 +1,7 @@
 // Caderno de erros: o aluno registra o que errou (ou achou importante) de forma curta e direcionada à revisão.
 // Cada registro tem tipo (erro recorrente, pegadinha, jurisprudência), matéria, assunto e os cargos a que vale.
 // Os registros ficam neste aparelho (por usuário) e podem ser exportados/importados em arquivo.
+import { tiraFonte } from '../leitura/vf.js';
 import { S } from '../state.js';
 import { esc, norm } from '../util.js';
 import { toast, modal } from '../ui.js';
@@ -115,7 +116,7 @@ export async function render(el) {
       <header><span class="cd-tipo t-erro">✕ Questão errada</span><span class="cd-cg">errou ${r.erros || 1}×</span>${r.ultAcerto ? '<span class="cd-cg cd-acertou">✔ acertou depois</span>' : ''}${cargos}<span class="cd-sp"></span>
         <label class="cd-ck"><input type="checkbox" data-a="rev" ${r.rev ? 'checked' : ''}> Revisado${r.revN ? ` · ${r.revN}×` : ''}</label></header>
       <h4>${esc(r.assunto || 'Questão')}</h4>
-      <div class="cd-enun">${q.tx ? `<p class="cd-tx">${esc(q.tx)}</p>` : ''}<p>${esc(q.p)}</p></div>
+      <div class="cd-enun">${q.tx ? `<p class="cd-tx">${esc(q.tx)}</p>` : ''}<p>${esc(tiraFonte(q.p))}</p></div>
       ${resp}
       ${temExp ? '' : '<div class="cd-bl"><div class="cd-bt">Sem comentário detalhado</div><p>Esta questão ainda não tem explicação completa. Releia o tópico e anote o ponto que você não dominava.</p></div>'}
       ${r.x ? `<div class="cd-bl cd-explica"><div class="cd-bt">Entenda a questão</div>${fmt(r.x)}</div>` : ''}

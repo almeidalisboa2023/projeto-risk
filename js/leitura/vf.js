@@ -37,4 +37,11 @@ export function ajustaLista(p) {
   lead = numerada(lead).replace(/(COLUNA\s+I{1,3}) (\d)/gi, '$1\n$2');
   return `${lead}\n\n${cab ? cab + '\n' : ''}${partes.join('\n')}${instr ? '\n\n' + instr : ''}`;
 }
-export const ajustaListas = (m) => (Array.isArray(m.assuntos) ? { ...m, assuntos: m.assuntos.map((a) => (Array.isArray(a.quiz) ? { ...a, quiz: a.quiz.map((q) => { const p = ajustaLista(q.p); return p === q.p ? q : { ...q, p }; }) } : a)) } : m);
+const _tf = (q) => (typeof q.tx === 'string' && /Dispon[ií]vel em|Acesso em/i.test(q.tx) ? { ...q, tx: tiraFonte(q.tx) } : q);
+export const ajustaListas = (m) => (Array.isArray(m.assuntos) ? { ...m, assuntos: m.assuntos.map((a) => (Array.isArray(a.quiz) ? { ...a, quiz: a.quiz.map((q0) => { const q = _tf(q0); const p = ajustaLista(q.p); return p === q.p ? q : { ...q, p }; }) } : a)) } : m);
+
+// Remove as referências de fonte copiadas da internet: "(Disponível em: ... Acesso em: ...)" e linhas "Disponível em: ...".
+export const tiraFonte = (s) => (typeof s !== 'string' ? s : s
+  .replace(/[ \t]*\(\s*(?:Dispon[ií]vel|Acesso)[^()]*\)/gi, '')
+  .replace(/(?:^|(?:\s*[¶\n]+))[ \t]*(?:Dispon[ií]vel em|Acesso em)\s*:[^¶\n]*/gi, '')
+  .replace(/[ \t]+$/gm, '').replace(/(?:\s*¶)+\s*$/, '').trimEnd());

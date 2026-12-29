@@ -1,6 +1,7 @@
 // Peças comuns das questões da leitura, das apostilas e dos simulados:
 // histórico por aluno ("acertou/errou anteriormente"), contagem nas questões do dia, gabarito com fala de professor,
 // alternativas embaralhadas (para o gabarito não ficar previsível) e flashcards.
+import { tiraFonte } from '../leitura/vf.js';
 import { S } from './state.js';
 import { db } from './backend.js';
 import { esc, iso, hoje } from './util.js';
@@ -132,7 +133,7 @@ export function htmlQuestao(q, ctx, n = '') {
   const op = q.alts
     ? `<div class="lt-alts">${q.alts.map((t, k) => `<button class="lt-alt" data-r="${k}"><b>${LETRA[k]}</b> ${esc(t)}</button>`).join('')}</div>`
     : `<div class="row"><button class="btn sec mini" data-r="1">Certo</button><button class="btn sec mini" data-r="0">Errado</button></div>`;
-  return `<p>${n ? `<span class="mono">${n}.</span> ` : ''}${q.alts ? '<span class="lt-tipo">múltipla escolha</span> ' : ''}${seloHistorico(ctx, q)}${q.longa ? '' : ''}${esc(q.p)}</p>${op}<div class="lt-q-res"></div>`;
+  return `<p>${n ? `<span class="mono">${n}.</span> ` : ''}${q.alts ? '<span class="lt-tipo">múltipla escolha</span> ' : ''}${seloHistorico(ctx, q)}${q.longa ? '' : ''}${esc(tiraFonte(q.p))}</p>${op}<div class="lt-q-res"></div>`;
 }
 export function responder(box, q, r) {
   const ok = q.alts ? Number(r) === q.r : (r === '1') === q.c;
@@ -155,7 +156,7 @@ export function cartoesAuto(quiz, max = 8) {
     .sort((a, b) => hash(a.p) - hash(b.p)).slice(0, max)
     .map((q) => {
       const h = hash(q.p), fala = String(q.prof || q.x || q.e || '').trim();
-      return [`<small>Certo ou errado?</small>${esc(q.p)}`,
+      return [`<small>Certo ou errado?</small>${esc(tiraFonte(q.p))}`,
         `<b>${um(q.c ? VIRA_C : VIRA_E, h)}</b> ${esc(corta(fala, 360))}${q.e && q.e !== fala ? `<small>${esc(corta(q.e, 160))}</small>` : ''}`, q.c ? 'ok' : 'erro'];
     });
 }
