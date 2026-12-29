@@ -259,6 +259,10 @@ const EXTRAS = {
     ['x-dh-sistema-prisional', 'Direitos dos presos: Regras de Mandela, Bangkok e Tóquio', 'tortura-dh'],
   ],
   'medicina-legal': [
+    ['ml-ined-corpo-delito', 'R.I.S.K Inéditas · Corpo de Delito e Exame Pericial', 'pericia'],
+    ['ml-ined-pericia-peritos', 'R.I.S.K Inéditas · Perícia, Peritos, Vestígios e Cadeia de Custódia', 'ml-ined-corpo-delito'],
+    ['ml-ined-atestado-notificacao', 'R.I.S.K Inéditas · Atestado, Notificação, Prontuário e Declaração de Óbito', 'ml-ined-pericia-peritos'],
+    ['ml-ined-relatorio-parecer', 'R.I.S.K Inéditas · Relatório (Laudo e Auto), Parecer e Depoimento Oral', 'ml-ined-atestado-notificacao'],
     ['x-ml-documentos', 'Documentos médico-legais: atestado, relatório, parecer e laudo', 'pericia'],
     ['x-ml-identificacao', 'Identificação: papiloscopia, odontologia legal, DNA e genética forense', 'antropologia'],
     ['x-ml-psiquiatria', 'Transtornos mentais, dependência química e responsabilidade penal', 'psicopatologia'],
