@@ -8,7 +8,7 @@ import { PROF_IDS } from '../leitura/prof/meta.js';
 import { embaralhar, intercalar, htmlQuestao, responder, registrar, chaveDe } from '../questao.js';
 import { registrarAuto } from '../caderno-store.js';
 
-const F0 = { m: '', a: '', banca: '', conc: '', modo: '', status: '', busca: '', ordem: 'mix', pag: 0, por: 10 };
+const F0 = { m: '', a: '', banca: '', conc: '', modo: '', status: '', busca: '', ordem: 'novas', pag: 0, por: 10 };
 const POR_OPC = [10, 20, 30, 40, 50];
 let F = { ...F0 };
 let BANCO = null, HIST = null, sessao = { feitas: 0, ok: 0 };
@@ -130,11 +130,11 @@ export async function render(el, query) {
       <div class="qb-f"><label>Banca</label><select id="fBanca"><option value="">Todas as bancas</option>${bancas.map(([b, n]) => `<option value="${esc(b)}" ${b === F.banca ? 'selected' : ''} ${n || b === F.banca ? '' : 'disabled'}>${esc(nomeBanca(b))} (${num(n)})</option>`).join('')}</select></div>
       <div class="qb-f"><label>Concurso</label><select id="fConc" ${concs.length ? '' : 'disabled'}><option value="">${F.banca ? (concs.length ? 'Todos os concursos' : 'Sem concurso informado') : 'Escolha a banca primeiro'}</option>${concs.map(([c, n]) => `<option value="${esc(c)}" ${c === F.conc ? 'selected' : ''}>${esc(c)} (${num(n)})</option>`).join('')}</select></div>
       <div class="qb-f"><label>Situação</label><select id="fSit">${[['', 'Todas'], ['resolvidas', 'Resolvidas'], ['novas', 'Não resolvidas'], ['certas', 'Acertei'], ['erradas', 'Errei']].map(([v, n]) => `<option value="${v}" ${F.status === v ? 'selected' : ''}>${n}</option>`).join('')}</select></div>
-      <div class="qb-f"><label>Tipo</label><select id="fModo">${[['', 'Todos'], ['ce', 'Certo ou errado'], ['me', 'Múltipla escolha']].map(([v, n]) => `<option value="${v}" ${F.modo === v ? 'selected' : ''}>${n}</option>`).join('')}</select></div>
+      <div class="qb-f"><label>Tipo</label><select id="fModo">${[['', 'Todos'], ['ce', 'Certo ou errado'], ['me', 'Múltipla escolha'], ...(F.m === 'medicina-legal' ? [['foto', 'Com fotos e imagens']] : [])].map(([v, n]) => `<option value="${v}" ${F.modo === v ? 'selected' : ''}>${n}</option>`).join('')}</select></div>
       <div class="qb-f qb-busca"><label>Buscar no enunciado</label><input id="fB" value="${esc(F.busca)}" placeholder="Ex.: crase, contrapositiva, flagrante"></div>
       <button class="btn sec mini qb-limpa" id="fLimpa" type="button">Limpar filtros</button>
       <div class="qc-aplic">${(() => { const nm = BANCO.meta.find((x) => x.id === F.m), asn = nm?.assuntos.find((x) => x.id === F.a);
-        const it = [['m', 'Disciplina', nm?.nome], ['a', 'Assunto', asn?.titulo], ['banca', 'Banca', F.banca && nomeBanca(F.banca)], ['conc', 'Concurso', F.conc], ['modo', 'Modo', F.modo === 'ce' ? 'Certo ou errado' : F.modo === 'me' ? 'Múltipla escolha' : ''], ['status', 'Situação', ({ resolvidas: 'Resolvidas', novas: 'Não resolvidas', certas: 'Acertei', erradas: 'Errei' })[F.status]], ['busca', 'Palavra-chave', F.busca]].filter((x) => x[2]);
+        const it = [['m', 'Disciplina', nm?.nome], ['a', 'Assunto', asn?.titulo], ['banca', 'Banca', F.banca && nomeBanca(F.banca)], ['conc', 'Concurso', F.conc], ['modo', 'Modo', F.modo === 'ce' ? 'Certo ou errado' : F.modo === 'me' ? 'Múltipla escolha' : F.modo === 'foto' ? 'Com fotos e imagens' : ''], ['status', 'Situação', ({ resolvidas: 'Resolvidas', novas: 'Não resolvidas', certas: 'Acertei', erradas: 'Errei' })[F.status]], ['busca', 'Palavra-chave', F.busca]].filter((x) => x[2]);
         return it.length ? `<span class="qc-aplic-t">Filtros aplicados:</span>` + it.map(([k, t, v]) => `<span class="qc-ap"><button type="button" data-x="${k}" aria-label="Remover filtro ${t}">✕</button><b>${t}</b><em>${esc(v)}</em></span>`).join('') : ''; })()}</div>
       <div class="qc-acoes"><button type="button" class="qc-link" id="fLimpa2">↺ Limpar filtros</button><button type="button" class="qc-filtrar" id="fFiltrar">FILTRAR</button></div>
     </div>
@@ -142,14 +142,14 @@ export async function render(el, query) {
     <div class="qb-barra">
       <div class="qb-mostra" id="qbMostra"></div><span class="sp"></span>
       <div class="qb-pp"><span>Por página</span>${POR_OPC.map((n) => `<button type="button" data-por="${n}" class="${(POR_OPC.includes(F.por) ? F.por : 10) === n ? 'ativo' : ''}">${n}</button>`).join('')}</div>
-      <div class="qb-seg mini" id="fOrd"><button data-v="mix" class="${F.ordem === 'mix' ? 'ativo' : ''}" title="Certo e Errado intercalados">Intercaladas</button><button data-v="rand" class="${F.ordem === 'rand' ? 'ativo' : ''}">Embaralhar</button></div>
+      <div class="qb-seg mini" id="fOrd"><button data-v="novas" class="${F.ordem === 'novas' ? 'ativo' : ''}" title="As últimas questões adicionadas primeiro">Mais recentes</button><button data-v="mix" class="${F.ordem === 'mix' ? 'ativo' : ''}" title="Certo e Errado intercalados">Intercaladas</button><button data-v="rand" class="${F.ordem === 'rand' ? 'ativo' : ''}">Embaralhar</button></div>
     </div>
     <div id="qbLista"></div>
     <div class="qb-pags" id="qbPags"></div>
   </div>`;
 
   const $ = (s) => el.querySelector(s);
-  $('#fM').onchange = (e) => { F.m = e.target.value; F.a = ''; F.banca = ''; F.conc = ''; F.pag = 0; topicoFixo = null; history.replaceState(null, '', '#/questoes'); render(el, null); };
+  $('#fM').onchange = (e) => { F.m = e.target.value; if (F.m !== 'medicina-legal' && F.modo === 'foto') F.modo = ''; F.a = ''; F.banca = ''; F.conc = ''; F.pag = 0; topicoFixo = null; history.replaceState(null, '', '#/questoes'); render(el, null); };
   $('#fBanca').onchange = (e) => { F.banca = e.target.value; F.conc = ''; F.pag = 0; render(el, null); };
   $('#fConc').onchange = (e) => { F.conc = e.target.value; F.pag = 0; lista(el); };
   $('#fA').onchange = (e) => { F.a = e.target.value; F.pag = 0; lista(el); };
@@ -170,10 +170,11 @@ const semAcento = (t) => String(t).normalize('NFD').replace(/[̀-ͯ]/g, '').toLo
 function filtrar() {
   const b = F.busca ? semAcento(F.busca) : '';
   let L = BANCO.lista.filter((it) => (!F.m || it.mat.id === F.m) && (!F.a || it.a.id === F.a) && (!F.banca || it.banca === F.banca) && (!F.conc || it.conc === F.conc)
-    && (!F.modo || (F.modo === 'me') === !!it.q.alts)
+    && (!F.modo || (F.modo === 'foto' ? /\]\(\/img\//.test(it.q.tx || '') : (F.modo === 'me') === !!it.q.alts))
     && (!F.status || (() => { const h = HIST.get(it.id); return F.status === 'novas' ? !h : F.status === 'resolvidas' ? !!h : F.status === 'erradas' ? h && !h.acertou : h && h.acertou; })())
     && (!b || semAcento(it.q.p).includes(b)));
   if (F.ordem === 'rand') { let s = Math.floor((F.semente || 0.5) * 1e9) >>> 0; L = L.map((x) => { s = (Math.imul(s, 1103515245) + 12345) >>> 0; return [s, x]; }).sort((x, y) => x[0] - y[0]).map((x) => x[1]); }
+  else if (F.ordem === 'novas') L = L.slice().reverse(); // as últimas questões adicionadas abrem primeiro
   else { const qs = L.map((x) => x.q); L = intercalar(qs, qs.map((_, i) => i)).map((i) => L[i]); }
   return L;
 }
