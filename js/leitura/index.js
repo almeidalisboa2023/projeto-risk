@@ -28,6 +28,7 @@ import { PROVAS_EXTRA, PROVAS_MATERIAS, PROVAS_ASSUNTOS } from './provas-reais.j
 import { ADM_INEDITAS } from './adm-ineditas.js';
 import { IP_INEDITAS } from './ip/index.js';
 import { ML_DOCS } from './mld/index.js';
+import { ajustaListas } from './vf.js';
 import { ADM_L02 } from './adm-l02.js';
 import { ADM_L03 } from './adm-l03.js';
 import { ADM_L04 } from './adm-l04.js';
@@ -64,7 +65,7 @@ const marcaRlm = (m) => (m.id !== 'rlm' && m.id !== 'fisica' ? m : { ...m, assun
 const comOp2 = (m) => { const x = [...(OP2[m.id] || []), ...(m.id === 'medicina-legal' ? [...ML_DOCS, ...ML_IMG] : []), ...(PROVAS_ASSUNTOS[m.id] || []), ...(m.id === 'processo-penal' ? IP_INEDITAS : []), ...(m.id === 'administrativo' ? [...ADM_INEDITAS, ...ADM_L02, ...ADM_L03, ...ADM_L04, ...ADM_L05, ...ADM_L06, ...ADM_L07] : [])]; if (!x.length) return m;
   const ids = new Set(m.assuntos.map((a) => a.id)); return { ...m, assuntos: [...m.assuntos, ...x.filter((a) => !ids.has(a.id)).map((a) => ({ html: '', chaves: [], arts: 'Operação PCMG 2.0', ...a }))] }; };
 const BASES = [portugues, rlm, constitucional, administrativo, processo, penal, transito, belovale, ...NOVAS, ...PROVAS_MATERIAS];
-const montar = (m0) => { const m = catalogar(marcaRlm(comGab(aprofundar(comOp2(comNovos(m0)))))); return { ...m, cor: VISUAL[m.id]?.[0] || m.cor || '#6B6458', ico: VISUAL[m.id]?.[1] || m.ico || '📖', atualizado: m.atualizado || 'novembro de 2026', ...(m.id === 'constituicao-supremo' ? { consulta: true, assuntos: m.assuntos.map((a) => ({ ...a, consulta: true })) } : {}) }; };
+const montar = (m0) => { const m = ajustaListas(catalogar(marcaRlm(comGab(aprofundar(comOp2(comNovos(m0))))))); return { ...m, cor: VISUAL[m.id]?.[0] || m.cor || '#6B6458', ico: VISUAL[m.id]?.[1] || m.ico || '📖', atualizado: m.atualizado || 'novembro de 2026', ...(m.id === 'constituicao-supremo' ? { consulta: true, assuntos: m.assuntos.map((a) => ({ ...a, consulta: true })) } : {}) }; };
 // Texto aprofundado (o mais pesado) fica em js/leitura/prof/<matéria>.js e só é baixado quando o aluno abre a matéria.
 // Até lá, a matéria tem o texto curto e os números de completude (minutos e questões) vêm de prof/meta.js.
 const marcarLeve = (m) => { if (PROF_IDS.includes(m.id) && !PROFUNDO[m.id]) { m._lazy = true; for (const a of m.assuntos) { const s = STATS[m.id]?.[a.id]; if (s) { a._min = s[0]; a._q = s[1]; } } } return m; };
