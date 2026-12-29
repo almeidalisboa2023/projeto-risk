@@ -259,7 +259,11 @@ const EXTRAS = {
     ['x-dh-sistema-prisional', 'Direitos dos presos: Regras de Mandela, Bangkok e Tóquio', 'tortura-dh'],
   ],
   'medicina-legal': [
-    ['ml-ined-corpo-delito', 'R.I.S.K Inéditas · Corpo de Delito e Exame Pericial', 'pericia'],
+    ['ml-ined-identificacao', 'R.I.S.K Inéditas · Identificação Humana e Lei 12.037', 'pericia'],
+    ['ml-ined-papiloscopia', 'R.I.S.K Inéditas · Papiloscopia e Datiloscopia', 'ml-ined-identificacao'],
+    ['ml-ined-antropologia', 'R.I.S.K Inéditas · Antropologia Forense e Perfil Biológico', 'ml-ined-papiloscopia'],
+    ['ml-ined-dna-custodia', 'R.I.S.K Inéditas · DNA, Cadeia de Custódia e Divisão da Medicina Legal', 'ml-ined-antropologia'],
+    ['ml-ined-corpo-delito', 'R.I.S.K Inéditas · Corpo de Delito e Exame Pericial', 'ml-ined-dna-custodia'],
     ['ml-ined-pericia-peritos', 'R.I.S.K Inéditas · Perícia, Peritos, Vestígios e Cadeia de Custódia', 'ml-ined-corpo-delito'],
     ['ml-ined-atestado-notificacao', 'R.I.S.K Inéditas · Atestado, Notificação, Prontuário e Declaração de Óbito', 'ml-ined-pericia-peritos'],
     ['ml-ined-relatorio-parecer', 'R.I.S.K Inéditas · Relatório (Laudo e Auto), Parecer e Depoimento Oral', 'ml-ined-atestado-notificacao'],
