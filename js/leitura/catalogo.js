@@ -149,6 +149,8 @@ const EXTRAS = {
     ['x-adm-pad-mg', 'Estatuto dos servidores de Minas Gerais (Lei 869/1952) e normas estaduais', 'pad-8112'],
   ],
   'processo-penal': [
+    ['pp-ineditas-inquerito-ce', 'R.I.S.K Inéditas · Inquérito Policial (Certo ou Errado)', 'inquerito'],
+    ['pp-ineditas-inquerito-mc', 'R.I.S.K Inéditas · Inquérito Policial (Múltipla escolha)', 'pp-ineditas-inquerito-ce'],
     ['x-pp-lei-processual', 'Fontes, interpretação e aplicação da lei processual penal', 'principios-pp'],
     ['x-pp-questoes-prejudiciais', 'Questões e processos incidentes, exceções e incidente de insanidade', 'competencia'],
     ['x-pp-prisoes', 'Prisão domiciliar, liberdade provisória e fiança', 'preventiva'],

@@ -1,0 +1,123 @@
+// R.I.S.K Inéditas · Inquérito Policial · Certo ou Errado (estilo Cebraspe) · lote 1: conceito, natureza e características
+// [tema, assertiva, gabarito (true = CERTO), explicação, dispositivo]
+export default [
+  ['Conceito e finalidade do inquérito policial',
+    'O inquérito policial é procedimento administrativo, de natureza inquisitiva e finalidade preparatória, voltado à reunião de elementos de informação sobre a existência da infração penal e de sua autoria, a fim de permitir que o titular da ação penal forme a opinio delicti.',
+    true,
+    'A assertiva descreve com precisão o instituto. O inquérito não é processo nem fase da ação penal: é procedimento administrativo pré-processual, conduzido pela polícia judiciária, cuja função é colher elementos de informação para que o Ministério Público (ou o ofendido, nas ações privadas) decida sobre o oferecimento da denúncia ou da queixa. A finalidade, portanto, é apurar as circunstâncias, a materialidade e a autoria, e não condenar.',
+    'Código de Processo Penal:\nArt. 4º A polícia judiciária será exercida pelas autoridades policiais no território de suas respectivas circunscrições e terá por fim a apuração das infrações penais e da sua autoria.\n\nLei nº 12.830/2013:\nArt. 2º, § 1º Ao delegado de polícia, na qualidade de autoridade policial, cabe a condução da investigação criminal por meio de inquérito policial ou outro procedimento previsto em lei, que tem como objetivo a apuração das circunstâncias, da materialidade e da autoria das infrações penais.'],
+
+  ['Natureza jurídica e contraditório',
+    'Por constituir fase integrante da ação penal, o inquérito policial submete-se plenamente aos princípios do contraditório e da ampla defesa, que devem ser observados com a mesma intensidade exigida na instrução judicial.',
+    false,
+    'O inquérito policial é procedimento anterior e preparatório da ação penal, e não parte dela. Por ter natureza inquisitiva, nele não incidem o contraditório e a ampla defesa em sua plenitude, que são garantias do processo (art. 5º, LV, da Constituição Federal, que se refere a litigantes em processo judicial ou administrativo e a acusados em geral). Isso não significa ausência de garantias: o investigado conserva direitos fundamentais, como o silêncio, a assistência de advogado e o acesso aos elementos já documentados. O contraditório é exercido, em regra, de forma diferida, na fase judicial.',
+    'Constituição Federal:\nArt. 5º, LV - aos litigantes, em processo judicial ou administrativo, e aos acusados em geral são assegurados o contraditório e ampla defesa, com os meios e recursos a ela inerentes;\nLXIII - o preso será informado de seus direitos, entre os quais o de permanecer calado, sendo-lhe assegurada a assistência da família e de advogado;'],
+
+  ['Atribuição para apurar infrações penais',
+    'A apuração de infrações penais é atribuição exclusiva do delegado de polícia, de modo que nenhuma outra autoridade administrativa pode, ainda que por previsão legal, exercer atividade investigativa de infrações penais.',
+    false,
+    'O Código de Processo Penal afirma que a competência das autoridades policiais para exercer a polícia judiciária não exclui a de outras autoridades administrativas a quem a lei atribua a mesma função. São exemplos clássicos as comissões parlamentares de inquérito, que têm poderes de investigação próprios das autoridades judiciais (art. 58, § 3º, da CF), e outros órgãos com previsão legal para apurar infrações. Por isso, a exclusividade existe quanto à presidência do inquérito policial, mas não quanto a toda e qualquer atividade de investigação penal.',
+    'Código de Processo Penal:\nArt. 4º (...)\nParágrafo único. A competência definida neste artigo não excluirá a de autoridades administrativas, a quem por lei seja cometida a mesma função.\n\nConstituição Federal:\nArt. 58, § 3º As comissões parlamentares de inquérito, que terão poderes de investigação próprios das autoridades judiciais, além de outros previstos nos regimentos das respectivas Casas, serão criadas pela Câmara dos Deputados e pelo Senado Federal, em conjunto ou separadamente, mediante requerimento de um terço de seus membros, para a apuração de fato determinado e por prazo certo, sendo suas conclusões, se for o caso, encaminhadas ao Ministério Público, para que promova a responsabilidade civil ou criminal dos infratores.'],
+
+  ['Requerimento de diligências pelo ofendido e pelo indiciado',
+    'O ofendido e o indiciado podem requerer diligências no curso do inquérito policial, as quais serão realizadas ou não a juízo da autoridade policial, ressalvado o exame de corpo de delito, que, nas infrações que deixam vestígios, não pode ser negado.',
+    true,
+    'A regra do art. 14 consagra a discricionariedade da autoridade policial na condução do inquérito: ela avalia a pertinência e a utilidade das diligências requeridas pelo ofendido ou pelo indiciado. A ressalva diz respeito ao exame de corpo de delito, que é indispensável quando a infração deixa vestígios (art. 158) e que a autoridade não pode negar (art. 184). Já as diligências requisitadas pelo juiz ou pelo Ministério Público devem ser cumpridas (art. 13, II).',
+    'Código de Processo Penal:\nArt. 14. O ofendido, ou seu representante legal, e o indiciado poderão requerer qualquer diligência, que será realizada, ou não, a juízo da autoridade.\nArt. 158. Quando a infração deixar vestígios, será indispensável o exame de corpo de delito, direto ou indireto, não podendo supri-lo a confissão do acusado.\nArt. 184. Salvo o caso de exame de corpo de delito, o juiz ou a autoridade policial negará a perícia requerida pelas partes, quando não for necessária ao esclarecimento da verdade.'],
+
+  ['Oficialidade e instauração de ofício',
+    'Em razão do princípio da oficialidade, a autoridade policial, nos crimes de ação penal pública incondicionada, não pode instaurar o inquérito policial por iniciativa própria, dependendo sempre de provocação do Ministério Público ou do ofendido.',
+    false,
+    'A oficialidade significa que a investigação criminal é função de órgãos oficiais do Estado. Nos crimes de ação penal pública incondicionada, o inquérito é instaurado de ofício pelo delegado, por meio de portaria, assim que tomar conhecimento da infração. A provocação externa é necessária apenas nas hipóteses em que a lei a exige, como nos crimes de ação penal pública condicionada à representação e nos de ação penal privada.',
+    'Código de Processo Penal:\nArt. 5º Nos crimes de ação pública o inquérito policial será iniciado:\nI - de ofício;\nII - mediante requisição da autoridade judiciária ou do Ministério Público, ou a requerimento do ofendido ou de quem tiver qualidade para representá-lo.'],
+
+  ['Indisponibilidade do inquérito policial',
+    'Instaurado o inquérito policial, a autoridade policial não pode determinar o seu arquivamento, ainda que se convença da inexistência de crime, cabendo-lhe concluir as investigações e encaminhar o relatório ao juízo competente.',
+    true,
+    'A indisponibilidade (ou obrigatoriedade) impede que o delegado, após instaurado o inquérito, o arquive por decisão própria. Mesmo convencido da atipicidade do fato ou da ausência de justa causa, deve concluí-lo e remeter os autos, podendo, no relatório, expor seu entendimento. A decisão sobre o arquivamento pertence ao órgão de acusação, na forma do art. 28 do CPP. A indisponibilidade não impede que o delegado deixe de instaurar o inquérito, quando verifica de plano que o fato é atípico, em decisão fundamentada.',
+    'Código de Processo Penal:\nArt. 17. A autoridade policial não poderá mandar arquivar autos de inquérito.\nArt. 10, § 1º A autoridade fará minucioso relatório do que tiver sido apurado e enviará autos ao juiz competente.'],
+
+  ['Sigilo do inquérito e acesso do advogado',
+    'O sigilo do inquérito policial, previsto no Código de Processo Penal, é absoluto e oponível ao advogado constituído do investigado, mesmo quanto às provas já documentadas nos autos.',
+    false,
+    'O sigilo é instrumental: serve à elucidação do fato e ao interesse da sociedade, e é oponível ao público em geral. Em relação ao defensor, contudo, o sigilo não é absoluto. A Súmula Vinculante nº 14 assegura ao defensor o acesso amplo aos elementos de prova já documentados em procedimento investigatório e relacionados ao exercício do direito de defesa. A autoridade pode reservar apenas as diligências em andamento e ainda não documentadas, cuja publicidade comprometeria sua eficácia.',
+    'Súmula Vinculante nº 14: É direito do defensor, no interesse do representado, ter acesso amplo aos elementos de prova que, já documentados em procedimento investigatório realizado por órgão com competência de polícia judiciária, digam respeito ao exercício do direito de defesa.\n\nCódigo de Processo Penal:\nArt. 20. A autoridade assegurará no inquérito o sigilo necessário à elucidação do fato ou exigido pelo interesse da sociedade.'],
+
+  ['Forma escrita do inquérito',
+    'As peças do inquérito policial devem ser reduzidas a escrito ou datilografadas e, neste último caso, rubricadas pela autoridade, em um só processado, o que evidencia a natureza escrita do procedimento.',
+    true,
+    'O art. 9º do CPP consagra a forma escrita do inquérito: todas as peças são reunidas em um só processado, reduzidas a escrito ou datilografadas (e, nesse caso, rubricadas pela autoridade). A exigência assegura a documentação e a rastreabilidade dos atos de investigação e permite o controle posterior pelo Ministério Público e pelo Judiciário. Na prática atual, a norma é interpretada de modo a admitir a documentação eletrônica, sem alterar a natureza escrita do procedimento.',
+    'Código de Processo Penal:\nArt. 9º Todas as peças do inquérito policial serão, num só processado, reduzidas a escrito ou datilografadas e, neste caso, rubricadas pela autoridade.'],
+
+  ['Dispensabilidade do inquérito policial',
+    'A dispensabilidade do inquérito policial impede que a denúncia seja oferecida e recebida com base apenas em peças de informação colhidas fora da investigação policial, mesmo quando presentes indícios suficientes de autoria e prova da materialidade.',
+    false,
+    'O inquérito não é pressuposto obrigatório da ação penal. O titular da ação penal pode oferecê-la com base em outros elementos de informação (representação, documentos, procedimento investigatório do Ministério Público, peças de informação), desde que haja justa causa, ou seja, indícios suficientes de autoria e prova da materialidade. Se o Ministério Público dispensar o inquérito, o prazo para a denúncia é de quinze dias, contado do recebimento das peças.',
+    'Código de Processo Penal:\nArt. 12. O inquérito policial acompanhará a denúncia ou queixa, sempre que servir de base a uma ou outra.\nArt. 39, § 5º O órgão do Ministério Público dispensará o inquérito, se com a representação forem oferecidos elementos que o habilitem a promover a ação penal, e, neste caso, oferecerá a denúncia no prazo de quinze dias.\nArt. 46, § 1º Quando o Ministério Público dispensar o inquérito policial, o prazo para o oferecimento da denúncia contar-se-á da data em que tiver recebido as peças de informações ou a representação.'],
+
+  ['Discricionariedade na condução das diligências',
+    'A autoridade policial conduz o inquérito segundo juízo de conveniência e oportunidade quanto às diligências a realizar e à sua ordem, mas está vinculada às diligências requisitadas pelo juiz ou pelo Ministério Público e à realização do exame de corpo de delito nas infrações que deixam vestígios.',
+    true,
+    'A discricionariedade do delegado é limitada. Ele não segue um roteiro rígido e decide quais diligências são úteis, mas deve cumprir as diligências requisitadas pelo juiz ou pelo Ministério Público (art. 13, II) e realizar o exame de corpo de delito quando a infração deixa vestígios (art. 158). A requisição ministerial, por ser ordem funcional, só deixa de ser cumprida quando manifestamente ilegal.',
+    'Código de Processo Penal:\nArt. 13. Incumbirá ainda à autoridade policial:\nII - realizar as diligências requisitadas pelo juiz ou pelo Ministério Público;\nArt. 14. O ofendido, ou seu representante legal, e o indiciado poderão requerer qualquer diligência, que será realizada, ou não, a juízo da autoridade.'],
+
+  ['Prazo para conclusão do inquérito policial',
+    'O prazo para a conclusão do inquérito policial é uniforme, de dez dias para o indiciado preso e de trinta dias para o solto, em qualquer hipótese e para qualquer infração, não admitindo disciplina diversa em leis especiais.',
+    false,
+    'Os prazos do art. 10 do CPP são a regra geral, mas há leis especiais que dispõem de forma diversa. Exemplos: na Lei de Drogas (Lei nº 11.343/2006, art. 51), 30 dias se preso e 90 dias se solto, duplicáveis pelo juiz; na Justiça Federal (Lei nº 5.010/1966, art. 66), 15 dias se preso, prorrogáveis por mais 15; nos crimes contra a economia popular (Lei nº 1.521/1951, art. 10, § 1º), 10 dias, esteja o indiciado preso ou solto.',
+    'Código de Processo Penal:\nArt. 10. O inquérito deverá terminar no prazo de 10 dias, se o indiciado tiver sido preso em flagrante, ou estiver preso preventivamente, contado o prazo, nesta hipótese, do dia em que se executar a ordem de prisão, ou no prazo de 30 dias, quando estiver solto, mediante fiança ou sem ela.\n\nLei nº 11.343/2006:\nArt. 51. O inquérito policial será concluído no prazo de 30 (trinta) dias, se o indiciado estiver preso, e de 90 (noventa) dias, quando solto.'],
+
+  ['Reconhecimento de vícios do inquérito e efeitos sobre a ação penal',
+    'Conforme a jurisprudência dos tribunais superiores, eventuais irregularidades ocorridas no inquérito policial, por seu caráter informativo, não contaminam, em regra, a ação penal dele decorrente, sem prejuízo de poderem afetar a validade da prova especificamente viciada.',
+    true,
+    'Como o inquérito é peça informativa destinada a formar a convicção do titular da ação penal, os vícios nele ocorridos não anulam, em regra, o processo subsequente. A irregularidade, contudo, pode comprometer a prova específica obtida de modo ilegal e, conforme o caso, as provas dela derivadas (art. 157 do CPP). A exceção mais relevante ocorre quando há ilicitude probatória que contamine a própria justa causa da ação.',
+    'Código de Processo Penal:\nArt. 157. São inadmissíveis, devendo ser desentranhadas do processo, as provas ilícitas, assim entendidas as obtidas em violação a normas constitucionais ou legais.\n§ 1º São também inadmissíveis as provas derivadas das ilícitas, salvo quando não evidenciado o nexo de causalidade entre umas e outras, ou quando as derivadas puderem ser obtidas por uma fonte independente das primeiras.'],
+
+  ['Natureza administrativa do inquérito policial',
+    'O inquérito policial é procedimento de natureza judicial, presidido pelo delegado de polícia sob supervisão direta e permanente do juiz, a quem compete autorizar previamente cada diligência investigativa.',
+    false,
+    'O inquérito policial tem natureza administrativa. É presidido pelo delegado de polícia, que dispõe de autonomia para conduzir a investigação, sem necessidade de autorização judicial para cada ato. O juiz intervém apenas nas hipóteses de reserva de jurisdição, como a decretação de prisões cautelares (exceto flagrante), a interceptação telefônica, a busca e apreensão domiciliar, a quebra de sigilos constitucionalmente protegidos e outras medidas cautelares.',
+    'Constituição Federal:\nArt. 5º, XI - a casa é asilo inviolável do indivíduo, ninguém nela podendo penetrar sem consentimento do morador, salvo em caso de flagrante delito ou desastre, ou para prestar socorro, ou, durante o dia, por determinação judicial;\nXII - é inviolável o sigilo da correspondência e das comunicações telegráficas, de dados e das comunicações telefônicas, salvo, no último caso, por ordem judicial, nas hipóteses e na forma que a lei estabelecer para fins de investigação criminal ou instrução processual penal;\nLXI - ninguém será preso senão em flagrante delito ou por ordem escrita e fundamentada de autoridade judiciária competente (...).'],
+
+  ['Livre convencimento técnico-jurídico do delegado',
+    'Nos termos da Lei nº 12.830/2013, o delegado de polícia conduz a investigação criminal de acordo com seu livre convencimento técnico-jurídico, com isenção e imparcialidade.',
+    true,
+    'A Lei nº 12.830/2013 reconhece as funções de polícia judiciária e de apuração de infrações penais como funções de natureza jurídica, essenciais e exclusivas de Estado. Como consequência, a condução da investigação orienta-se pelo livre convencimento técnico-jurídico do delegado, que deve atuar com isenção e imparcialidade. Essa autonomia reforça a garantia de que a investigação não fique sujeita a ingerências indevidas.',
+    'Lei nº 12.830/2013:\nArt. 2º As funções de polícia judiciária e a apuração de infrações penais exercidas pelo delegado de polícia são de natureza jurídica, essenciais e exclusivas de Estado.\n(...)\n§ 3º O delegado de polícia conduzirá a investigação criminal de acordo com seu livre convencimento técnico-jurídico, com isenção e imparcialidade.'],
+
+  ['Instauração nos crimes de ação penal pública condicionada',
+    'Nos crimes de ação penal pública condicionada à representação, o inquérito policial não pode ser iniciado sem que haja a manifestação do ofendido ou de quem tenha qualidade para representá-lo.',
+    true,
+    'Nos crimes de ação penal pública condicionada, a representação funciona como condição de procedibilidade: sem ela, não só a ação penal, mas também o próprio inquérito, não pode ser iniciado. A regra protege o interesse do ofendido em não ver o fato investigado. A representação não exige formalidades, bastando que revele a vontade inequívoca de ver o autor processado, e pode ser feita ao juiz, ao Ministério Público ou à autoridade policial.',
+    'Código de Processo Penal:\nArt. 5º, § 4º O inquérito, nos crimes em que a ação pública depender de representação, não poderá sem ela ser iniciado.\nArt. 39. O direito de representação poderá ser exercido, pessoalmente ou por procurador com poderes especiais, mediante declaração, escrita ou oral, feita ao juiz, ao órgão do Ministério Público, ou à autoridade policial.'],
+
+  ['Instauração nos crimes de ação penal privada',
+    'Nos crimes de ação penal privada, a autoridade policial pode instaurar o inquérito de ofício, bastando que tenha notícia da infração penal por qualquer meio.',
+    false,
+    'Nos crimes de ação penal privada, a instauração do inquérito depende de requerimento de quem tenha qualidade para intentar a ação (o ofendido ou seu representante legal). A razão está na titularidade da persecução, que pertence ao particular: o Estado só investiga se for provocado. Instaurado o inquérito, ele é remetido ao juízo competente, onde aguarda a iniciativa do ofendido, ou é entregue ao requerente, mediante traslado, se este o pedir.',
+    'Código de Processo Penal:\nArt. 5º, § 5º Nos crimes de ação privada, a autoridade policial somente poderá proceder a inquérito a requerimento de quem tenha qualidade para intentá-la.\nArt. 19. Nos crimes em que não caiba ação pública, o inquérito policial será remetido ao juízo competente, onde aguardará a iniciativa do ofendido ou de seu representante legal, ou será entregue ao requerente, se o pedir, mediante traslado.'],
+
+  ['Garantias do investigado no inquérito inquisitivo',
+    'Embora o inquérito policial seja procedimento inquisitivo, no qual as diligências são produzidas, em regra, sem prévia participação do investigado, esse caráter não elimina garantias fundamentais do investigado, como a vedação à autoincriminação e o direito ao silêncio.',
+    true,
+    'O caráter inquisitivo significa que a investigação é conduzida de forma unilateral pela autoridade, sem a bilateralidade própria do processo. Mas o investigado é sujeito de direitos: pode permanecer calado, não é obrigado a produzir prova contra si, tem direito à assistência de advogado e à preservação da integridade física e moral. O descumprimento desses direitos pode acarretar a ilicitude da prova e responsabilização da autoridade, inclusive por abuso de autoridade.',
+    'Constituição Federal:\nArt. 5º, LXIII - o preso será informado de seus direitos, entre os quais o de permanecer calado, sendo-lhe assegurada a assistência da família e de advogado;\nXLIX - é assegurado aos presos o respeito à integridade física e moral;'],
+
+  ['Função de polícia judiciária dos Estados',
+    'Aos Estados, a Constituição atribui, por meio das polícias civis, as funções de polícia judiciária e de apuração de infrações penais, ressalvadas a competência da União e as infrações penais militares.',
+    true,
+    'A Constituição Federal atribui às polícias civis, dirigidas por delegados de polícia de carreira, as funções de polícia judiciária e a apuração de infrações penais, ressalvada a competência da União e excetuadas as infrações penais militares. A Polícia Federal, por sua vez, exerce com exclusividade as funções de polícia judiciária da União. As infrações penais militares são apuradas por meio de inquérito policial militar, conduzido por oficiais da própria corporação.',
+    'Constituição Federal:\nArt. 144, § 4º Às polícias civis, dirigidas por delegados de polícia de carreira, incumbem, ressalvada a competência da União, as funções de polícia judiciária e a apuração de infrações penais, exceto as militares.\nArt. 144, § 1º, IV - exercer, com exclusividade, as funções de polícia judiciária da União.'],
+
+  ['Polícia Civil e infrações penais militares',
+    'A polícia civil dos Estados detém atribuição para apurar, por meio de inquérito policial comum, todas as infrações penais militares, desde que o autor do fato seja civil.',
+    false,
+    'A atribuição das polícias civis exclui as infrações penais militares (art. 144, § 4º, da CF). Estas são apuradas por meio de inquérito policial militar, instaurado e conduzido por autoridade militar, nos termos do Código de Processo Penal Militar. A condição do autor (civil ou militar) não altera essa regra de atribuição: o que define o procedimento é a natureza militar da infração.',
+    'Constituição Federal:\nArt. 144, § 4º Às polícias civis, dirigidas por delegados de polícia de carreira, incumbem, ressalvada a competência da União, as funções de polícia judiciária e a apuração de infrações penais, exceto as militares.\n\nCódigo de Processo Penal Militar:\nArt. 7º A polícia judiciária militar é exercida nos termos do art. 8º, pelas seguintes autoridades, conforme as respectivas jurisdições: (...)'],
+
+  ['Provocação do inquérito pelo ofendido e recurso',
+    'Do despacho do delegado de polícia que indeferir o requerimento de abertura de inquérito policial cabe recurso para o chefe de Polícia, sem necessidade de intermediação do Poder Judiciário.',
+    true,
+    'O CPP prevê recurso administrativo do indeferimento do requerimento de instauração: o ofendido, caso discorde da decisão do delegado que nega a abertura do inquérito, pode recorrer ao chefe de Polícia (hoje, autoridade superior da instituição, conforme a organização local, como o Delegado-Geral). É recurso administrativo, de natureza hierárquica, e não depende de ação judicial. A previsão não impede, ainda, que o interessado leve o fato ao Ministério Público, que pode requisitar a instauração.',
+    'Código de Processo Penal:\nArt. 5º, § 2º Do despacho que indeferir o requerimento de abertura de inquérito caberá recurso para o chefe de Polícia.'],
+];
