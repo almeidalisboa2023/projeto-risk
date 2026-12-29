@@ -3187,7 +3187,7 @@ details.ss-q[open] summary{margin-bottom:12px}.ss-ol{padding-left:0;list-style:n
 :root[data-theme="light"] .ss-step input{background:#fff;border-color:#d9dce1}
 
 /* ---- Celular: comporta-se como app (sem rolagem lateral nem zoom) ---- */
-html, body { max-width: 100%; overflow-x: hidden; overscroll-behavior-x: none; -webkit-text-size-adjust: 100%; touch-action: pan-x pan-y; }
+html, body { max-width: 100%; overflow-x: hidden; overflow-x: clip; overscroll-behavior-x: none; -webkit-text-size-adjust: 100%; touch-action: pan-x pan-y; }
 #pagina, #pagina * { min-width: 0; }
 #pagina img, #pagina svg, #pagina video, #pagina canvas { max-width: 100%; }
 input, select, textarea { font-size: 16px; }
