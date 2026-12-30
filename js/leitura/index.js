@@ -27,6 +27,7 @@ import { catalogar } from './catalogo.js';
 import { PROVAS_EXTRA, PROVAS_MATERIAS, PROVAS_ASSUNTOS } from './provas-reais.js';
 import { ADM_INEDITAS } from './adm-ineditas.js';
 import { IP_INEDITAS } from './ip/index.js';
+import { IP_ASSUNTOS } from './ipx/index.js';
 import { ML_DOCS } from './mld/index.js';
 import { ML_IDENT } from './mli/index.js';
 import { ajustaListas } from './vf.js';
@@ -63,7 +64,7 @@ const comNovos = (m) => { const x = TOPICOS_EXTRA[m.id]; if (!x) return m;
 // Questões de RLM ganham a resolução passo a passo (marca o assunto em cada questão)
 const marcaRlm = (m) => (m.id !== 'rlm' && m.id !== 'fisica' ? m : { ...m, assuntos: m.assuntos.map((a) => ({ ...a, quiz: (a.quiz || []).map((q) => ({ ...q, [m.id === 'rlm' ? 'rlm' : 'fis']: a.id })) })) });
 // Banco de questões (Operação PCMG 2.0, Traumatologia, Criminologia e Medicina Legal com imagens): entra como assuntos novos de cada matéria
-const comOp2 = (m) => { const x = [...(OP2[m.id] || []), ...(m.id === 'medicina-legal' ? [...ML_IDENT, ...ML_DOCS, ...ML_IMG] : []), ...(PROVAS_ASSUNTOS[m.id] || []), ...(m.id === 'processo-penal' ? IP_INEDITAS : []), ...(m.id === 'administrativo' ? [...ADM_INEDITAS, ...ADM_L02, ...ADM_L03, ...ADM_L04, ...ADM_L05, ...ADM_L06, ...ADM_L07] : [])]; if (!x.length) return m;
+const comOp2 = (m) => { const x = [...(OP2[m.id] || []), ...(m.id === 'medicina-legal' ? [...ML_IDENT, ...ML_DOCS, ...ML_IMG] : []), ...(PROVAS_ASSUNTOS[m.id] || []), ...(m.id === 'processo-penal' ? [...IP_INEDITAS, ...IP_ASSUNTOS] : []), ...(m.id === 'administrativo' ? [...ADM_INEDITAS, ...ADM_L02, ...ADM_L03, ...ADM_L04, ...ADM_L05, ...ADM_L06, ...ADM_L07] : [])]; if (!x.length) return m;
   const ids = new Set(m.assuntos.map((a) => a.id)); return { ...m, assuntos: [...m.assuntos, ...x.filter((a) => !ids.has(a.id)).map((a) => ({ html: '', chaves: [], arts: 'Operação PCMG 2.0', ...a }))] }; };
 const BASES = [portugues, rlm, constitucional, administrativo, processo, penal, transito, belovale, ...NOVAS, ...PROVAS_MATERIAS];
 const montar = (m0) => { const m = ajustaListas(catalogar(marcaRlm(comGab(aprofundar(comOp2(comNovos(m0))))))); return { ...m, cor: VISUAL[m.id]?.[0] || m.cor || '#6B6458', ico: VISUAL[m.id]?.[1] || m.ico || '📖', atualizado: m.atualizado || 'novembro de 2026', ...(m.id === 'constituicao-supremo' ? { consulta: true, assuntos: m.assuntos.map((a) => ({ ...a, consulta: true })) } : {}) }; };
