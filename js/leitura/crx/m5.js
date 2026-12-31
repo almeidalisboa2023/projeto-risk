@@ -1,0 +1,148 @@
+// Teorias sociológicas: consenso e conflito, lote 1 (25)
+// [tema, enunciado, gabarito, [4 erradas], [análise gab, 4 análises], bizu, neg?]
+export default [
+['Consenso x conflito', 'Os manuais de Criminologia costumam dividir as teorias sociológicas em teorias do consenso e teorias do conflito. A diferença essencial entre os dois grupos está em que:',
+ 'As teorias do consenso partem de uma sociedade assentada em valores e normas compartilhados, e as do conflito partem de uma sociedade marcada por interesses divergentes e por relações de poder.',
+ ['As teorias do consenso partem de uma sociedade marcada por interesses divergentes e relações de poder, e as do conflito, de valores amplamente compartilhados por todos os grupos.', 'As teorias do consenso explicam apenas o crime de colarinho branco, e as do conflito explicam apenas os crimes violentos praticados nas ruas.', 'As teorias do consenso são empíricas e quantitativas, e as do conflito são exclusivamente filosóficas e sem qualquer base empírica.', 'As teorias do consenso defendem a abolição do sistema penal, e as do conflito defendem sua ampliação para reforçar as normas vigentes.'],
+ ['O consenso supõe valores comuns, e o crime é disfunção ou aprendizado que viola normas aceitas. O conflito vê a sociedade como arena de grupos com interesses distintos, em que a lei reflete o poder.', 'A afirmação troca as perspectivas de ambos os grupos.', 'Não há essa divisão por tipo de crime, pois ambos os grupos buscam explicar o fenômeno criminal em geral.', 'Há pesquisa empírica nos dois grupos, e a distinção não é metodológica nesse sentido.', 'A abolição ou ampliação do sistema penal não define a divisão entre consenso e conflito.'],
+ 'CONSENSO = valores comuns. CONFLITO = interesses opostos e poder.'],
+
+['Escola de Chicago: contexto', 'A Escola de Chicago, vinculada ao departamento de Sociologia da Universidade de Chicago, estudou o crescimento acelerado da cidade no início do século XX. O ponto de partida de sua análise criminológica é:',
+ 'O espaço urbano, entendido como produto de processos sociais, e o impacto da desorganização social de determinadas áreas sobre a criminalidade.',
+ ['O organismo do delinquente, entendido como produto de herança biológica, e o impacto de anomalias cranianas sobre a criminalidade.', 'O contrato social, entendido como acordo racional entre indivíduos, e o impacto da certeza da pena sobre a criminalidade.', 'A reação social, entendida como processo de rotulação, e o impacto do estigma sobre a carreira criminal.', 'O modo de produção, entendido como estrutura de classes, e o impacto da luta de classes sobre a criminalidade.'],
+ ['A Escola de Chicago aplicou a ecologia humana à cidade, buscando entender como o crescimento urbano, as migrações e a desorganização de bairros geram condições favoráveis ao crime.', 'O organismo e a herança biológica são pressupostos do positivismo lombrosiano.', 'O contrato social e a certeza da pena são temas da Escola Clássica.', 'A rotulação é objeto do labelling approach.', 'O modo de produção e a luta de classes são temas da criminologia crítica de matriz marxista.'],
+ 'Chicago = CIDADE, bairro e DESORGANIZAÇÃO SOCIAL.'],
+
+['Zonas concêntricas', 'Ernest Burgess, da Escola de Chicago, propôs um modelo de crescimento urbano em zonas concêntricas. Segundo estudos de Shaw e McKay, as maiores taxas de delinquência juvenil se concentravam:',
+ 'Na zona de transição, próxima ao centro comercial, caracterizada por deterioração física, mobilidade e heterogeneidade populacional.',
+ ['Na zona residencial de alto padrão, afastada do centro, caracterizada por estabilidade e laços comunitários fortes.', 'Na zona rural periférica, caracterizada por baixa densidade populacional e economia agrícola.', 'No próprio centro comercial, durante o dia, em razão da concentração de escritórios e do comércio.', 'Em todas as zonas, de forma uniforme, em razão de uma predisposição biológica do imigrante.'],
+ ['Shaw e McKay constataram que a zona de transição tinha as maiores taxas, independentemente da nacionalidade dos moradores, indicando que o ambiente, e não o grupo étnico, explica o fenômeno.', 'As zonas residenciais afastadas, com maior estabilidade, apresentavam taxas menores.', 'A zona rural não foi o foco do modelo, voltado à cidade industrial.', 'O centro comercial não foi apontado como a área de maior delinquência juvenil residencial.', 'Os estudos mostraram variação espacial, e rejeitaram explicações biológicas por origem étnica.'],
+ 'ZONA DE TRANSIÇÃO = crime alto, seja quem for que more lá.'],
+
+['Desorganização social', 'Para Shaw e McKay, a desorganização social de um bairro, caracterizada pela incapacidade da comunidade de manter controle informal e valores comuns, produz:',
+ 'Condições que favorecem a transmissão cultural da delinquência entre gerações de jovens do mesmo bairro, independentemente de quem o habite.',
+ ['Condições que favorecem a transmissão genética da delinquência de pais para filhos por hereditariedade.', 'Condições que reduzem a delinquência, por forçar a comunidade a reforçar a vigilância policial formal.', 'Condições que não têm relação com o crime, pois este depende somente da personalidade individual.', 'Condições que decorrem da ação do Estado, que rotula os jovens de bairros pobres como delinquentes.'],
+ ['A fragilidade do controle comunitário e a tradição delinquente local permitem que valores criminais sejam transmitidos de geração em geração.', 'A hipótese era social e cultural, e não genética.', 'O enfraquecimento do controle informal tende a aumentar, e não a reduzir, o crime.', 'Os autores viam relação direta entre estrutura do bairro e crime.', 'A rotulação estatal é explicação do labelling approach, e não de Shaw e McKay.'],
+ 'Bairro desorganizado → TRANSMISSÃO CULTURAL do crime (Shaw e McKay).'],
+
+['Métodos da Escola de Chicago', 'A Escola de Chicago inovou ao empregar métodos de pesquisa que combinavam a observação direta do cotidiano urbano e a coleta de relatos pessoais. Entre eles estão:',
+ 'A etnografia, as histórias de vida e o mapeamento espacial das ocorrências.',
+ ['A craniometria, a análise de impressões digitais e a frenologia.', 'A análise lógico-dedutiva de textos normativos, em abordagem estritamente dogmática.', 'A experimentação em laboratório, com grupos de controle isolados do ambiente social.', 'A interpretação de sonhos e de associações livres, de matriz psicanalítica.'],
+ ['Os pesquisadores iam a campo, entrevistavam moradores, coletavam histórias de vida e mapeavam delitos, adotando perspectiva empírica sobre a cidade.', 'A craniometria e a frenologia são técnicas do positivismo biológico.', 'A análise de normas é método da dogmática jurídica.', 'A cidade, por definição, é campo de observação, e não laboratório fechado.', 'A psicanálise não era o método característico dessa escola.'],
+ 'Chicago foi a CAMPO: etnografia, história de vida e MAPAS.'],
+
+['Anomia em Durkheim', 'Émile Durkheim, ao analisar o suicídio e a divisão do trabalho, desenvolveu o conceito de anomia. Em sentido durkheimiano, anomia designa:',
+ 'Um estado de desregulamentação social, em que as normas perdem eficácia e os indivíduos ficam sem referências de conduta, o que pode favorecer o desvio.',
+ ['Um estado de excesso de regulamentação, em que o Estado impõe normas rígidas que impedem qualquer desvio.', 'Um estado de equilíbrio perfeito, em que as normas são aceitas por todos e o crime desaparece.', 'Um estado de natureza humana, em que o homem é naturalmente propenso ao crime desde o nascimento.', 'Um estado de dominação de classes, em que a burguesia impõe normas para conter o proletariado.'],
+ ['A anomia é ausência ou enfraquecimento de normas, comum em épocas de rápida mudança social, que gera desorientação e favorece condutas desviantes.', 'O excesso de regulamentação é, para Durkheim, outra patologia, o suicídio fatalista, e não a anomia.', 'Durkheim não via sociedade sem crime, que considerava fato normal.', 'A ideia de propensão natural ao crime não é durkheimiana.', 'A dominação de classes é tema da teoria marxista.'],
+ 'ANOMIA = falta de normas claras, desorientação.'],
+
+['Anomia em Merton', 'Robert Merton, em Estrutura social e anomia, reformulou a teoria de Durkheim, relacionando o crime à tensão entre:',
+ 'As metas culturais valorizadas pela sociedade, como o sucesso econômico, e os meios institucionalizados legítimos para alcançá-las, desigualmente distribuídos.',
+ ['A liberdade de escolha do indivíduo e a certeza da punição estatal, em uma sociedade contratualista.', 'A herança biológica do delinquente e o meio físico em que ele nasce e se desenvolve.', 'O rótulo atribuído ao desviante e a identidade que ele assume após a estigmatização.', 'O infrator motivado, o alvo adequado e a ausência de guardiões capazes na rotina cotidiana.'],
+ ['Para Merton, a sociedade norte-americana valorizava o sucesso para todos, mas oferecia meios legítimos de forma desigual, o que tensiona os que não os têm e leva a adaptações desviantes.', 'A liberdade e a certeza da punição referem-se à Escola Clássica.', 'A herança biológica e o meio físico são temas positivistas.', 'A estigmatização refere-se ao labelling approach.', 'Os três elementos citados formam o triângulo da teoria das atividades rotineiras.'],
+ 'Merton: METAS (sucesso para todos) x MEIOS (poucos têm).'],
+
+['Modos de adaptação de Merton', 'Na tipologia de Merton, o indivíduo que aceita as metas culturais, mas rejeita os meios institucionalizados e recorre a meios ilegítimos para alcançá-las, como o furto e o tráfico, adota o modo de adaptação denominado:',
+ 'Inovação.',
+ ['Conformidade.', 'Ritualismo.', 'Retraimento.', 'Rebelião.'],
+ ['Na inovação, aceitam-se as metas e rejeitam-se os meios legítimos, e é o modo mais associado à criminalidade patrimonial e econômica.', 'A conformidade aceita metas e meios, e é a adaptação mais frequente, não desviante.', 'O ritualismo abandona as metas, mas mantém a observância rígida dos meios.', 'O retraimento rejeita metas e meios, caso de viciados e vagabundos, segundo Merton.', 'A rebelião rejeita metas e meios dominantes e propõe novos, como em movimentos revolucionários.'],
+ 'INOVAÇÃO: quer a meta e usa MEIO ILEGAL.'],
+
+['Retraimento e rebelião em Merton', 'Dois modos de adaptação em Merton envolvem a rejeição simultânea das metas culturais e dos meios institucionalizados. O primeiro se caracteriza pela fuga do jogo social, e o segundo pela proposição de uma nova ordem. São, respectivamente:',
+ 'Retraimento e rebelião.',
+ ['Conformidade e inovação.', 'Inovação e ritualismo.', 'Ritualismo e retraimento.', 'Rebelião e conformidade.'],
+ ['O retraimento é a evasão da sociedade, e a rebelião rejeita o sistema e busca substituí-lo por outros fins e meios.', 'A conformidade aceita metas e meios, e a inovação aceita metas e rejeita meios.', 'A inovação aceita as metas, e o ritualismo aceita os meios, mas abandona as metas.', 'O ritualismo aceita meios e o retraimento rejeita ambos.', 'A conformidade aceita ambos, e a rebelião rejeita e substitui ambos.'],
+ 'Metas e meios rejeitados: RETRAIMENTO (foge) e REBELIÃO (substitui).'],
+
+['Associação diferencial', 'Edwin Sutherland propôs a teoria da associação diferencial. A tese central dessa teoria é a de que o comportamento criminoso:',
+ 'É aprendido na interação com outras pessoas, em grupos pessoais íntimos, e ocorre quando há excesso de definições favoráveis à violação da lei sobre as desfavoráveis.',
+ ['É herdado biologicamente, e a convivência social apenas desencadeia traços inatos de predisposição ao crime.', 'É escolhido racionalmente após cálculo de custo e benefício, sem influência de grupos sociais.', 'É produto de impulsos inconscientes reprimidos, aflorando em situações de estresse emocional.', 'É resultado de rótulo atribuído por instâncias formais, sem relação com o aprendizado.'],
+ ['O crime é aprendido como qualquer comportamento, por comunicação, incluindo técnicas e motivações. O excesso de definições favoráveis ao descumprimento é o princípio central.', 'A herança biológica é tese lombrosiana.', 'O cálculo racional é traço da Escola Clássica e da escolha racional.', 'Os impulsos inconscientes remetem à psicanálise.', 'O rótulo é tema do labelling approach.'],
+ 'Sutherland: crime se APRENDE com quem convive. Excesso de definições favoráveis.'],
+
+['Associação diferencial: variáveis', 'Segundo Sutherland, as associações diferenciais variam em determinadas dimensões que influenciam seu efeito sobre o comportamento. Assinale a opção que as indica.',
+ 'Frequência, duração, prioridade e intensidade.',
+ ['Biotipo, hereditariedade, raça e idade de ingresso na escola.', 'Gravidade da pena, certeza da punição, publicidade e celeridade.', 'Metas culturais, meios legítimos, aspirações e frustração.', 'Rótulo, estigma, identidade e carreira desviante.'],
+ ['As associações são avaliadas por sua frequência, duração, prioridade (quando surgiram) e intensidade (prestígio da fonte e vínculos emocionais).', 'Biotipo e hereditariedade são conceitos positivistas biológicos.', 'Gravidade, certeza, publicidade e celeridade são parâmetros da pena em Beccaria.', 'Metas e meios são categorias de Merton.', 'Rótulo, estigma e carreira são conceitos do labelling approach.'],
+ 'Associações: FREQUÊNCIA, DURAÇÃO, PRIORIDADE, INTENSIDADE (FDPI).'],
+
+['Crime de colarinho branco', 'Em discurso de 1939 e em obra de 1949, Sutherland cunhou a expressão white collar crime. O conceito designa:',
+ 'O crime cometido por pessoa respeitável e de elevado status social, no exercício de sua profissão.',
+ ['O crime cometido por jovens de bairros pobres, em bandos, com finalidade de afirmação de status.', 'O crime cometido por organizações criminosas armadas, voltadas ao controle de territórios.', 'O crime cometido em razão de transtorno mental, que retira a capacidade de entendimento.', 'O crime cometido contra pessoa idosa, em razão de sua vulnerabilidade.'],
+ ['Sutherland demonstrou que a criminalidade não era exclusiva dos pobres e que executivos e profissionais cometiam fraudes, muitas vezes sem punição, o que minava as explicações baseadas em pobreza.', 'A delinquência de bandos juvenis é tema das teorias de subcultura.', 'O crime organizado armado é outro fenômeno, e não define o colarinho branco.', 'Transtorno mental é matéria de imputabilidade, e não do conceito formulado por Sutherland.', 'A vulnerabilidade da vítima é tema da vitimologia.'],
+ 'COLARINHO BRANCO = crime de gente RESPEITÁVEL no exercício da PROFISSÃO.'],
+
+['Subcultura delinquente de Cohen', 'Albert Cohen, em Delinquent Boys, analisou bandos juvenis de classe baixa. Segundo o autor, a subcultura delinquente apresenta como traços o não utilitarismo, a malícia e o negativismo, e surge como:',
+ 'Reação à frustração de status, em jovens que não conseguem alcançar os padrões da classe média nas instituições, como a escola.',
+ ['Expressão de uma predisposição hereditária dos jovens da classe baixa, transmitida geneticamente.', 'Resultado de um cálculo racional dos jovens, que comparam custos e benefícios de cada ato.', 'Efeito de ausência total de normas, que impede a formação de qualquer padrão de conduta.', 'Produto da rotulação, pela polícia, de jovens que inicialmente não haviam praticado qualquer infração.'],
+ ['Cohen sustentou que os jovens, incapazes de competir pelos padrões de classe média, invertem valores e criam um código próprio que lhes confere status.', 'Não há hereditariedade na explicação de Cohen.', 'O traço não utilitário, de furtos por diversão, contraria a explicação de cálculo racional.', 'A subcultura tem normas próprias, diferentes das dominantes, e não é ausência de normas.', 'A rotulação por si não é a explicação de Cohen, que enfatiza a frustração e a reação coletiva.'],
+ 'Cohen: frustração de STATUS → inversão de valores (malícia, negativismo).'],
+
+['Oportunidades diferenciais', 'Richard Cloward e Lloyd Ohlin, em Delinquency and Opportunity, complementaram a teoria de Merton ao sustentar que, além dos meios legítimos, a estrutura social oferece meios ilegítimos desigualmente. Segundo eles, surgem três tipos de subcultura:',
+ 'Criminal, de conflito e de retraimento.',
+ ['Conformista, ritualista e rebelde.', 'Clássica, positivista e eclética.', 'Primária, secundária e terciária.', 'Formal, informal e comunitária.'],
+ ['A subcultura criminal busca ganhos ilícitos organizados, a de conflito é violenta e de afirmação de reputação, e a de retraimento é a de duplo fracasso, de uso de drogas.', 'Conformista, ritualista e rebelde são modos de adaptação de Merton, em parte.', 'Clássica, positivista e eclética são escolas penais.', 'Primária, secundária e terciária são níveis de prevenção.', 'Formal, informal e comunitária referem-se ao controle social.'],
+ 'Cloward e Ohlin: subcultura CRIMINAL, de CONFLITO e de RETRAIMENTO.'],
+
+['Técnicas de neutralização', 'Gresham Sykes e David Matza sustentaram que os delinquentes aderem aos valores convencionais, mas utilizam justificativas para neutralizar a culpa antes de infringir as normas. Constitui técnica de neutralização:',
+ 'A condenação dos condenadores, em que o infrator desloca a atenção de seu ato para a hipocrisia ou a corrupção de quem o julga.',
+ ['A inclusão ao controle formal, em que o infrator se entrega espontaneamente às autoridades.', 'A introjeção da norma, em que o infrator reafirma o dever de obediência à lei.', 'A internalização do rótulo, em que o infrator passa a se ver como delinquente em tempo integral.', 'A retratação voluntária, em que o infrator repara o dano antes de iniciada a persecução.'],
+ ['Entre as técnicas estão a negação da responsabilidade, a negação do dano, a negação da vítima, a condenação dos condenadores e o apelo a lealdades superiores.', 'Entregar-se à autoridade não é técnica de neutralização, que busca justificar o ato.', 'Reafirmar o dever de obediência contrariaria a lógica da neutralização.', 'A internalização do rótulo é processo do labelling approach.', 'A reparação do dano é outra situação, sem relação com a racionalização preventiva da culpa.'],
+ '5 técnicas: negar RESPONSABILIDADE, DANO, VÍTIMA; condenar os CONDENADORES; apelar a LEALDADES superiores.'],
+
+['Deriva em Matza', 'David Matza, em Delinquency and Drift, afirmou que o jovem delinquente não se separa dos valores convencionais, mas oscila entre a conformidade e o delito. Esse movimento é a:',
+ 'Deriva, em que o jovem, em momentos de menor controle, transita entre o comportamento convencional e o delinquente, sem compromisso total com nenhum.',
+ ['Anomia, em que o jovem perde por completo as referências normativas da sociedade.', 'Reintegração, em que o jovem é reinserido socialmente após o cumprimento de pena.', 'Transição, em que o jovem muda de zona urbana, em busca de melhores condições de moradia.', 'Rotulação, em que o jovem é identificado pela polícia como delinquente em potencial.'],
+ ['A deriva descreve o jovem que se move entre a obediência e a infração, pois está em situação de liberdade parcial das normas e usa técnicas de neutralização.', 'Anomia é perda de regulação, e Matza afirma que o jovem mantém valores convencionais.', 'A reintegração é outro conceito, relacionado à justiça restaurativa.', 'A transição espacial é uma noção da ecologia urbana, e não de Matza.', 'A rotulação é de Becker e Lemert.'],
+ 'DERIVA: o jovem vai e volta entre o certo e o errado.'],
+
+['Teoria do controle de Hirschi', 'Travis Hirschi, em Causes of Delinquency, inverteu a pergunta clássica da Criminologia: em vez de perguntar por que as pessoas delinquem, perguntou:',
+ 'Por que as pessoas não delinquem, concluindo que os vínculos sociais convencionais restringem o comportamento desviante.',
+ ['Por que as pessoas são rotuladas, concluindo que o rótulo determina a carreira criminal.', 'Por que as pessoas imitam, concluindo que o contágio social explica a propagação do crime.', 'Por que as pessoas se organizam, concluindo que a criminalidade é fruto de estruturas empresariais.', 'Por que as pessoas se vingam, concluindo que a vítima é a principal causa do delito.'],
+ ['Hirschi partiu da ideia de que todos têm potencial para o desvio, e que o que o inibe é o vínculo com a sociedade.', 'A rotulação é objeto do labelling approach.', 'A imitação é tese de Tarde.', 'O crime organizado empresarial é outro tema.', 'A vitimodogmática trata do papel da vítima, e não da teoria do controle.'],
+ 'Hirschi: por que NÃO delinquem? Por causa dos VÍNCULOS.'],
+
+['Elos de Hirschi', 'Segundo a teoria do controle social de Hirschi, o vínculo social do indivíduo com a sociedade convencional é composto por quatro elementos:',
+ 'Apego, compromisso, envolvimento e crença.',
+ ['Frequência, duração, prioridade e intensidade.', 'Conformidade, inovação, ritualismo e retraimento.', 'Alvo adequado, agressor motivado, guardião e oportunidade.', 'Negação da culpa, do dano, da vítima e da autoridade.'],
+ ['Apego (às pessoas), compromisso (com metas convencionais), envolvimento (com atividades legítimas) e crença (nas normas) formam o vínculo social.', 'Frequência, duração, prioridade e intensidade são parâmetros das associações diferenciais de Sutherland.', 'Conformidade, inovação, ritualismo e retraimento são adaptações de Merton.', 'Alvo, agressor motivado e guardião são elementos das atividades rotineiras.', 'A negação de culpa, dano e vítima integra as técnicas de neutralização.'],
+ 'Hirschi: APEGO, COMPROMISSO, ENVOLVIMENTO, CRENÇA.'],
+
+['Autocontrole', 'Michael Gottfredson e Travis Hirschi, em A General Theory of Crime, propuseram que a principal causa individual do crime é:',
+ 'O baixo autocontrole, formado na infância, associado à socialização familiar deficiente e à busca de gratificação imediata.',
+ ['A herança de estigmas físicos e atávicos, determinante desde o nascimento.', 'A falta de oportunidades legítimas, que impulsiona à busca de meios ilegítimos.', 'A reação social, que cria carreiras criminais após a rotulação.', 'A ausência de guardiões capazes, que reduz a probabilidade de detecção dos infratores.'],
+ ['A teoria geral do crime atribui o crime e comportamentos análogos a um traço de baixo autocontrole, que se forma por falhas de socialização na infância e é relativamente estável.', 'Estigmas físicos e atávicos são lombrosianos.', 'A falta de oportunidades legítimas remete a Merton e a Cloward e Ohlin.', 'A reação social é tema do labelling approach.', 'A ausência de guardiões integra a teoria das atividades rotineiras.'],
+ 'Gottfredson e Hirschi: baixo AUTOCONTROLE formado na INFÂNCIA.'],
+
+['Atividades rotineiras', 'Lawrence Cohen e Marcus Felson, em 1979, formularam a teoria das atividades rotineiras, segundo a qual a ocorrência de um crime depende da convergência, no tempo e no espaço, de três elementos:',
+ 'Um infrator motivado, um alvo adequado e a ausência de guardião capaz.',
+ ['Um infrator nato, uma vítima provocadora e a presença de forte vigilância policial.', 'Uma subcultura delinquente, um bairro desorganizado e a ausência de vínculos escolares.', 'Uma meta cultural inatingível, um meio ilegítimo disponível e a ausência de normas.', 'Um rótulo estigmatizante, uma instância de controle seletiva e um processo de criminalização.'],
+ ['A teoria enfatiza a oportunidade: se o alvo é atraente e desprotegido, e há quem queira cometer o crime, a probabilidade aumenta.', 'O infrator nato é lombrosiano, e a vigilância policial forte reduz o crime, o oposto do que descreve a teoria.', 'Subcultura, desorganização e vínculos escolares remetem a outras teorias sociológicas.', 'Metas, meios e normas são conceitos de Merton.', 'Rótulo, seletividade e criminalização são do labelling approach.'],
+ 'Atividades rotineiras: INFRATOR MOTIVADO + ALVO ADEQUADO + SEM GUARDIÃO.'],
+
+['Escolha racional', 'A teoria da escolha racional, de Cornish e Clarke, aplicada à prevenção situacional, parte do pressuposto de que o infrator:',
+ 'Decide praticar o crime após avaliar, de modo limitado, custos, riscos e benefícios da ação em uma dada situação.',
+ ['É determinado por herança biológica e não é capaz de considerar as consequências de sua conduta.', 'É vítima passiva de rotulação e não participa da definição de seu comportamento.', 'É produto de socialização deficiente e age sempre por impulso, sem planejamento.', 'É membro de classe oprimida e age sempre por motivação política contra o sistema.'],
+ ['A teoria vê o infrator como decisor com racionalidade limitada, e por isso propõe aumentar o esforço e o risco e reduzir os ganhos esperados.', 'A herança biológica remete ao positivismo.', 'A rotulação é tema do labelling approach.', 'O impulso e a socialização deficiente são pressupostos da teoria do autocontrole.', 'A motivação política de classe é explicação marxista, e não da escolha racional.'],
+ 'Escolha racional: o infrator PESA custo e benefício. Base da prevenção SITUACIONAL.'],
+
+['Janelas quebradas', 'Em artigo de 1982, James Wilson e George Kelling formularam a teoria das janelas quebradas. A hipótese central é a de que:',
+ 'Sinais visíveis de desordem, como janelas quebradas e pichações, indicam ausência de controle e podem estimular crimes mais graves, se não forem tratados.',
+ ['Crimes graves são determinados pelo biotipo do infrator, e a desordem urbana é irrelevante.', 'A desordem urbana reduz a criminalidade, pois afasta os infratores de áreas deterioradas.', 'A polícia deve abster-se de atuar em pequenas infrações, para evitar a estigmatização.', 'A desordem é causa exclusiva do crime organizado e não influencia pequenos delitos.'],
+ ['A ideia é de que a desordem, quando tolerada, sinaliza que ninguém se importa, o que enfraquece o controle informal e favorece o crime.', 'O biotipo não é variável da teoria.', 'A teoria propõe efeito oposto: a desordem tende a atrair delitos.', 'A teoria sugere atenção à desordem, e não abstenção policial.', 'A teoria liga a desordem a infrações menores e maiores, e não a um tipo específico de crime.'],
+ 'Janela quebrada ignorada = convite a coisa PIOR (Wilson e Kelling, 1982).'],
+
+['Aprendizado social de Akers', 'Ronald Akers, em desenvolvimento da associação diferencial, incorporou conceitos da psicologia comportamental e formulou a teoria da aprendizagem social, segundo a qual o crime é aprendido por meio de:',
+ 'Associação diferencial, imitação, definições favoráveis ao crime e reforço diferencial, que recompensa ou pune comportamentos.',
+ ['Herança genética, tamanho do crânio, assimetria facial e traços atávicos observáveis.', 'Aumento da severidade penal, publicidade das execuções e eliminação de benefícios na execução.', 'Rotulação, estigmatização, identificação com o papel desviante e carreira criminosa.', 'Conflito de classes, apropriação dos meios de produção e controle ideológico pelo Estado.'],
+ ['Akers combinou Sutherland com a teoria da aprendizagem: o crime é aprendido por associação, imitação, definições e reforços.', 'Genética e traços físicos são lombrosianos.', 'O endurecimento penal remete ao movimento Lei e Ordem e à dissuasão clássica.', 'Rotulação e carreira são conceitos de Becker e Lemert.', 'Conflito de classes e controle ideológico são conceitos marxistas.'],
+ 'Akers = Sutherland + psicologia da APRENDIZAGEM (reforço).'],
+
+['Questão negativa: teorias do consenso', 'Assinale a opção INCORRETA a respeito das teorias sociológicas.',
+ 'Para Merton, a inovação é o modo de adaptação em que o indivíduo rejeita as metas culturais e adota rigidamente os meios institucionalizados.',
+ ['Para a Escola de Chicago, a desorganização social de bairros favorece a transmissão cultural da delinquência.', 'Para Sutherland, o comportamento criminoso é aprendido em interação com outras pessoas.', 'Para Hirschi, os vínculos sociais convencionais atuam como freio ao comportamento desviante.', 'Para Cohen, a subcultura delinquente é reação à frustração de status de jovens de classe baixa.'],
+ ['Na inovação, o indivíduo aceita as metas e rejeita os meios legítimos. A descrição dada corresponde ao ritualismo.', 'Correta: Shaw e McKay associam o bairro desorganizado à transmissão cultural.', 'Correta: o crime é aprendido por associação diferencial.', 'Correta: apego, compromisso, envolvimento e crença inibem o desvio.', 'Correta: a subcultura é resposta à frustração de status.'],
+ 'INOVAÇÃO aceita a META e quebra o MEIO. RITUALISMO é o inverso.', true],
+
+];

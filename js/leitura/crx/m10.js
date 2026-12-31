@@ -1,0 +1,142 @@
+// Vitimologia, vitimização e prevenção do delito: prevenção, proteção e legislação (25)
+// [tema, enunciado, gabarito, [4 erradas], [análise gab, 4 análises], bizu, neg?]
+export default [
+['Prevenção primária: exemplo', 'Um estado implementa política de ampliação de creches, de escolas em tempo integral e de oferta de qualificação profissional a jovens de periferias, com o objetivo declarado de reduzir a criminalidade no longo prazo. Segundo a classificação de Caplan, adotada pela Criminologia, a política é de prevenção:',
+ 'Primária, pois ataca as raízes estruturais do crime por meio de políticas sociais de educação, trabalho e inclusão.',
+ ['Secundária, pois se destina a grupos e áreas de maior risco por meio de ações policiais focalizadas e de controle de espaços.', 'Terciária, pois se destina a presos e egressos por meio de tratamento penitenciário e de apoio à reinserção.', 'Situacional, pois altera o ambiente físico por meio de iluminação, câmeras e desenho urbano para reduzir oportunidades.', 'Repressiva, pois busca punir os autores de crimes já praticados, por meio de aumento de penas.'],
+ ['A prevenção primária é a mais ampla e profunda, voltada à população em geral, e age sobre fatores sociais que geram a criminalidade.', 'A secundária tem foco em grupos e locais de risco, o que não descreve políticas universais.', 'A terciária ocorre após a condenação.', 'A situacional age sobre a oportunidade, e não sobre as causas estruturais.', 'A resposta repressiva ocorre após o crime e não se confunde com ações de educação e trabalho.'],
+ 'Primária: educação, trabalho, saúde, moradia, para TODOS.'],
+
+['Prevenção situacional', 'A prevenção situacional do delito, desenvolvida por Ronald Clarke, parte da ideia de que o crime depende de oportunidades. Entre as técnicas propostas está a de:',
+ 'Aumentar o esforço e o risco percebidos pelo infrator, e reduzir as recompensas e as provocações, por meio de medidas como vigilância natural e controle de acesso.',
+ ['Promover a reeducação moral do infrator, com programas de aconselhamento e de tratamento psicológico obrigatório.', 'Eliminar as causas sociais do crime, com a redução estrutural das desigualdades e a expansão do Estado social.', 'Ampliar a severidade das penas e a publicidade das execuções, para intimidar os potenciais infratores.', 'Substituir o direito penal por mecanismos informais de composição entre infrator e vítima.'],
+ ['A prevenção situacional trabalha o ambiente imediato do crime, tornando-o menos atraente ou mais arriscado.', 'A reeducação moral do infrator é estratégia de prevenção terciária.', 'A eliminação das causas sociais é prevenção primária.', 'A severidade penal é prevenção geral negativa.', 'A composição informal é característica da justiça restaurativa.'],
+ 'Situacional: mais ESFORÇO e RISCO, menos RECOMPENSA para o infrator.'],
+
+['Prevenção comunitária', 'Programas de vigilância solidária entre vizinhos, de mobilização comunitária e de parceria entre moradores e polícia são exemplos de prevenção comunitária. Essa abordagem se funda na ideia de que:',
+ 'O fortalecimento dos laços sociais e da participação da comunidade aumenta o controle informal e reduz a criminalidade.',
+ ['A criminalidade é fenômeno exclusivamente policial, devendo a comunidade abster-se de qualquer participação.', 'A criminalidade decorre de características biológicas, e não pode ser alterada por ações coletivas.', 'A criminalidade só diminui se o Estado ampliar de modo incondicional as penas privativas de liberdade.', 'A criminalidade resulta apenas de falhas individuais de autocontrole, sem relação com o meio.'],
+ ['A prevenção comunitária inspira-se na Escola de Chicago e na eficácia coletiva, e valoriza a coesão como fator protetor.', 'A participação comunitária é central.', 'A criminalidade não é explicada só por biologia.', 'A ampliação incondicional de penas não é a ideia da prevenção comunitária.', 'O meio social influencia a criminalidade.'],
+ 'Comunidade UNIDA = controle informal FORTE = menos crime.'],
+
+['Fica Vivo!', 'O programa mineiro Fica Vivo!, de controle de homicídios em aglomerados urbanos, combina duas linhas de atuação. São elas:',
+ 'A proteção social, com oficinas e acompanhamento de jovens, e a intervenção estratégica, com atuação policial e articulação entre órgãos.',
+ ['A pena de prisão perpétua e a pena de morte, aplicadas a autores de homicídio em áreas de risco.', 'A abolição do sistema penal e a substituição das polícias por conselhos comunitários.', 'O tratamento psiquiátrico compulsório de jovens e o internamento por prazo indeterminado.', 'A identificação antropométrica dos jovens e a classificação de seu grau de periculosidade.'],
+ ['O programa articula prevenção social, para reduzir a vulnerabilidade de jovens, com ações estratégicas de segurança, e é exemplo de política de prevenção secundária.', 'O programa não envolve prisão perpétua ou pena de morte, vedadas pela Constituição.', 'O programa não propõe abolição das polícias.', 'O programa não adota tratamento compulsório.', 'A identificação antropométrica é lombrosiana.'],
+ 'Fica Vivo!: PROTEÇÃO SOCIAL + INTERVENÇÃO ESTRATÉGICA.'],
+
+['Prevenção geral negativa e positiva', 'No debate sobre a finalidade da pena, a prevenção geral negativa e a prevenção geral positiva dirigem-se à coletividade, mas com sentidos distintos. A prevenção geral positiva sustenta que a pena:',
+ 'Reafirma a vigência da norma e a confiança da sociedade no ordenamento jurídico, reforçando a consciência social do valor dos bens protegidos.',
+ ['Intimida os potenciais infratores pela ameaça do sofrimento, em lógica de coação psicológica.', 'Corrige o condenado por meio de tratamento individualizado, com vistas à sua reintegração.', 'Neutraliza o condenado por meio de isolamento, evitando novos crimes enquanto estiver preso.', 'Retribui o mal causado, restabelecendo o equilíbrio moral rompido pelo crime.'],
+ ['Na vertente positiva, a pena tem efeito pedagógico e simbólico, sustentando a confiança na norma.', 'A intimidação é prevenção geral negativa, de Feuerbach.', 'A correção do condenado é prevenção especial positiva.', 'A neutralização é prevenção especial negativa.', 'A retribuição é teoria absoluta da pena.'],
+ 'Geral POSITIVA: reforça a CONFIANÇA na norma. Geral NEGATIVA: INTIMIDA.'],
+
+['Prevenção especial', 'A prevenção especial, em sentido positivo, dirige-se:',
+ 'Ao condenado, com o objetivo de ressocializá-lo e evitar a reincidência.',
+ ['À coletividade, com o objetivo de intimidar potenciais infratores pela ameaça penal.', 'À vítima, com o objetivo de reparar integralmente o dano sofrido pelo crime.', 'Ao legislador, com o objetivo de aperfeiçoar o texto das leis penais vigentes.', 'Ao juiz, com o objetivo de uniformizar a jurisprudência em matéria de dosimetria.'],
+ ['A prevenção especial é individualizada, e na vertente positiva busca recuperar o infrator.', 'A intimidação da coletividade é a prevenção geral negativa.', 'A reparação à vítima não é o objetivo central da prevenção especial.', 'O aperfeiçoamento legislativo não define a prevenção especial.', 'A uniformização da jurisprudência é tema distinto.'],
+ 'Especial = o CONDENADO. Geral = a COLETIVIDADE.'],
+
+['Reincidência e prevenção terciária', 'Programas de acompanhamento de egressos, que incluem oferta de trabalho e apoio psicossocial, buscam reduzir a reincidência. A eficácia desses programas é frequentemente avaliada pelos estudiosos por meio de:',
+ 'Estudos de coorte e comparação entre grupos de egressos que participaram e não participaram, controlando variáveis como idade e gravidade do delito.',
+ ['Análise da forma craniana dos participantes e dos não participantes dos programas.', 'Interpretação do texto constitucional sobre a finalidade da pena, sem coleta de dados.', 'Observação exclusiva da opinião de políticos sobre a utilidade das medidas.', 'Contagem de crimes ocorridos em bairros ricos, que não têm relação com os programas.'],
+ ['A avaliação de políticas exige comparação entre grupos e acompanhamento no tempo, de modo a isolar o efeito do programa.', 'A craniometria é método positivista abandonado.', 'A interpretação normativa não mede efeitos.', 'A opinião de políticos não comprova eficácia.', 'A ocorrência em bairros ricos não avalia programas de egressos.'],
+ 'Avaliar programa: GRUPO com x GRUPO sem + acompanhamento no tempo.'],
+
+['Programas de apoio a vítimas', 'Centros de atendimento multidisciplinar a vítimas de violência, que oferecem apoio jurídico, psicológico e social, são medidas que se relacionam, sobretudo, com:',
+ 'A mitigação da vitimização secundária e terciária, por fornecerem acolhimento e orientação à vítima ao longo do contato com o sistema.',
+ ['A eliminação da vitimização primária, que deixa de ocorrer com a instalação dos centros.', 'A criação de novos tipos penais, que substituem os existentes e ampliam a punição.', 'A neutralização de infratores perigosos, por meio de seu isolamento prolongado.', 'A identificação biológica de vítimas, que revela sua predisposição ao crime.'],
+ ['O apoio reduz o sofrimento adicional e melhora a participação da vítima no processo.', 'O dano primário já ocorreu quando a vítima é atendida.', 'Os centros não criam tipos penais.', 'Os centros não neutralizam infratores.', 'A identificação biológica de predisposição é positivista e superada.'],
+ 'Centro de apoio: combate a vitimização SECUNDÁRIA e TERCIÁRIA.'],
+
+['Crime e vítima: perspectiva crítica', 'A criminologia crítica adverte que a atenção à vítima, quando utilizada para justificar o endurecimento penal, pode produzir efeitos indesejados. Uma preocupação apontada é a de que:',
+ 'O discurso da vítima seja instrumentalizado politicamente para ampliar o poder punitivo, sem necessariamente atender às necessidades reais de quem sofreu o crime.',
+ ['A atenção à vítima seja sempre prejudicial, devendo ser abolida de qualquer política criminal.', 'A atenção à vítima elimine a seletividade, tornando o sistema penal igualitário.', 'A atenção à vítima impeça a adoção de qualquer medida de proteção ou de reparação.', 'A atenção à vítima transforme o acusado em sujeito irrelevante, privado de qualquer garantia.'],
+ ['Autores como Garland apontam o uso político da figura da vítima, ligada ao populismo penal, o que não equivale a rejeitar a proteção à vítima.', 'A crítica não propõe ignorar a vítima.', 'A seletividade persiste.', 'A crítica não nega a necessidade de proteção.', 'O alerta é sobre desequilíbrio, e não sobre a eliminação de garantias de forma automática.'],
+ 'Cuidado: a VÍTIMA usada como argumento para PUNIR mais.'],
+
+['Questão negativa: prevenção', 'Assinale a opção INCORRETA sobre os níveis de prevenção do delito.',
+ 'A prevenção secundária é aquela que atua sobre as causas estruturais do crime, por meio de políticas sociais dirigidas a toda a população.',
+ ['A prevenção primária atua sobre as raízes sociais da criminalidade, com políticas de educação, saúde e trabalho.', 'A prevenção terciária se dirige a quem já cometeu crime, para evitar a reincidência.', 'A prevenção situacional modifica o ambiente para reduzir oportunidades e aumentar o risco do infrator.', 'A prevenção comunitária mobiliza a comunidade e os laços sociais para fortalecer o controle informal.'],
+ ['As causas estruturais e as políticas sociais universais pertencem à prevenção primária. A secundária atua sobre grupos e áreas de risco.', 'Correta: descrição da primária.', 'Correta: descrição da terciária.', 'Correta: descrição da situacional.', 'Correta: descrição da comunitária.'],
+ 'Estrutura e política social para TODOS: PRIMÁRIA, não secundária.', true],
+
+['Vítima e violência doméstica: Lei Maria da Penha', 'A Lei 11.340/2006 define formas de violência doméstica e familiar contra a mulher. Segundo o art. 7º, entre as formas de violência estão:',
+ 'A física, a psicológica, a sexual, a patrimonial e a moral.',
+ ['A militar, a eleitoral, a tributária, a ambiental e a administrativa.', 'A econômica, a cultural, a religiosa, a esportiva e a ideológica, exclusivamente.', 'A racial, a etária, a regional, a linguística e a política, exclusivamente.', 'A simbólica e a digital, apenas, excluídas as formas físicas e psicológicas.'],
+ ['A lei enumera as cinco formas de violência doméstica e familiar: física, psicológica, sexual, patrimonial e moral.', 'As formas militar, eleitoral e tributária não integram o rol.', 'O rol não corresponde à lista cultural, religiosa, esportiva e ideológica.', 'O rol não corresponde à lista racial, etária, regional e linguística.', 'A lei não exclui as formas físicas e psicológicas.'],
+ 'Maria da Penha, art. 7º: FÍSICA, PSICOLÓGICA, SEXUAL, PATRIMONIAL e MORAL.'],
+
+['Medidas protetivas de urgência', 'As medidas protetivas de urgência da Lei Maria da Penha têm como finalidade:',
+ 'Proteger a mulher em situação de violência e interromper o ciclo, por meio de medidas como o afastamento do agressor do lar e a proibição de aproximação.',
+ ['Punir o agressor com pena privativa de liberdade, de forma automática e definitiva.', 'Substituir o processo penal, tornando desnecessária a persecução do agressor.', 'Obrigar a vítima a deixar o lar, para evitar novos conflitos com o agressor.', 'Impedir que a vítima apresente qualquer notícia de crime perante a autoridade policial.'],
+ ['São medidas cautelares de proteção, que visam à segurança imediata da vítima e de seus dependentes.', 'As medidas protetivas não têm natureza de pena definitiva.', 'Elas não substituem o processo.', 'O afastamento é do agressor, e não da vítima.', 'A vítima pode e deve poder comunicar o fato.'],
+ 'Medida protetiva: AFASTA o agressor, PROTEGE a vítima.'],
+
+['Revitimização na mídia', 'A exposição insistente de uma vítima de crime em programas de televisão e redes sociais, com divulgação de sua identidade e detalhes de sua vida privada, pode gerar:',
+ 'Sofrimento adicional e estigmatização, configurando forma de vitimização secundária ou terciária promovida pelos meios de comunicação.',
+ ['Ressocialização automática da vítima, que passa a ser compreendida pela sociedade.', 'Extinção da vitimização primária, que deixa de existir quando o fato é divulgado.', 'Aumento da cifra negra, pois a vítima passa a ocultar todos os crimes que sofra.', 'Prova da culpa do agressor, que dispensa qualquer outra investigação.'],
+ ['A literatura alerta que a mídia pode ampliar o dano e comprometer a privacidade e a dignidade.', 'A exposição midiática não ressocializa.', 'O dano primário não desaparece com a divulgação.', 'O efeito sobre a cifra negra seria uma consequência possível, mas indireta, e não a descrita.', 'A exposição não prova a culpa do agressor.'],
+ 'Mídia que EXPÕE a vítima = nova VITIMIZAÇÃO.'],
+
+['Proteção a testemunhas e vítimas ameaçadas', 'Uma vítima de crime organizado, ameaçada por colaborar com a investigação, ingressa em programa de proteção. Entre as medidas possíveis estão:',
+ 'Segurança na residência, escolta, transferência de residência, preservação da identidade e apoio financeiro.',
+ ['Prisão preventiva da vítima, para impedir que sofra novas ameaças.', 'Cassação de seus direitos civis, para afastá-la do convívio social de risco.', 'Obrigatoriedade de permanecer em local fixo definido pelos agressores.', 'Suspensão de todos os seus direitos políticos, por prazo indeterminado.'],
+ ['A Lei 9.807/1999 prevê um conjunto de medidas, que podem incluir mudança de identidade em casos excepcionais.', 'A prisão da vítima não é medida protetiva.', 'Não há cassação de direitos civis.', 'O local é definido pelo programa, e não pelos agressores.', 'A suspensão de direitos políticos não integra o programa.'],
+ 'Programa de proteção: SEGURANÇA, ESCOLTA, MUDANÇA de residência e IDENTIDADE preservada.'],
+
+['Dano e reparação no direito brasileiro', 'O art. 91, I, do Código Penal prevê, como efeito da condenação:',
+ 'Tornar certa a obrigação de indenizar o dano causado pelo crime, permitindo a execução da sentença no juízo cível.',
+ ['Extinguir a obrigação de indenizar o dano, desde que o condenado cumpra a pena integralmente.', 'Transferir à vítima a obrigação de custear a execução penal do condenado.', 'Impor ao condenado o pagamento de multa em favor de qualquer entidade que ele escolha.', 'Vedar a propositura de ação cível pela vítima enquanto durar a execução da pena.'],
+ ['A sentença penal condenatória transitada em julgado é título executivo judicial quanto à obrigação de reparar o dano, sem prejuízo da liquidação para apurar o valor.', 'A obrigação de indenizar não se extingue com o cumprimento da pena.', 'O custeio da execução penal é do Estado.', 'A multa penal é destinada ao fundo penitenciário, e não a entidade escolhida.', 'A ação cível pode ser proposta pela vítima.'],
+ 'CP, art. 91, I: condenação torna CERTA a obrigação de INDENIZAR.'],
+
+['Composição civil dos danos', 'Na Lei 9.099/1995, a composição civil dos danos, homologada pelo juiz, produz determinado efeito nas infrações de ação penal privada ou pública condicionada à representação. Esse efeito é:',
+ 'A renúncia ao direito de queixa ou de representação, acarretando a extinção da punibilidade.',
+ ['A condenação imediata do autor do fato à pena de prisão, sem direito de defesa.', 'A obrigatoriedade de o autor do fato cumprir pena restritiva de direitos.', 'A impossibilidade de reparação do dano, que passa a ser de responsabilidade do Estado.', 'O prosseguimento do processo, com a manutenção da pretensão punitiva mesmo após o acordo.'],
+ ['O acordo de reparação, homologado, importa em renúncia do direito de queixa ou representação, privilegiando a vítima e a solução consensual.', 'O acordo não implica condenação.', 'O acordo não gera pena restritiva de direitos.', 'A reparação é feita pelo autor, e não pelo Estado.', 'O acordo extingue a punibilidade, e não mantém a pretensão punitiva.'],
+ 'Lei 9.099: COMPOSIÇÃO civil homologada = RENÚNCIA e extinção da punibilidade (nas ações pertinentes).'],
+
+['Violência institucional', 'A violência institucional, entendida como a que é praticada por serviços públicos que deveriam proteger a vítima, e que a submetem a procedimentos desnecessários, repetitivos ou humilhantes, relaciona-se à:',
+ 'Vitimização secundária, produzida pelo tratamento inadequado dado à vítima pelas agências de controle.',
+ ['Vitimização primária, produzida diretamente pelo agressor no ato criminoso.', 'Vitimização por omissão do legislador, que não editou normas de proteção às vítimas.', 'Vitimização indireta, que atinge familiares da vítima apenas.', 'Vitimização simulada, que decorre da invenção do crime pela vítima.'],
+ ['Os serviços de segurança, saúde e justiça podem reproduzir o sofrimento da vítima ao desacreditá-la ou expô-la.', 'O dano do agressor é a primária.', 'A omissão legislativa não é o conceito de violência institucional.', 'A violência institucional atinge a própria vítima.', 'A simulação não é o caso.'],
+ 'Violência INSTITUCIONAL = vitimização SECUNDÁRIA.'],
+
+['Vítima e testemunha: escuta qualificada', 'A utilização de salas especiais, com equipamentos de gravação e profissionais treinados, para ouvir vítimas vulneráveis tem como justificativa criminológica:',
+ 'A necessidade de reduzir a revitimização e de colher o relato de forma mais fidedigna e menos traumática.',
+ ['A intenção de impedir que a vítima compareça em juízo e preste depoimento.', 'A finalidade de confundir a vítima, para testar a consistência do seu relato.', 'A pretensão de substituir o contraditório por meio de perícias de natureza biológica.', 'A necessidade de classificar a vítima como vítima provocadora ou participante.'],
+ ['A técnica reduz a repetição de oitivas e minimiza exposição, e melhora a qualidade da prova.', 'O relato é colhido, e não eliminado.', 'O objetivo não é confundir.', 'O contraditório não é substituído.', 'A classificação não é o objetivo.'],
+ 'Sala especial + gravação = menos TRAUMA e prova MELHOR.'],
+
+['Vitimização indireta', 'Os familiares de uma vítima de homicídio sofrem, em razão da perda, graves repercussões emocionais, econômicas e sociais. Essas pessoas são denominadas, na literatura vitimológica, de:',
+ 'Vítimas indiretas ou secundárias do crime, atingidas em razão de sua relação com a vítima direta.',
+ ['Vítimas simuladoras, que se aproveitam do crime para obter vantagem.', 'Vítimas natas, predispostas desde o nascimento a sofrer vitimização.', 'Vítimas provocadoras, que contribuíram para a ocorrência do homicídio.', 'Vítimas ideais, que nunca sofrem qualquer dano em razão do crime.'],
+ ['O conceito de vítima indireta reconhece o impacto do crime sobre o entorno, o que fundamenta medidas de apoio a familiares.', 'A simulação é outro conceito.', 'A ideia de vítima nata é de von Hentig e não se aplica.', 'A provocação não é o caso.', 'A vítima ideal é a que não contribui para o crime, e não significa ausência de dano.'],
+ 'Familiar que sofre pelo crime: vítima INDIRETA.'],
+
+['Estatísticas de vitimização e política pública', 'Pesquisas de vitimização periódicas, realizadas em amostras da população, oferecem ao gestor público informações que as estatísticas policiais não fornecem. Entre elas está:',
+ 'A proporção de crimes não comunicados à polícia e os motivos da não notificação, o que ajuda a dimensionar a cifra negra e a confiança nas instituições.',
+ ['A identificação nominal de todos os autores de crimes, para fins de prisão imediata.', 'A distribuição geográfica das vítimas, com exclusão de qualquer informação sobre o tipo de crime sofrido.', 'A relação de condenados em cada comarca, com seus antecedentes e sua situação processual.', 'A lista de processos arquivados por prescrição, com a análise de cada decisão judicial.'],
+ ['O levantamento ouve diretamente a população, e permite estimar a incidência real e a confiança nas instituições.', 'A pesquisa é anônima e não identifica autores.', 'As pesquisas incluem informação sobre o tipo de crime.', 'A relação de condenados é dado judicial, não de vitimização.', 'A lista de arquivamentos é dado do sistema de justiça.'],
+ 'Pesquisa de vitimização: CIFRA NEGRA e CONFIANÇA nas instituições.'],
+
+['Direitos das vítimas e Constituição', 'Do ponto de vista dos direitos fundamentais, a atenção às vítimas de crimes no ordenamento brasileiro decorre, entre outros dispositivos, da:',
+ 'Dignidade da pessoa humana e do dever do Estado de assegurar segurança pública, que justificam a proteção e a assistência às vítimas.',
+ ['Vedação constitucional de qualquer proteção às vítimas, por violar a presunção de inocência.', 'Previsão constitucional de que apenas condenados têm direito à assistência estatal.', 'Proibição de que as vítimas participem de qualquer fase da persecução penal.', 'Previsão constitucional de que a vítima responde subsidiariamente pelos crimes sofridos.'],
+ ['A dignidade humana e o dever estatal de segurança fundamentam o amparo às vítimas, sem prejuízo das garantias do acusado.', 'A proteção às vítimas é compatível com a presunção de inocência.', 'Não há restrição de assistência a condenados.', 'A participação é admitida em diversas fases, como na ação penal privada subsidiária.', 'A vítima não é responsabilizada subsidiariamente pelo crime sofrido.'],
+ 'Vítima protegida pela DIGNIDADE humana e pelo dever de SEGURANÇA.'],
+
+['Mulheres vítimas: dupla penal e ciclo', 'Um estudo mostra que, em muitos casos de feminicídio, houve histórico anterior de violência e de medidas protetivas descumpridas. A Criminologia vê nesse dado indício de que:',
+ 'A escalada de violência pode ser identificada e interrompida por intervenções precoces, o que reforça a importância da prevenção secundária e do monitoramento de risco.',
+ ['A violência é súbita e imprevisível, e não admite qualquer prevenção por parte do Estado.', 'A vítima é responsável por não ter rompido o relacionamento, o que afasta a responsabilidade do agressor.', 'A violência de gênero é fenômeno biológico, que decorre da natureza masculina.', 'Os casos de feminicídio ocorrem apenas por motivos econômicos, sem relação com o ciclo da violência.'],
+ ['A literatura mostra que muitos feminicídios são precedidos de violência anterior, o que abre espaço para avaliação de risco.', 'A violência frequentemente é previsível em alguma medida.', 'A responsabilidade é do agressor.', 'A explicação biológica é rejeitada.', 'A motivação econômica exclusiva não é suficiente.'],
+ 'Feminicídio é, em geral, a ÚLTIMA etapa de uma ESCALADA: dá para PREVENIR.'],
+
+['Vítima ideal', 'Nils Christie utilizou a expressão vítima ideal para designar:',
+ 'A pessoa que, ao ser atingida por um crime, é socialmente percebida como fraca, respeitável, inocente e sem relação com o agressor, o que lhe garante pleno reconhecimento do status de vítima.',
+ ['A pessoa que nunca é atingida por crimes, em razão de suas características pessoais.', 'A pessoa que provoca o crime para poder ser considerada vítima perante o sistema de justiça.', 'A pessoa que participa do crime em conjunto com o agressor, assumindo parte da responsabilidade.', 'A pessoa que simula o crime para obter vantagem econômica ou social.'],
+ ['A vítima ideal é construção social, e quem foge ao modelo, por exemplo por ter antecedentes ou relação com o agressor, tende a ter menos reconhecimento.', 'A vítima ideal é a que sofre crime, e não a que nunca o sofre.', 'A provocação descaracteriza o conceito.', 'A participação ativa descaracteriza o conceito.', 'A simulação é caso de falsa vítima.'],
+ 'Vítima IDEAL: fraca, respeitável, inocente e sem ligação com o agressor.'],
+
+];

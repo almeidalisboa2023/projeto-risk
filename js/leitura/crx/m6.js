@@ -1,0 +1,136 @@
+// Teorias sociológicas: consenso e conflito, lote 2 (25)
+// [tema, enunciado, gabarito, [4 erradas], [análise gab, 4 análises], bizu, neg?]
+export default [
+['Teoria do conflito: premissa', 'As teorias sociológicas do conflito rejeitam a premissa de que as normas penais refletem um consenso amplo da sociedade. Segundo essa perspectiva, a definição do que é crime:',
+ 'Decorre de disputas entre grupos com interesses e poder desiguais, e tende a refletir os valores e interesses dos grupos dominantes.',
+ ['Decorre de um acordo unânime entre todos os cidadãos, que aceitam livremente as normas vigentes.', 'Decorre da natureza biológica de certas condutas, que são sempre e em toda parte consideradas crimes.', 'Decorre exclusivamente da vontade do indivíduo, que escolhe o que quer ser considerado criminoso.', 'Decorre de leis naturais imutáveis, descobertas pela razão independentemente das relações sociais.'],
+ ['Para os teóricos do conflito, a lei penal é construída em um campo de forças, em que quem tem mais poder consegue criminalizar condutas alheias e proteger as próprias.', 'A tese do acordo unânime é a do consenso.', 'A natureza biológica das condutas lembra o delito natural, de Garofalo.', 'A definição individual do que é crime é incompatível com a análise sociológica do conflito.', 'As leis naturais imutáveis remetem ao jusnaturalismo, e não às teorias do conflito.'],
+ 'Conflito: a LEI nasce da DISPUTA, e o poderoso a escreve.'],
+
+['Conflito de culturas: Sellin', 'Thorsten Sellin, em Culture Conflict and Crime (1938), explicou o crime por meio do conflito de normas de conduta de diferentes grupos culturais. Para o autor, o conflito:',
+ 'Pode ocorrer quando normas de grupos distintos entram em choque, como na migração, e levar à violação das normas legais do grupo dominante.',
+ ['Só ocorre em sociedades totalmente homogêneas, em que todos compartilham as mesmas normas.', 'É sempre resolvido pelo Estado, por meio de pena adequada à gravidade do fato.', 'Decorre exclusivamente de fatores biológicos transmitidos hereditariamente entre gerações.', 'É inexistente em sociedades modernas, em razão da globalização cultural.'],
+ ['Sellin identificou conflitos primários, entre culturas distintas, e secundários, dentro da mesma cultura, que geram condutas contrárias às normas oficiais.', 'Em sociedades homogêneas, o conflito de culturas tende a ser menor.', 'A resolução estatal não explica a origem do conflito.', 'A explicação de Sellin é cultural, e não biológica.', 'O conflito de culturas persiste em sociedades plurais e de migração.'],
+ 'Sellin: crime nasce do CHOQUE de normas de culturas diferentes.'],
+
+['Conflito de grupos: Vold', 'George Vold, em Theoretical Criminology, concebeu a sociedade como um conjunto de grupos de interesse em disputa permanente. Nessa visão, a lei e o crime:',
+ 'Resultam de lutas entre grupos para influenciar o poder legislativo, e quem perde a disputa tende a ter suas condutas criminalizadas.',
+ ['Resultam de um pacto em que todos os grupos se unem para estabelecer normas aceitas por unanimidade.', 'Resultam de defeitos biológicos dos grupos minoritários, que não conseguem se adaptar à ordem.', 'Resultam de falhas de socialização na infância, que geram baixo autocontrole nos indivíduos.', 'Resultam de reações exageradas da população, que desconhece as estatísticas oficiais.'],
+ ['Vold via a criminalização como produto da competição política entre grupos, e a violação como conduta de grupo minoritário em conflito com a norma dominante.', 'A unanimidade é a premissa do consenso.', 'A biologia não explica a perspectiva de Vold.', 'O baixo autocontrole é de Gottfredson e Hirschi.', 'A percepção pública distorcida da criminalidade é tema de outras abordagens.'],
+ 'Vold: GRUPOS em luta. Quem PERDE a disputa vira criminoso.'],
+
+['Dahrendorf e Turk', 'Ralf Dahrendorf concebeu a sociedade como dividida entre os que detêm autoridade e os que a ela se submetem, e Austin Turk aplicou essa ideia à Criminologia. Para Turk, a criminalização depende:',
+ 'Da diferença de poder entre autoridades e sujeitos, e do grau de conflito cultural e organizacional entre eles.',
+ ['Da gravidade biológica do desvio, medida por estigmas físicos presentes em quem viola a lei.', 'Da proporção de definições favoráveis ao crime a que o indivíduo foi exposto em seu convívio.', 'Do nível de autocontrole do indivíduo, formado na infância por socialização familiar.', 'Da ausência de guardiões capazes, que permite a ocorrência de crimes em certos locais.'],
+ ['Em Criminality and Legal Order, Turk sustenta que os conflitos entre autoridades e sujeitos produzem criminalização, conforme o poder e a organização relativa.', 'Estigmas físicos são do positivismo lombrosiano.', 'A proporção de definições favoráveis é de Sutherland.', 'O autocontrole é de Gottfredson e Hirschi.', 'A ausência de guardiões é das atividades rotineiras.'],
+ 'Turk: criminalização depende do PODER relativo entre quem manda e quem obedece.'],
+
+['Quinney: realidade social do crime', 'Richard Quinney, em The Social Reality of Crime, sustentou que o crime é uma definição de conduta atribuída por segmentos da sociedade com poder de formular e aplicar a lei penal. Para ele:',
+ 'O crime não é qualidade inerente à conduta, mas uma definição construída por grupos com poder, o que dá ao sistema penal papel de manutenção da ordem vigente.',
+ ['O crime é um dado natural, que pode ser descoberto objetivamente, independente de qualquer definição social.', 'O crime resulta de herança genética, que se manifesta em indivíduos com determinados biótipos.', 'O crime é fenômeno aleatório, sem relação com estruturas sociais, políticas ou econômicas.', 'O crime é produto de escolha racional, que independe da posição social do indivíduo.'],
+ ['Quinney integra a vertente construcionista e crítica, ao tratar o crime como definição social, ligada ao poder.', 'O crime como dado natural objetivo é a tese de Garofalo.', 'A explicação genética remete a Lombroso.', 'Quinney destaca a relação entre crime e estrutura de poder, e não o acaso.', 'A escolha racional é pressuposto de outras teorias e não da visão de Quinney.'],
+ 'Quinney: crime é DEFINIÇÃO construída por quem tem PODER.'],
+
+['Bonger e o capitalismo', 'Willem Bonger, em Criminalidade e condições econômicas, sustentou que o sistema capitalista favorece a criminalidade. Segundo o autor, isso ocorre porque o capitalismo:',
+ 'Estimula o egoísmo e a competição, enfraquecendo sentimentos altruístas e gerando condições de miséria que favorecem condutas desviantes.',
+ ['Promove o altruísmo e a cooperação, o que reduz as chances de delito em qualquer classe.', 'Elimina as desigualdades, de modo que não há motivo econômico para a prática de crimes.', 'Fortalece o controle informal, que se torna a única fonte de regulação social.', 'Impede qualquer forma de acumulação de riqueza, o que dificulta os crimes patrimoniais.'],
+ ['Bonger, de orientação marxista, entendeu que o egoísmo estimulado pelo sistema leva tanto à criminalidade dos pobres, pela miséria, quanto à dos ricos, pela cobiça.', 'O capitalismo, na visão do autor, estimula o egoísmo, e não o altruísmo.', 'O capitalismo, para Bonger, produz desigualdades e não as elimina.', 'O enfraquecimento do controle informal não corresponde à tese de Bonger.', 'O capitalismo permite acumulação, e a tese não afirma sua inexistência.'],
+ 'Bonger: CAPITALISMO → EGOÍSMO → crime de pobres e de ricos.'],
+
+['Teoria geral da tensão', 'Robert Agnew formulou a teoria geral da tensão (general strain theory), ampliando a tensão de Merton. Para Agnew, a tensão que leva ao crime pode derivar da:',
+ 'Falha em alcançar metas valorizadas, da perda de estímulos positivos e da exposição a estímulos negativos, que geram emoções como a raiva.',
+ ['Associação com pessoas que mantêm definições favoráveis ao crime, aprendidas em grupos íntimos.', 'Ausência de vigilância sobre o alvo, que torna o crime atraente para o infrator motivado.', 'Rotulação por instâncias oficiais, que fixa uma identidade desviante no indivíduo.', 'Herança biológica de impulsos violentos, que independem das condições sociais.'],
+ ['Agnew ampliou o conceito de tensão, para incluir a perda e a agressão, o que gera emoções negativas e favorece respostas delitivas, como violência ou uso de drogas.', 'A associação com definições favoráveis é de Sutherland.', 'A ausência de guardiões é das atividades rotineiras.', 'A rotulação é do labelling approach.', 'A herança biológica é do positivismo.'],
+ 'Agnew: tensão por FALHA em metas, PERDA do que se tem e ESTÍMULO NEGATIVO.'],
+
+['Teoria da contenção de Reckless', 'Walter Reckless formulou a teoria da contenção, que explica o desvio pela ruptura de barreiras que mantêm o indivíduo dentro das normas. Segundo ele, existem:',
+ 'Contenções internas, como o autoconceito, e contenções externas, como a família e a comunidade, que reduzem a propensão ao desvio.',
+ ['Contenções formais, como a prisão, e contenções informais, como o estigma, que produzem o desvio secundário.', 'Contenções biológicas, como o código genético, e contenções psíquicas, como o inconsciente.', 'Contenções econômicas, como o salário, e contenções políticas, como o voto, que mantêm a ordem.', 'Contenções clássicas, como a pena proporcional, e contenções positivistas, como a medida de segurança.'],
+ ['Reckless destacou um bom autoconceito como contenção interna e o apoio de família e grupos como contenção externa, que protegem contra pressões e atrações para o crime.', 'O desvio secundário pertence à teoria da rotulação.', 'Os fatores biológicos e inconscientes não são o foco da teoria.', 'Salário e voto não correspondem à tipologia de contenções.', 'Pena proporcional e medida de segurança são conceitos das escolas penais.'],
+ 'Reckless: contenção INTERNA (autoconceito) + EXTERNA (família, comunidade).'],
+
+['Espaço defensável', 'Oscar Newman, em Defensible Space (1972), analisou conjuntos habitacionais públicos e afirmou que a arquitetura pode favorecer a prevenção do crime. Segundo o conceito de espaço defensável:',
+ 'O desenho do espaço, que favorece a vigilância natural e o senso de territorialidade dos moradores, reduz as oportunidades de crime.',
+ ['A segregação rigorosa de moradores por classe social é a medida mais eficaz de prevenção.', 'O aumento da pena para crimes cometidos em áreas residenciais reduz a criminalidade de forma duradoura.', 'A ausência total de áreas comuns elimina os crimes, por impedir a convivência entre estranhos.', 'O uso de estigmas físicos permite identificar moradores predispostos ao crime.'],
+ ['Newman sustentou que edifícios e espaços projetados para que os moradores vigiem e controlem as áreas comuns têm menos crimes.', 'A segregação por classe não é a tese do autor.', 'O espaço defensável é situacional e não passa pelo aumento de penas.', 'A convivência fortalece o controle e não é o que se busca eliminar.', 'Os estigmas físicos são positivistas, e a teoria é ambiental.'],
+ 'Espaço defensável: projetar para VIGIAR e TERRITORIALIZAR (Newman).'],
+
+['Prevenção do crime pelo desenho ambiental', 'O modelo conhecido como CPTED (Crime Prevention Through Environmental Design), de C. Ray Jeffery, propõe medidas como iluminação, visibilidade e manutenção dos espaços. Esse modelo se inclui na:',
+ 'Prevenção situacional, que age sobre o ambiente e as oportunidades para reduzir a ocorrência de delitos.',
+ ['Prevenção terciária, que age sobre o condenado para evitar a reincidência.', 'Prevenção geral negativa, que age pela intimidação decorrente da ameaça da pena.', 'Prevenção correcional, que age pela tutela do delinquente incapaz.', 'Prevenção por rotulação, que age pela estigmatização do potencial infrator.'],
+ ['O CPTED modifica o ambiente para torná-lo menos propício ao crime, agindo sobre a oportunidade e não sobre o autor.', 'A prevenção terciária atua após o delito, sobre o condenado.', 'A prevenção geral negativa utiliza a ameaça penal.', 'A tutela do delinquente é característica do correcionalismo.', 'A rotulação é contraproducente e não é estratégia preventiva.'],
+ 'CPTED = mexe no AMBIENTE (prevenção SITUACIONAL).'],
+
+['Eficácia coletiva', 'Robert Sampson e colegas, ao estudar bairros de Chicago, formularam o conceito de eficácia coletiva, que revisitou a tradição da Escola de Chicago. Essa noção se refere:',
+ 'À coesão social entre vizinhos combinada à disposição para intervir em favor do bem comum, o que reduz a criminalidade no bairro.',
+ ['À capacidade do Estado de reprimir o crime por meio da força policial ostensiva.', 'À eficácia da pena em intimidar potenciais infratores por meio da ameaça legal.', 'À capacidade de a vítima identificar e reconhecer o agressor em procedimentos de reconhecimento.', 'À eficiência do sistema de justiça criminal em julgar processos no menor tempo possível.'],
+ ['A eficácia coletiva é a confiança mútua e a disposição de vizinhos a agir para manter a ordem, e se associa a menores taxas de violência.', 'A repressão estatal não é o conceito central da noção.', 'A eficácia da pena é preocupação da dissuasão clássica.', 'O reconhecimento de agressores é questão processual.', 'A celeridade processual não define a eficácia coletiva.'],
+ 'Eficácia coletiva: vizinhos UNIDOS e DISPOSTOS a intervir (Sampson).'],
+
+['Curso de vida', 'Sampson e Laub, na teoria do curso de vida, observaram que o abandono da delinquência é frequentemente associado a eventos como casamento estável, emprego e serviço militar. Essa constatação sustenta que:',
+ 'Os vínculos sociais formados na vida adulta podem alterar trajetórias criminais, favorecendo a desistência do crime.',
+ ['A trajetória criminal é definida na infância e não pode ser modificada por nenhuma experiência posterior.', 'A desistência do crime depende exclusivamente da severidade da pena aplicada ao condenado.', 'A idade não tem relação com o crime, que se distribui de forma uniforme ao longo da vida.', 'A desistência é consequência da rotulação, que torna o infrator mais perigoso.'],
+ ['A teoria destaca pontos de virada (turning points), em que laços sociais novos levam à desistência, o que contraria visões deterministas.', 'A teoria admite mudança, e não destino fixo desde a infância.', 'A desistência não se explica só pela pena, mas por vínculos e oportunidades.', 'A relação entre idade e crime é evidente: o pico se dá na adolescência e juventude, e há declínio com a idade.', 'A rotulação tende a prejudicar a reintegração, e não promove desistência.'],
+ 'Curso de vida: casamento, emprego e vínculos são PONTOS DE VIRADA.'],
+
+['Moffitt: dois tipos de delinquentes', 'Terrie Moffitt propôs uma taxonomia do comportamento antissocial com duas trajetórias: a dos que iniciam cedo e persistem ao longo da vida e a dos que delinquem apenas na adolescência. Essas categorias são denominadas:',
+ 'Persistentes ao longo da vida e limitados à adolescência.',
+ ['Natos e ocasionais.', 'Primários e secundários.', 'Inovadores e ritualistas.', 'Corrigíveis e incorrigíveis.'],
+ ['Moffitt distinguiu os persistentes (início precoce, ligados a déficits neuropsicológicos e a ambientes adversos) e os limitados à adolescência (mimetismo temporário).', 'Natos e ocasionais são categorias de Lombroso e Ferri.', 'Primários e secundários referem-se ao desvio, em Lemert.', 'Inovadores e ritualistas são adaptações de Merton.', 'Corrigíveis e incorrigíveis são categorias de Liszt.'],
+ 'Moffitt: PERSISTENTES (vida toda) x LIMITADOS à adolescência.'],
+
+['Marxismo e criminologia: Rusche e Kirchheimer', 'Georg Rusche e Otto Kirchheimer, na obra Punição e estrutura social (1939), sustentaram que as formas de punição estão associadas ao sistema econômico e ao mercado de trabalho. Para eles, a pena:',
+ 'Varia conforme as necessidades da economia, sendo mais severa quando há excesso de mão de obra e mais branda quando ela é escassa.',
+ ['É determinada exclusivamente por critérios morais e religiosos, independentes da economia.', 'É sempre idêntica em todas as épocas, por refletir a natureza imutável do ser humano.', 'É estabelecida unicamente pelo livre-arbítrio do juiz, independentemente de condicionantes sociais.', 'É um reflexo direto da herança biológica da população punida.'],
+ ['Os autores associaram a história do castigo às condições do mercado de trabalho, como a transformação de punições corporais em trabalho forçado quando a mão de obra era escassa.', 'A tese contraria explicações apenas morais e religiosas.', 'A pena varia historicamente, e não permanece idêntica.', 'A tese relaciona a pena a estruturas sociais, e não à vontade individual do juiz.', 'A biologia não integra a explicação dos autores.'],
+ 'Rusche e Kirchheimer: PENA acompanha a ECONOMIA e o mercado de trabalho.'],
+
+['Crítica às teorias do consenso', 'Uma crítica comum às teorias do consenso, como a anomia e a associação diferencial, é a de que elas:',
+ 'Tendem a naturalizar as normas vigentes e a ignorar que as normas penais são produzidas por relações de poder, concentrando-se nos desviantes.',
+ ['Rejeitam a importância dos fatores sociais, atribuindo o crime exclusivamente a causas biológicas.', 'Defendem a abolição do sistema penal, por considerá-lo causa principal da criminalidade.', 'Negam que o crime seja fenômeno social, tratando-o como pura escolha individual abstrata.', 'Ignoram completamente o papel da aprendizagem, da família e da vizinhança.'],
+ ['As teorias consensuais assumem que as normas representam valores compartilhados e investigam por que alguns as violam, o que a crítica rejeita por ocultar a seletividade e o poder.', 'As teorias do consenso são sociológicas e enfatizam fatores sociais.', 'O abolicionismo é corrente crítica, e não consensual.', 'A sociologia trata o crime como fenômeno social.', 'As teorias do consenso valorizam aprendizagem, família e vizinhança.'],
+ 'Crítica ao consenso: tomam a NORMA como dada e culpam o DESVIANTE.'],
+
+['Funcionalismo e crime', 'Na perspectiva funcionalista, de matriz durkheimiana, o crime pode exercer uma função social em níveis normais. Essa função consiste em:',
+ 'Reforçar a consciência coletiva, ao provocar a reação da sociedade, e possibilitar a evolução das normas, ao antecipar mudanças morais.',
+ ['Destruir permanentemente a coesão social, sem qualquer efeito positivo para a coletividade.', 'Provar a existência de criminosos natos, identificáveis por estigmas físicos.', 'Servir de instrumento de dominação da classe operária pela burguesia.', 'Reduzir a necessidade de normas, ao demonstrar que elas são ineficazes.'],
+ ['Durkheim sustentou que o crime, em medida normal, reforça a solidariedade ao despertar indignação coletiva, e pode indicar a necessidade de mudança normativa.', 'Para Durkheim, o crime em níveis normais não destrói a coesão.', 'Estigmas físicos são lombrosianos.', 'O domínio de classe é tese marxista.', 'A tese de Durkheim não propõe redução das normas.'],
+ 'Durkheim: crime em dose NORMAL reforça a consciência coletiva.'],
+
+['Estrutura social e crime: Escola de Chicago x Merton', 'Escola de Chicago e Merton são ambos tradicionalmente classificados entre teorias sociológicas do consenso, mas diferem quanto ao foco. Assinale a opção que descreve corretamente a diferença.',
+ 'A Escola de Chicago privilegia o espaço urbano e a desorganização das comunidades, e Merton privilegia a tensão entre metas culturais e meios legítimos na estrutura social.',
+ ['A Escola de Chicago privilegia a tensão entre metas e meios, e Merton privilegia o espaço urbano e a desorganização dos bairros.', 'Ambas privilegiam a rotulação pelas instâncias formais, divergindo apenas quanto à polícia.', 'Ambas privilegiam estigmas físicos e atavismo, divergindo apenas quanto à hereditariedade.', 'Ambas privilegiam a luta de classes e a revolução, divergindo apenas quanto ao método de pesquisa.'],
+ ['Chicago é ecológica e espacial, e Merton é estrutural-funcional, voltado ao desajuste entre objetivos culturais e meios.', 'A afirmação inverte os focos.', 'A rotulação é do labelling approach, e não de nenhum dos dois.', 'Estigmas físicos são lombrosianos.', 'A luta de classes é marxista.'],
+ 'Chicago = ESPAÇO urbano. Merton = METAS e MEIOS.'],
+
+['Teorias de oportunidade', 'As teorias que explicam o crime a partir da oportunidade, como as atividades rotineiras, a escolha racional e a prevenção situacional, têm como consequência prática:',
+ 'A proposta de reduzir oportunidades, aumentando o esforço e o risco e diminuindo as recompensas do crime, em vez de tentar modificar as motivações do infrator.',
+ ['A proposta de eliminar todas as normas penais, para suprimir a possibilidade de crime.', 'A proposta de identificar criminosos natos por estigmas físicos e isolá-los precocemente.', 'A proposta de substituir o sistema penal por conselhos comunitários de conciliação.', 'A proposta de rotular precocemente os jovens, para evitar que se tornem delinquentes.'],
+ ['Essas teorias focam a situação do crime, e por isso as medidas se voltam a ambientes, alvos e vigilância.', 'A eliminação das normas penais é tese radical, estranha à prevenção situacional.', 'Os estigmas físicos e o isolamento são positivistas.', 'Os conselhos comunitários remetem à justiça restaurativa e ao abolicionismo.', 'A rotulação precoce tende a agravar o problema.'],
+ 'Oportunidade faz o ladrão: reduza a OPORTUNIDADE.'],
+
+['Teoria da tensão e inovação', 'Um jovem de comunidade pobre, que acredita que o sucesso financeiro é o objetivo central da vida, mas não dispõe de acesso a empregos legítimos, passa a vender drogas. À luz da teoria de Merton, a conduta ilustra:',
+ 'A inovação, com aceitação das metas culturais de sucesso e uso de meios ilegítimos para alcançá-las.',
+ ['O ritualismo, com abandono das metas e apego rígido às regras e rotinas.', 'A conformidade, com aceitação das metas e dos meios legítimos disponíveis.', 'O retraimento, com rejeição das metas e dos meios, em fuga do convívio social.', 'A rebelião, com substituição das metas e dos meios por novos modelos de sociedade.'],
+ ['A aceitação da meta (sucesso financeiro) e a escolha de meios ilegais pela falta de acesso aos legais caracterizam a inovação.', 'O ritualismo abandona as metas e mantém os meios.', 'A conformidade aceita metas e meios legítimos.', 'O retraimento rejeita ambos.', 'A rebelião propõe novos fins e meios, e o jovem não busca substituir os valores da sociedade.'],
+ 'Quer a META, não tem o MEIO, usa o ILEGAL: INOVAÇÃO.'],
+
+['Associação diferencial em um caso', 'Um adolescente, convivendo diariamente com amigos mais velhos que o ensinam a furtar e justificam o furto como esperteza, passa a praticar furtos. Para Sutherland, o caso se explica porque:',
+ 'O adolescente aprendeu técnicas e motivações com os amigos, e as definições favoráveis ao furto superaram as desfavoráveis na sua convivência.',
+ ['O adolescente herdou geneticamente uma propensão ao furto, que se manifestou na adolescência.', 'O adolescente foi rotulado pela escola como ladrão, e passou a se identificar com esse papel.', 'O adolescente calculou racionalmente que o risco de punição era inferior ao proveito esperado.', 'O adolescente experimentou frustração de status, e inverteu os valores da classe média.'],
+ ['A convivência íntima e frequente transmitiu técnicas e racionalizações, que é o núcleo da associação diferencial.', 'A genética não é variável da teoria.', 'A rotulação é tema do labelling approach.', 'O cálculo de risco e proveito é escolha racional.', 'A frustração de status é a explicação de Cohen.'],
+ 'Aprendeu a TÉCNICA e a RACIONALIZAÇÃO com quem convive: associação diferencial.'],
+
+['Janelas quebradas e Chicago', 'A teoria das janelas quebradas, embora formulada em 1982, guarda afinidade com a Escola de Chicago, porque ambas:',
+ 'Relacionam o crime ao ambiente urbano e ao enfraquecimento do controle social informal nas comunidades.',
+ ['Relacionam o crime à herança biológica e ao atavismo dos moradores de áreas pobres.', 'Relacionam o crime à rotulação policial e à estigmatização de jovens por meio de abordagens.', 'Relacionam o crime à luta de classes e propõem a superação do capitalismo.', 'Relacionam o crime ao livre-arbítrio e propõem penas proporcionais e certas.'],
+ ['Ambas enfatizam o ambiente e a perda do controle informal como condições do crime.', 'A hereditariedade é lombrosiana.', 'A rotulação é característica do interacionismo.', 'A luta de classes é marxista.', 'O livre-arbítrio e a certeza da pena são clássicos.'],
+ 'Chicago e Janelas: AMBIENTE + controle informal.'],
+
+['Questão negativa: teorias do conflito', 'Assinale a opção INCORRETA sobre as teorias do conflito.',
+ 'Consideram que as leis penais refletem um consenso social amplo e neutro, razão pela qual criminalizam apenas condutas universalmente reprovadas.',
+ ['Sellin explica o crime como resultado do choque entre normas de diferentes grupos culturais.', 'Vold vê a lei como produto da competição entre grupos de interesse.', 'Turk relaciona a criminalização às diferenças de poder entre autoridades e sujeitos.', 'Quinney trata o crime como definição de conduta atribuída por quem detém poder.'],
+ ['A premissa das teorias do conflito é justamente a de que não há consenso neutro, e a lei traduz interesses de grupos poderosos. A afirmação descreve as teorias do consenso.', 'Correta: Sellin, conflito de culturas.', 'Correta: Vold, grupos de interesse.', 'Correta: Turk, poder e criminalização.', 'Correta: Quinney, definição pelos que têm poder.'],
+ 'Conflito NÃO acredita em lei neutra. Quem acredita é o CONSENSO.', true],
+
+];

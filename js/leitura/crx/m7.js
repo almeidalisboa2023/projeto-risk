@@ -1,0 +1,148 @@
+// Labelling approach, interacionismo e reação social (25)
+// [tema, enunciado, gabarito, [4 erradas], [análise gab, 4 análises], bizu, neg?]
+export default [
+['Tese central do labelling', 'O labelling approach, também chamado de teoria da rotulação ou interacionismo simbólico aplicado ao desvio, promoveu uma inversão no modo de compreender a criminalidade. A ideia central dessa teoria é que:',
+ 'O desvio não é uma qualidade intrínseca da conduta, mas resulta da aplicação de rótulos por parte de quem tem poder de definir e reagir.',
+ ['O desvio é qualidade intrínseca de certas condutas, que existe independentemente de qualquer reação social.', 'O desvio decorre de estigmas biológicos hereditários, que podem ser identificados em indivíduos desde o nascimento.', 'O desvio é produto de escolha racional, após ponderação entre custos e benefícios da ação.', 'O desvio é resultado exclusivo da pobreza, que impõe ao indivíduo uma situação de necessidade irresistível.'],
+ ['Para o labelling, o crime é uma realidade construída: não é a conduta em si que o define, mas a reação das instâncias de controle que a etiquetam como desviante.', 'A existência prévia e independente do desvio é a premissa que o labelling questiona.', 'A herança biológica é tese positivista.', 'A escolha racional remete à escola clássica e às teorias situacionais.', 'A pobreza como causa exclusiva não é a explicação do interacionismo.'],
+ 'Labelling: o desvio é o RÓTULO que a sociedade põe, não a conduta em si.'],
+
+['Becker e Outsiders', 'Em Outsiders (1963), Howard Becker afirmou que os grupos sociais criam o desvio ao fazer as regras cuja infração o constitui e ao aplicá-las a pessoas particulares, rotulando-as de outsiders. Nessa concepção, o desviante é:',
+ 'Aquele a quem o rótulo foi aplicado com sucesso, e o comportamento desviante é aquele que as pessoas rotulam como tal.',
+ ['Aquele que nasceu com anomalias físicas e psíquicas e que nunca poderá se integrar à sociedade.', 'Aquele que internalizou valores favoráveis ao crime em grupos íntimos e passou a imitá-los.', 'Aquele que, em situação de anomia, não encontrou meios legítimos de alcançar o sucesso.', 'Aquele que exerce o poder econômico e utiliza o sistema penal para conter as classes dominadas.'],
+ ['Becker destaca que o desvio é uma consequência da aplicação, por outros, de regras e sanções, e não qualidade do ato.', 'Anomalias físicas e psíquicas são visão positivista.', 'A internalização de definições favoráveis ao crime é a associação diferencial.', 'A falta de meios legítimos é anomia, de Merton.', 'O uso do sistema penal pela classe dominante é tese marxista.'],
+ 'Becker: desviante = quem RECEBEU o rótulo com sucesso.'],
+
+['Tipologia de Becker', 'Becker propôs um modelo sequencial que distingue quatro tipos teóricos a partir de duas variáveis: a conduta obediente ou infratora e a percepção social de desvio. Essa tipologia compreende o comportamento conforme, o desviante puro, o falsamente acusado e o desviante secreto. O falsamente acusado é a pessoa que:',
+ 'Não infringiu a regra, mas é percebida e tratada como se tivesse infringido.',
+ ['Infringiu a regra e é percebida e tratada como infratora.', 'Infringiu a regra, mas não é percebida nem rotulada como desviante.', 'Não infringiu a regra e tampouco é percebida como infratora.', 'Infringiu a regra por necessidade e foi absolvida por escusa legal.'],
+ ['O falsamente acusado é rotulado sem ter violado a norma, o que mostra que o rótulo não decorre necessariamente da conduta.', 'Quem infringiu e foi rotulado é o desviante puro.', 'Quem infringiu e não foi rotulado é o desviante secreto.', 'Quem não infringiu e não foi percebido como infrator é o comportamento conforme.', 'A tipologia não trata de escusas legais ou absolvições.'],
+ 'Falsamente acusado: NÃO fez, mas FICOU com o rótulo.'],
+
+['Desvio primário e secundário', 'Edwin Lemert distinguiu desvio primário e desvio secundário. O desvio secundário consiste:',
+ 'Na conduta desviante que o indivíduo passa a adotar como resposta aos problemas criados pela reação social ao desvio primário, incorporando o rótulo à sua identidade.',
+ ['Na primeira infração praticada pelo indivíduo, de natureza ocasional e sem consequências para sua identidade.', 'Na infração praticada por indivíduo de alto status social no exercício de sua profissão.', 'Na infração praticada por grupo, em razão da frustração com os padrões da classe média.', 'Na conduta desviante cometida em razão de baixo autocontrole formado na infância.'],
+ ['O desvio secundário é a resposta do indivíduo à estigmatização, em que ele reorganiza sua vida em torno do papel de desviante.', 'A primeira infração, de causas variadas, é o desvio primário.', 'O crime de colarinho branco é conceito de Sutherland.', 'A frustração de status é a explicação de Cohen.', 'O baixo autocontrole é da teoria geral do crime.'],
+ 'PRIMÁRIO: o primeiro ato. SECUNDÁRIO: a reação ao RÓTULO.'],
+
+['Profecia autorrealizável', 'A rotulação de um jovem como delinquente pela escola e pela comunidade o leva a ser tratado como suspeito e a sentir que não tem outro papel disponível, até que passa a agir conforme o rótulo. Esse fenômeno, descrito pelo interacionismo, é conhecido como:',
+ 'Profecia autorrealizável, em que as expectativas negativas produzem os próprios comportamentos que antecipam.',
+ ['Contenção externa, em que o apoio da comunidade impede a prática de infrações.', 'Neutralização, em que o indivíduo justifica previamente a infração para evitar culpa.', 'Imitação, em que o indivíduo reproduz comportamentos observados em modelos sociais.', 'Atavismo, em que o indivíduo reproduz traços de ancestrais primitivos.'],
+ ['O rótulo gera tratamento diferenciado, que modifica a identidade e as oportunidades do jovem, aproximando-o do papel esperado.', 'A contenção externa é fator protetor, e o caso descreve fator de risco.', 'A neutralização ocorre antes do ato, para evitar a culpa, e não decorre do rótulo.', 'A imitação é tese de Tarde.', 'O atavismo é lombrosiano.'],
+ 'Rótulo de delinquente → trata como delinquente → vira delinquente (PROFECIA).'],
+
+['Tannenbaum e a dramatização do mal', 'Frank Tannenbaum, precursor do labelling approach, descreveu o processo pelo qual a comunidade e as instituições, ao identificar um jovem como mau, acabam por reforçar essa identidade. Essa dinâmica foi chamada de:',
+ 'Dramatização do mal.',
+ ['Contenção do desvio.', 'Neutralização da culpa.', 'Eficácia coletiva.', 'Substituição penal.'],
+ ['Tannenbaum observou que a ênfase na maldade do jovem pode torná-lo aquilo que a comunidade vê nele, passando a se identificar com o rótulo.', 'A contenção, de Reckless, é fator protetivo.', 'A neutralização é de Sykes e Matza.', 'A eficácia coletiva é de Sampson.', 'Substitutivos penais é conceito de Ferri.'],
+ 'Tannenbaum: DRAMATIZAÇÃO do mal.'],
+
+['Goffman e o estigma', 'Erving Goffman, em Estigma (1963), analisou as relações entre pessoas estigmatizadas e as consideradas normais. Para o autor, estigma é:',
+ 'Um atributo profundamente depreciativo, que desqualifica o indivíduo e o reduz, aos olhos dos outros, de pessoa comum a pessoa estragada e diminuída.',
+ ['Um atributo biológico hereditário, que prediz com precisão quem será criminoso.', 'Uma técnica de neutralização, pela qual o infrator justifica seu ato perante si mesmo.', 'Um mecanismo de contenção interna, que reforça o autoconceito do indivíduo.', 'Uma forma de capital social, que facilita a inserção em redes de confiança.'],
+ ['O estigma é socialmente atribuído, e depende da relação entre atributo e estereótipo, tornando o indivíduo desacreditado ou desacreditável.', 'O estigma de Goffman não é biológico preditivo.', 'A neutralização é de Sykes e Matza.', 'A contenção interna é de Reckless.', 'O estigma reduz, e não amplia, o capital social.'],
+ 'Goffman: ESTIGMA = atributo que DESQUALIFICA socialmente.'],
+
+['Instituições totais', 'Em Manicômios, prisões e conventos (1961), Goffman descreveu as instituições totais, nas quais pessoas vivem em tempo integral sob administração formal, isoladas da sociedade. Entre os efeitos dessas instituições está a:',
+ 'Mortificação do eu, processo em que a identidade do internado é despojada e substituída por padrões da instituição.',
+ ['Libertação do eu, processo em que o internado desenvolve autonomia plena e senso de identidade reforçado.', 'Ressocialização espontânea, processo em que o internado absorve os valores da sociedade externa.', 'Cooperação voluntária, processo em que internado e equipe diluem suas diferenças hierárquicas.', 'Expansão dos vínculos familiares, processo em que o internado fortalece as relações com a família.'],
+ ['A mortificação do eu inclui ritos de admissão, perda de objetos pessoais e de nome, e a submissão a rotinas, o que redefine a identidade do internado.', 'A instituição total restringe a autonomia, e não a promove.', 'A absorção espontânea dos valores externos não é o efeito descrito.', 'A hierarquia entre equipe dirigente e internados é rígida.', 'A separação da sociedade tende a enfraquecer os vínculos externos.'],
+ 'Instituição total: MORTIFICA o eu (prisão, manicômio, convento).'],
+
+['Prisionização', 'Donald Clemmer, em The Prison Community (1940), descreveu a prisionização, que consiste:',
+ 'Na assimilação, em maior ou menor grau, dos costumes, valores e códigos da subcultura carcerária pelo preso, o que dificulta sua reintegração.',
+ ['Na adesão voluntária do preso aos valores sociais externos, que reforça sua ressocialização.', 'Na substituição da pena de prisão por penas restritivas de direitos de natureza comunitária.', 'Na tentativa de fuga do preso, motivada pela perda de contato com sua família.', 'Na crença do preso em sua inocência, que o leva a rejeitar a autoridade da administração.'],
+ ['O preso, ao ingressar em uma sociedade fechada com regras próprias, vai absorvendo seu código, o que gera efeitos dessocializadores.', 'A adesão aos valores externos seria o oposto da prisionização.', 'A prisionização não se refere à substituição da prisão.', 'A tentativa de fuga não é o conceito.', 'A crença na inocência não define o processo.'],
+ 'PRISIONIZAÇÃO: o preso aprende o CÓDIGO da cadeia.'],
+
+['Efeito criminógeno da prisão', 'A criminologia crítica sustenta que a prisão, em lugar de reduzir a criminalidade, pode aumentá-la. A expressão que designa essa ideia é:',
+ 'Efeito criminógeno da prisão, segundo o qual o cárcere produz e reforça carreiras criminais, ao expor o preso à subcultura carcerária e ao estigma.',
+ ['Efeito dissuasório geral da prisão, segundo o qual a ameaça de prisão elimina a prática de crimes.', 'Efeito retributivo da prisão, segundo o qual o sofrimento do preso reequilibra a ordem jurídica.', 'Efeito situacional da prisão, segundo o qual a mera presença de agentes reduz oportunidades.', 'Efeito restaurativo da prisão, segundo o qual a vítima e o ofensor se reconciliam na unidade prisional.'],
+ ['A crítica à prisão aponta que ela segrega, estigmatiza, dessocializa e integra o preso em redes criminosas, elevando a reincidência.', 'O efeito dissuasório é argumento de defesa da prisão, e não da crítica.', 'O efeito retributivo é argumento do retribucionismo.', 'O efeito situacional é conceito de prevenção ambiental.', 'A prisão não tem em regra função restaurativa.'],
+ 'Prisão que PRODUZ criminoso: efeito CRIMINÓGENO.'],
+
+['Seleção primária e secundária', 'Na linguagem de Zaffaroni e Batista, a criminalização primária é o ato e o efeito de sancionar uma lei penal material que incrimina ou permite punir certas pessoas, e a criminalização secundária é:',
+ 'A ação punitiva exercida sobre pessoas concretas, praticada pelas agências do sistema penal, como polícia, Ministério Público e Judiciário.',
+ ['A edição de leis penais pelo Poder Legislativo, em resposta a clamor público.', 'A reforma do código penal, para harmonizar as penas de crimes de mesma gravidade.', 'A revogação de tipos penais obsoletos, para reduzir o número de crimes previstos.', 'A execução de medidas socioeducativas aplicadas a adolescentes pelo juízo da infância.'],
+ ['A criminalização secundária é a seleção concreta de quem será submetido ao processo, que ocorre na prática das agências e tende a recair sobre os mais vulneráveis.', 'A edição de leis é criminalização primária.', 'A reforma legislativa também se insere na primária.', 'A revogação de tipos penais é descriminalização.', 'A execução socioeducativa é tema de outro ramo.'],
+ 'PRIMÁRIA = lei (Legislativo). SECUNDÁRIA = ação concreta (polícia, MP, juiz).'],
+
+['Seletividade penal', 'A criminologia crítica aponta que a criminalização secundária tende a atingir seletivamente pessoas de determinados estratos sociais. Esse fenômeno é explicado, em parte, pelo conceito de:',
+ 'Vulnerabilidade ao sistema penal, que depende de estereótipos, de posição social e de menor capacidade de resistência à criminalização.',
+ ['Periculosidade biológica, que independe do contexto social e identifica o criminoso nato.', 'Liberdade de escolha, que faz da seleção um reflexo da vontade dos infratores.', 'Autocontrole individual, que se forma por socialização familiar deficiente.', 'Anomia estrutural, que impede os indivíduos de manter vínculos sociais.'],
+ ['Zaffaroni afirma que o poder punitivo seleciona pessoas por estereótipos, e que a vulnerabilidade cresce conforme a posição social, o que explica a clientela do sistema.', 'A periculosidade biológica é positivista.', 'A liberdade de escolha é postulado clássico.', 'O autocontrole é da teoria geral do crime.', 'A anomia estrutural é explicação de Durkheim e Merton.'],
+ 'Seletividade: o sistema pega o mais VULNERÁVEL, o que cabe no ESTEREÓTIPO.'],
+
+['Críticas ao labelling', 'Entre as críticas dirigidas ao labelling approach, destaca-se a de que ele:',
+ 'Dá pouca atenção às causas do desvio primário e superestima o papel da reação social na produção do crime.',
+ ['Reduz demais a importância da reação social, atribuindo o desvio exclusivamente a fatores biológicos.', 'Rejeita a existência de qualquer norma jurídica, defendendo uma sociedade sem leis.', 'Ignora a existência de poder e de seletividade, considerando o sistema penal uma instância neutra.', 'Limita-se ao estudo de crimes econômicos, deixando de lado os crimes violentos.'],
+ ['Os críticos apontam que a teoria não explica por que se pratica o primeiro ato, e que nem todo desvio depende de rótulo, além de dar pouco peso às condições estruturais.', 'O labelling enfatiza a reação social, e não a biologia.', 'A teoria não defende uma sociedade sem leis, e apenas analisa sua aplicação.', 'O labelling denuncia a seletividade, e não vê o sistema como neutro.', 'A teoria não se limita a crimes econômicos.'],
+ 'Crítica ao labelling: SUPERESTIMA o rótulo e ESQUECE o desvio primário.'],
+
+['Cicourel e a justiça juvenil', 'Aaron Cicourel, em The Social Organization of Juvenile Justice, estudou como policiais e funcionários da justiça juvenil decidem quem será formalmente processado. Verificou que as decisões se baseavam, em larga medida, em:',
+ 'Estereótipos e percepções sobre a família, a aparência e o comportamento do jovem, mais do que na gravidade do fato.',
+ ['Critérios exclusivamente objetivos, fixados por lei, que eliminam qualquer discricionariedade.', 'Análises biológicas, realizadas por peritos, sobre a predisposição hereditária dos jovens.', 'Resultados de pesquisas de vitimização, que definiam os bairros com maior risco.', 'Preferência manifestada pela vítima, que escolhia a medida aplicável ao infrator.'],
+ ['O trabalho de Cicourel mostrou como a organização da justiça produz a delinquência oficial por meio de juízos subjetivos e tipificações informais.', 'A pesquisa mostrou margem de discricionariedade, e não só critérios legais.', 'Não havia perícia biológica como critério.', 'O foco não eram pesquisas de vitimização.', 'A decisão não era da vítima, mas dos operadores do sistema.'],
+ 'Cicourel: quem vira delinquente OFICIAL depende do ESTEREÓTIPO dos operadores.'],
+
+['Empreendedores morais', 'Becker usa a expressão empreendedores morais para designar:',
+ 'Indivíduos ou grupos que se mobilizam para criar e fazer cumprir regras que consideram moralmente necessárias, promovendo a criminalização de determinadas condutas.',
+ ['Empresários que praticam crimes econômicos por meio de empresas legalmente constituídas.', 'Agentes policiais que atuam disfarçados para obter provas contra organizações criminosas.', 'Jovens que se organizam em subculturas delinquentes para afirmar sua reputação.', 'Vítimas que se organizam para defender seus próprios interesses em juízo.'],
+ ['Os empreendedores morais atuam como cruzados que lutam por regras, e como aplicadores, que as fazem valer, e sua ação ilustra como o crime é construído.', 'O crime empresarial é tema de Sutherland.', 'A infiltração policial é técnica de investigação.', 'As subculturas são tema de Cohen e de Cloward e Ohlin.', 'Os grupos de vítimas são tema da vitimologia.'],
+ 'Empreendedor moral: quem LUTA para criar a regra e fazê-la valer.'],
+
+['Interacionismo simbólico', 'O labelling approach tem como base teórica o interacionismo simbólico, de George Herbert Mead. Essa base implica que:',
+ 'A identidade do indivíduo se constrói nas interações sociais, nas quais ele internaliza as definições que os outros fazem dele.',
+ ['A identidade do indivíduo é determinada geneticamente, independente das interações sociais.', 'A identidade do indivíduo é definida pelo Estado, que a impõe por meio da lei penal.', 'A identidade do indivíduo é um dado fixo, formado exclusivamente na infância e imutável.', 'A identidade do indivíduo é irrelevante para a compreensão do comportamento desviante.'],
+ ['No interacionismo, o self se forma na interação, e o desviante pode assumir o papel que lhe é atribuído, o que é a chave do rótulo.', 'A genética não explica a identidade no interacionismo.', 'A identidade não é imposta somente pela lei.', 'O interacionismo reconhece mudança identitária ao longo da vida.', 'A identidade é central no labelling.'],
+ 'Mead: o EU se forma no OLHAR do outro.'],
+
+['Questão negativa: labelling', 'Assinale a opção INCORRETA sobre o labelling approach.',
+ 'Sustenta que a conduta desviante é produto de uma predisposição individual, anterior a qualquer processo de definição ou reação social.',
+ ['Considera que o desvio é construído por meio de processos de definição e de seleção.', 'Distingue desvio primário e desvio secundário, este decorrente da reação social.', 'Direciona sua atenção às instâncias de controle e ao modo como elas selecionam pessoas e condutas.', 'Tem entre seus principais autores Becker, Lemert e Goffman.'],
+ ['O labelling rejeita explicações centradas na predisposição individual anterior, e desloca o foco para a reação social. A afirmação descreve o paradigma etiológico.', 'Correta: o desvio é construído por processos de definição.', 'Correta: a distinção entre primário e secundário é de Lemert.', 'Correta: o foco recai sobre as instâncias de controle.', 'Correta: Becker, Lemert e Goffman são referências da corrente.'],
+ 'Predisposição anterior ao rótulo é visão ETIOLÓGICA, não do labelling.', true],
+
+['Labelling e política criminal', 'Uma consequência de política criminal tirada por autores do labelling approach, como Schur, é a defesa da não intervenção radical. Essa proposta sugere que:',
+ 'O sistema penal deve intervir o mínimo possível, em especial junto a jovens e a condutas de menor gravidade, para evitar a rotulação e o desvio secundário.',
+ ['O sistema penal deve ampliar sua atuação, punindo com rigor qualquer infração, para evitar a reincidência.', 'O sistema penal deve ser substituído por tratamento médico compulsório e por tempo indeterminado.', 'O sistema penal deve utilizar exclusivamente a pena de morte, para neutralizar os desviantes.', 'O sistema penal deve classificar precocemente os jovens por traços físicos, para prevenção.'],
+ ['A ideia é que a intervenção estatal pode produzir mais desvio do que evita, e por isso deve ser reduzida, privilegiando alternativas não estigmatizantes.', 'A ampliação da atuação penal é proposta do Lei e Ordem.', 'O tratamento compulsório indeterminado é correcionalista.', 'A pena de morte generalizada não é proposta do interacionismo.', 'A classificação por traços físicos é lombrosiana.'],
+ 'Schur: INTERVIR MENOS para não ROTULAR.'],
+
+['Desvio e poder', 'Para Becker, o poder de impor rótulos não se distribui de modo igual. A tendência é a de que:',
+ 'Grupos mais poderosos consigam fazer valer suas regras e rotular os grupos menos poderosos, de modo que a distinção entre crime e conduta lícita reflete relações de poder.',
+ ['Todos os grupos tenham igual capacidade de impor regras, e a reação social seja uniforme.', 'Apenas as vítimas definam o que é crime, e as autoridades sigam sua orientação.', 'O poder de rotular dependa da inteligência individual e não de posição social.', 'As regras sejam impostas apenas por tribunais, sem relação com os grupos sociais.'],
+ ['A teoria de Becker introduz a dimensão política da definição do desvio, ao mostrar que quem tem mais poder define a norma e os desviantes.', 'A distribuição de poder é desigual, e não uniforme.', 'A definição do crime não pertence às vítimas.', 'A posição social, e não a inteligência, é a variável relevante.', 'Regras também são impostas por grupos de pressão e pelo legislativo.'],
+ 'Rotular é um PODER: quem manda, rotula.'],
+
+['Rótulo e carreira desviante', 'No processo descrito pelo labelling, após a rotulação formal de uma pessoa como delinquente, observa-se frequentemente:',
+ 'A dificuldade de reinserção em empregos e vínculos convencionais, que favorece a aproximação com grupos desviantes e a consolidação de uma carreira criminal.',
+ ['A restauração completa da reputação, que passa a ser maior do que a anterior à rotulação.', 'O desaparecimento imediato do estigma, após o cumprimento integral da pena aplicada.', 'A irrelevância do rótulo para decisões de empregadores e outras instituições.', 'O aumento das oportunidades legítimas, em razão do aprendizado obtido no cárcere.'],
+ ['O rótulo tende a reduzir oportunidades legítimas e a aproximar o indivíduo de grupos que o aceitam, o que consolida a identidade desviante.', 'O estigma raramente se desfaz após a pena.', 'O rótulo costuma ser considerado relevante em decisões de contratação.', 'O cárcere tende a aumentar a exclusão, e não as oportunidades.', 'A reputação tende a ser prejudicada.'],
+ 'Rótulo FECHA portas legítimas e ABRE portas desviantes.'],
+
+['Antecedentes e estigma no Brasil', 'No Brasil, a exigência de certidões negativas ou de antecedentes criminais em seleções de emprego é frequentemente apontada como exemplo do efeito do rótulo. Do ponto de vista criminológico, esse efeito é problemático porque:',
+ 'Tende a perpetuar o estigma do ex-condenado, dificultando sua reinserção e podendo contribuir para a reincidência.',
+ ['Tende a eliminar o estigma do ex-condenado, que passa a ter acesso a oportunidades idênticas às de qualquer cidadão.', 'Garante a ressocialização plena, pois o empregador acompanha o egresso.', 'Impede o labelling, pois o rótulo não influencia a decisão de contratação.', 'Reduz as taxas de reincidência, por aumentar o vínculo do egresso com o mercado de trabalho.'],
+ ['A exclusão laboral é um dos mecanismos pelos quais o rótulo gera desvio secundário e reincidência.', 'O estigma não desaparece com a exigência de certidões.', 'A exigência não garante ressocialização.', 'O rótulo influencia a decisão, como mostram as pesquisas.', 'A exclusão tende a elevar, e não a reduzir, a reincidência.'],
+ 'Certidão de antecedentes: o ESTIGMA persiste e DIFICULTA o emprego.'],
+
+['Interacionismo e instituições de controle', 'Dentro do interacionismo, a atuação das agências de controle, como polícia e Judiciário, é analisada como:',
+ 'Parte do processo de construção social da criminalidade, pois elas definem, selecionam e rotulam pessoas e condutas.',
+ ['Reflexo neutro e passivo dos fatos criminais ocorridos na sociedade, sem influência na definição do crime.', 'Mero cumprimento mecânico da lei, sem qualquer margem de interpretação ou escolha.', 'Resposta exclusivamente técnica a dados estatísticos, sem influência de valores ou preconceitos.', 'Instrumento infalível de identificação de criminosos natos, a partir de traços físicos.'],
+ ['O interacionismo destaca que as agências não apenas reagem ao crime, mas o constroem, ao decidir quem é suspeito e como tratá-lo.', 'As agências não são neutras.', 'Há margem de discricionariedade, e não aplicação mecânica.', 'Valores e preconceitos influenciam as decisões.', 'A identificação de criminosos natos é tese positivista.'],
+ 'As agências de controle NÃO só reagem ao crime: ajudam a CRIÁ-LO.'],
+
+['Estigma: desacreditado e desacreditável', 'Segundo Goffman, a pessoa cujo estigma é imediatamente perceptível, como uma deformidade visível, é denominada desacreditada, e a pessoa cujo estigma é conhecido apenas por ela, mas que pode ser revelado, é denominada:',
+ 'Desacreditável.',
+ ['Desviante secreta.', 'Falsamente acusada.', 'Primária.', 'Neutralizada.'],
+ ['Para Goffman, o desacreditável precisa administrar a informação sobre seu estigma, como um ex-presidiário que oculta seu passado.', 'Desviante secreto é categoria de Becker, e se refere a quem viola regra sem ser rotulado.', 'Falsamente acusado é categoria de Becker.', 'Primário refere-se ao desvio em Lemert.', 'Neutralizada não é categoria de Goffman.'],
+ 'Goffman: DESACREDITADO (visível) x DESACREDITÁVEL (oculto).'],
+
+['Passagem do desvio primário ao secundário', 'No esquema de Lemert, a passagem do desvio primário ao secundário depende, entre outros fatores, de:',
+ 'Uma sequência de reações sociais cada vez mais severas ao comportamento desviante, que redefinem a identidade do indivíduo.',
+ ['Uma sequência de estímulos biológicos cada vez mais intensos, que alteram o funcionamento cerebral.', 'Uma sequência de cálculos racionais cada vez mais precisos, que otimizam os ganhos do crime.', 'Uma sequência de processos de aprendizagem formal, desenvolvidos em instituições educacionais.', 'Uma sequência de políticas públicas de assistência social, que ampliam a proteção do indivíduo.'],
+ ['Lemert descreve um processo interativo: ato, reação, novo ato, reação mais severa, e, em dado ponto, aceitação do papel desviante.', 'A explicação de Lemert não é biológica.', 'O cálculo racional pertence a outro paradigma.', 'A aprendizagem formal não é o elemento central.', 'A assistência social tende a reduzir o risco, e não faz parte do mecanismo descrito.'],
+ 'Lemert: ATO → REAÇÃO → ATO → REAÇÃO mais dura → aceita o papel.'],
+
+];

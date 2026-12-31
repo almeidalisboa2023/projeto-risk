@@ -1,0 +1,148 @@
+// Criminologia crítica, sistema penal, cárcere e marginalidade social (25)
+// [tema, enunciado, gabarito, [4 erradas], [análise gab, 4 análises], bizu, neg?]
+export default [
+['Nova Criminologia', 'Em 1973, Ian Taylor, Paul Walton e Jock Young publicaram The New Criminology, obra que inaugurou a chamada criminologia radical ou crítica. A proposta central dessa obra foi:',
+ 'Construir uma teoria social do desvio que articulasse a análise da economia política, da origem social do ato desviante e da reação social, sob perspectiva marxista.',
+ ['Reafirmar o método lombrosiano e aprimorar as medições antropométricas dos delinquentes.', 'Defender a manutenção do sistema penal como mecanismo neutro e eficaz de defesa social.', 'Limitar a Criminologia ao estudo das técnicas de investigação criminal, sem discussão política.', 'Propor a substituição da pena de prisão por medidas de segurança com prazo indeterminado.'],
+ ['Os autores criticaram tanto a criminologia positivista quanto o interacionismo, por não considerarem as estruturas de poder e a economia política.', 'O método lombrosiano é o alvo da crítica, e não sua base.', 'A obra critica a neutralidade do sistema penal.', 'A obra faz análise política e social, e não se limita à investigação técnica.', 'As medidas de segurança indeterminadas não são proposta do livro.'],
+ 'Taylor, Walton e Young (1973): criminologia RADICAL, com economia política.'],
+
+['Baratta e a criminologia crítica', 'Alessandro Baratta, em Criminologia crítica e crítica do direito penal, propôs uma análise crítica do sistema penal. Segundo o autor, a criminologia crítica desloca o foco do comportamento desviante para:',
+ 'Os mecanismos de produção social do crime, isto é, os processos de criminalização e o papel do sistema penal na reprodução de desigualdades.',
+ ['As características biológicas do delinquente e a herança hereditária do comportamento criminoso.', 'As técnicas de neutralização utilizadas pelos infratores para justificar seus atos.', 'A racionalidade do infrator ao calcular custos e benefícios do crime.', 'A estrutura urbana dos bairros e a desorganização das comunidades.'],
+ ['Baratta incorporou o labelling e o marxismo para mostrar que o crime é bem negativo distribuído desigualmente pela seleção do sistema.', 'A herança biológica é visão positivista.', 'As técnicas de neutralização são de Sykes e Matza.', 'O cálculo de custos e benefícios é da escolha racional.', 'A estrutura urbana é a tradição de Chicago.'],
+ 'Baratta: o crime é CONSTRUÍDO pelo sistema, que seleciona e reproduz DESIGUALDADE.'],
+
+['Mitos do direito penal igualitário', 'Baratta criticou aquilo que chamou de ideologia da defesa social, composta por princípios que supostamente legitimam o sistema penal. Entre eles está o princípio da igualdade, segundo o qual:',
+ 'A lei penal é igual para todos, mas, para a criminologia crítica, a criminalização e a punição dependem de fatores de classe e de poder, de modo que o direito penal é desigual.',
+ ['A lei penal é desigual para todos, e a criminologia crítica concorda que a seletividade é inexistente.', 'A lei penal só se aplica às classes dominantes, e a crítica afirma que a seletividade favorece os pobres.', 'A lei penal é neutra, e a crítica reafirma sua neutralidade ao sustentar que o sistema não discrimina.', 'A lei penal depende da biologia do indivíduo, e a crítica confirma a existência de diferenças biológicas.'],
+ ['Os princípios da defesa social, como legitimidade, bem e mal, culpabilidade, finalidade, igualdade e interesse social, são tidos como mitos, pois a realidade mostra seletividade.', 'A crítica de Baratta afirma a seletividade do sistema.', 'A seletividade do sistema não favorece os pobres, e os atinge em maior medida.', 'A crítica contesta a neutralidade do sistema.', 'A crítica não adota explicação biológica.'],
+ 'Mito da IGUALDADE: a lei diz que vale para todos, mas o sistema SELECIONA.'],
+
+['Princípios da ideologia da defesa social', 'Baratta enumerou princípios que compõem a ideologia da defesa social e que a criminologia crítica contesta. Assinale a opção que os indica corretamente.',
+ 'Princípios da legitimidade, do bem e do mal, da culpabilidade, da finalidade ou da prevenção, da igualdade e do interesse social e do delito natural.',
+ ['Princípios da anomia, da associação diferencial, da subcultura, do controle e da tensão.', 'Princípios da retribuição, da proporcionalidade, da legalidade, da publicidade e da celeridade.', 'Princípios da atipicidade, da ilicitude, da culpabilidade, da punibilidade e da responsabilidade.', 'Princípios da prevenção primária, secundária, terciária, situacional e comunitária.'],
+ ['Esses princípios formam a ideologia da defesa social, vista como mito legitimador do sistema penal.', 'Anomia, associação diferencial, subcultura, controle e tensão são teorias sociológicas do consenso.', 'Retribuição, proporcionalidade, legalidade, publicidade e celeridade são ideias clássicas.', 'Os elementos do crime pertencem à dogmática, e não à crítica da ideologia.', 'Os níveis de prevenção fazem parte da política criminal.'],
+ 'Baratta: LEGITIMIDADE, BEM e MAL, CULPABILIDADE, FINALIDADE, IGUALDADE, INTERESSE social.'],
+
+['Foucault: Vigiar e punir', 'Michel Foucault, em Vigiar e punir (1975), analisou a transformação das formas de punição nas sociedades modernas. A tese central é a de que a prisão:',
+ 'É dispositivo central do poder disciplinar, que molda corpos dóceis e úteis, e produz delinquência como forma de controle de ilegalismos.',
+ ['É instituição neutra, criada exclusivamente para a ressocialização plena e universal dos condenados.', 'É resquício da barbárie do Antigo Regime, e tende a desaparecer espontaneamente com a modernização.', 'É resposta racional e proporcional ao crime, formulada pela Escola Clássica e aceita sem críticas.', 'É instrumento de eliminação física dos criminosos natos, como pretendia a Escola Positiva.'],
+ ['Para Foucault, a prisão não fracassou: seu aparente fracasso em reduzir o crime serve ao controle de ilegalismos e à disciplina social.', 'Foucault não vê neutralidade nem finalidade exclusivamente ressocializadora.', 'A prisão, na análise do autor, é produto da modernidade, e não do Antigo Regime.', 'Foucault critica a racionalidade clássica da pena, ao mostrar seus efeitos disciplinares.', 'A eliminação física não era a função apontada.'],
+ 'Foucault: prisão = DISCIPLINA e produção do delinquente útil.'],
+
+['Panóptico em Foucault', 'Foucault retoma o Panóptico, de Bentham, como modelo do poder disciplinar. Nessa leitura, o essencial do Panóptico é:',
+ 'A visibilidade assimétrica, em que o vigiado nunca sabe se está sendo observado, o que o leva a internalizar a vigilância e a se autodisciplinar.',
+ ['A ausência total de vigilância, que permite aos presos a livre organização de sua vida interna.', 'A tortura pública, que visa dissuadir a população pela exibição do sofrimento do condenado.', 'A eliminação da prisão, pela substituição por comunidades de reparação.', 'A classificação biológica dos presos, para determinação de seu grau de periculosidade.'],
+ ['A vigilância difusa e permanente produz obediência, estendendo a lógica prisional a escolas, fábricas e hospitais.', 'O Panóptico se baseia em vigilância, e não em sua ausência.', 'O suplício público é forma de punição do Antigo Regime, que Foucault contrasta com o poder disciplinar.', 'O modelo reforça o encarceramento, e não o elimina.', 'A classificação biológica não é o núcleo do Panóptico.'],
+ 'Panóptico: ver sem ser visto → o preso vira seu PRÓPRIO vigia.'],
+
+['Melossi e Pavarini', 'Dario Melossi e Massimo Pavarini, em Cárcere e fábrica (1977), analisaram a origem do sistema penitenciário. Segundo os autores, a prisão moderna:',
+ 'Surge como instituição de disciplina da força de trabalho, funcionando em paralelo com a lógica da fábrica no capitalismo.',
+ ['Surge como instituição voltada exclusivamente à cura de doenças mentais dos delinquentes.', 'Surge como espaço de reparação do dano à vítima, com participação ativa da comunidade.', 'Surge como instrumento de aplicação da pena de morte, pelo isolamento dos condenados.', 'Surge como resposta à teoria do criminoso nato, por segregação de tipos antropológicos.'],
+ ['Os autores ligaram a origem do cárcere à necessidade de formar trabalhadores disciplinados para a indústria nascente.', 'O tratamento de doenças mentais é função manicomial.', 'A reparação comunitária é tema da justiça restaurativa.', 'A prisão moderna não se destina à pena de morte.', 'A teoria do criminoso nato é posterior à origem do cárcere.'],
+ 'Melossi e Pavarini: CÁRCERE e FÁBRICA, disciplina para o trabalho.'],
+
+['Wacquant: prisões da miséria', 'Loïc Wacquant, em As prisões da miséria, sustenta que a expansão do aparato penal em países como os Estados Unidos não se explica pelo aumento da criminalidade, mas por:',
+ 'Uma política de gestão da miséria e da insegurança social, que substitui o Estado social pelo Estado penal.',
+ ['Uma política de generalização da justiça restaurativa, que reduz a necessidade do encarceramento.', 'Uma política de combate à corrupção das elites, que passou a ser prioritária para as polícias.', 'Uma política de fortalecimento do Estado social, que ampliou a proteção a populações marginalizadas.', 'Uma política de abolição das prisões, que promoveu o fechamento das unidades penais.'],
+ ['Para Wacquant, o encarceramento em massa trata os efeitos da precarização do trabalho e da assistência, ao criminalizar populações pobres.', 'A justiça restaurativa não explica a expansão do cárcere.', 'O foco do Estado penal recai sobre os pobres, e não sobre as elites.', 'O Estado social foi reduzido, e não fortalecido.', 'As prisões se expandiram, e não foram abolidas.'],
+ 'Wacquant: ESTADO SOCIAL encolhe, ESTADO PENAL cresce e pune os POBRES.'],
+
+['Zaffaroni e a deslegitimação', 'Eugenio Raúl Zaffaroni, em Em busca das penas perdidas, sustentou que o sistema penal latino-americano apresenta uma crise de legitimidade. Para o autor, essa crise decorre da distância entre:',
+ 'O discurso jurídico-penal, que promete proteger bens jurídicos com igualdade e legalidade, e a operatividade real do sistema, seletiva e violenta.',
+ ['O discurso científico positivista, que promete identificar criminosos natos, e a prática dos laboratórios.', 'O discurso dos meios de comunicação, que promete informar, e a prática das empresas jornalísticas.', 'O discurso econômico do mercado, que promete prosperidade, e a prática da distribuição de renda.', 'O discurso da dogmática processual, que promete duração razoável, e a prática das audiências.'],
+ ['Zaffaroni denuncia que o sistema pune pessoas selecionadas, e que o discurso de legalidade e proteção não corresponde à realidade, o que o deslegitima.', 'A identificação de criminosos natos é tema positivista.', 'O discurso midiático não é o foco central do autor.', 'O discurso econômico é outro objeto.', 'O foco de Zaffaroni é o sistema penal como um todo, e não apenas a duração do processo.'],
+ 'Zaffaroni: o que a lei PROMETE x o que o sistema FAZ.'],
+
+['Sistema penal subterrâneo', 'Zaffaroni utilizou a expressão sistema penal subterrâneo para designar:',
+ 'O conjunto de práticas punitivas ilegais exercidas à margem da lei pelas agências do sistema, como execuções sem processo, violência policial e torturas.',
+ ['O conjunto de penas alternativas aplicadas oficialmente aos crimes de menor potencial ofensivo.', 'A rede subterrânea de túneis utilizada por organizações criminosas para fugas de unidades prisionais.', 'O conjunto de garantias previstas na Constituição que limitam o poder punitivo.', 'O sistema de justiça restaurativa que opera em comunidades tradicionais.'],
+ ['O sistema penal subterrâneo é o poder punitivo exercido de forma paralela e ilegal, em contraste com o sistema formal.', 'As penas alternativas fazem parte do sistema formal.', 'A expressão é sociológica, e não literal.', 'As garantias constitucionais pertencem ao sistema formal.', 'A justiça restaurativa é outro conceito.'],
+ 'Subterrâneo = poder punitivo FORA da lei (execuções, tortura).'],
+
+['Abolicionismo', 'Louk Hulsman, em Penas perdidas, defendeu a abolição do sistema penal. Entre os argumentos do abolicionismo está o de que:',
+ 'O sistema penal produz sofrimento desnecessário, é seletivo e inadequado para resolver conflitos, que devem ser tratados por mecanismos informais e comunitários.',
+ ['O sistema penal é eficaz e proporcional, e deve ser ampliado para abranger novas condutas.', 'O sistema penal é ideal para solucionar conflitos interpessoais, pois ouve plenamente a vítima.', 'O sistema penal precisa ser fortalecido com penas mais severas, para dissuadir infratores.', 'O sistema penal deve ser substituído por tratamento médico obrigatório e de duração indeterminada.'],
+ ['Os abolicionistas veem o sistema penal como problema social, que cria sofrimento e não resolve conflitos, devendo ser substituído por formas mais flexíveis de solução.', 'O abolicionismo não defende a ampliação do sistema.', 'A vítima costuma ser alijada do sistema, na crítica abolicionista.', 'O recrudescimento penal é tese oposta.', 'O tratamento compulsório é proposta correcionalista.'],
+ 'Abolicionismo: o sistema penal é o PROBLEMA, não a solução.'],
+
+['Christie: conflitos como propriedade', 'Nils Christie, em Conflicts as Property (1977), sustentou que o Estado, ao assumir a resolução dos conflitos penais, os teria “roubado” das partes. A proposta decorrente é:',
+ 'Devolver os conflitos aos diretamente envolvidos, com participação ativa da vítima, do ofensor e da comunidade, em vez de entregá-los a profissionais do direito.',
+ ['Ampliar a atuação de profissionais do direito e reduzir a participação da vítima e da comunidade.', 'Transferir os conflitos a peritos médicos, que decidirão o tratamento compulsório do ofensor.', 'Eliminar qualquer forma de resolução, deixando que os conflitos se resolvam pela força.', 'Concentrar todos os conflitos em tribunais especializados, com juízes de carreira.'],
+ ['Christie criticou a profissionalização do conflito e defendeu espaços de participação, inspirando a justiça restaurativa.', 'A tese reduz o monopólio profissional, e não o amplia.', 'A tese não propõe entregar os conflitos a peritos médicos.', 'A tese não propõe a vingança privada.', 'Os tribunais especializados reforçam a profissionalização criticada.'],
+ 'Christie: o conflito é das PARTES, não do Estado.'],
+
+['Minimalismo penal', 'O minimalismo penal, defendido por autores como Luigi Ferrajoli e, em certa medida, Baratta, propõe:',
+ 'Reduzir o direito penal ao estritamente necessário, preservando-o como instrumento de proteção de bens essenciais e limite ao arbítrio, em um modelo de garantias.',
+ ['Abolir todo o sistema penal, sem a manutenção de qualquer forma de intervenção punitiva.', 'Ampliar o direito penal ao máximo, criminalizando todas as condutas socialmente reprováveis.', 'Substituir o direito penal por um sistema de tratamento clínico individualizado.', 'Utilizar o direito penal como principal instrumento de política social e econômica.'],
+ ['O minimalismo reconhece a necessidade de um direito penal mínimo, com garantias, em contraste com o abolicionismo, que busca extingui-lo.', 'A abolição total é do abolicionismo.', 'A máxima intervenção é característica do Lei e Ordem.', 'O tratamento clínico é correcionalista.', 'O direito penal como instrumento principal de política social é o oposto do minimalismo.'],
+ 'Minimalismo = direito penal MÍNIMO e GARANTISTA. Abolicionismo = nenhum.'],
+
+['Garantismo de Ferrajoli', 'Em Direito e razão, Luigi Ferrajoli sistematizou o modelo garantista de direito penal, no qual o poder punitivo é limitado por um conjunto de princípios. Entre eles está o princípio:',
+ 'Nulla poena sine crimine, nullum crimen sine lege e nulla culpa sine iudicio, entre outros, que condicionam a pena à lei, ao fato e ao devido processo.',
+ ['Da periculosidade social, que permite punir antes de qualquer fato, com base na personalidade do agente.', 'Da pena indeterminada, que permite manter o preso até que se comprove sua regeneração.', 'Do direito penal do autor, que justifica punir pela identidade, e não pelo ato.', 'Da defesa social absoluta, que autoriza a eliminação dos criminosos incorrigíveis.'],
+ ['O garantismo estabelece limites ao poder punitivo, com base em legalidade, materialidade, lesividade, culpabilidade e jurisdicionalidade.', 'A periculosidade como critério de punição prévia é incompatível com o garantismo.', 'A pena indeterminada viola a legalidade.', 'O direito penal do autor é rechaçado pelo modelo.', 'A defesa social absoluta é incompatível com a limitação do poder punitivo.'],
+ 'Garantismo: SEM lei, SEM fato, SEM processo, NÃO há pena.'],
+
+['Estado de coisas inconstitucional', 'No julgamento da ADPF 347, o Supremo Tribunal Federal reconheceu o chamado estado de coisas inconstitucional do sistema carcerário brasileiro. Do ponto de vista criminológico, essa decisão dialoga com a crítica de que:',
+ 'As condições reais do cárcere, marcadas por superlotação e violações de direitos, contradizem o discurso oficial de ressocialização e produzem efeitos criminógenos.',
+ ['O sistema carcerário brasileiro cumpre integralmente as finalidades de ressocialização previstas na Lei de Execução Penal.', 'A superlotação carcerária é inexistente, e as críticas decorrem de estatísticas manipuladas.', 'As unidades prisionais brasileiras são modelo mundial de proteção dos direitos dos presos.', 'A prisão é a única forma legítima de resposta penal, e não deve ser criticada pelos tribunais.'],
+ ['O reconhecimento do estado de coisas inconstitucional afirma a violação massiva e sistemática de direitos fundamentais dos presos, alinhando-se à crítica criminológica da prisão.', 'A decisão afirma justamente o descumprimento das finalidades legais.', 'A superlotação foi um dos pontos centrais da ação.', 'A decisão reconhece falhas estruturais, e não modelo exemplar.', 'A tese de que a prisão não deve ser criticada contraria a decisão.'],
+ 'ADPF 347: cárcere brasileiro em violação MASSIVA de direitos.'],
+
+['Seletividade racial', 'Estudos criminológicos críticos sobre o sistema de justiça brasileiro apontam que a população prisional é desproporcionalmente composta por pessoas negras e pobres. Essa constatação é explicada, em grande parte, por:',
+ 'Processos de seletividade e de estereotipação nas práticas policiais e judiciais, que direcionam a criminalização para grupos vulneráveis.',
+ ['Predisposição biológica de determinados grupos étnicos à prática de crimes violentos.', 'Maior prevalência de personalidade antissocial em grupos de menor renda.', 'Maior aprendizado das técnicas criminosas em famílias numerosas.', 'Ausência completa de qualquer forma de controle formal nas áreas urbanas centrais.'],
+ ['A criminologia crítica relaciona a composição carcerária à seletividade do poder punitivo, que age sobre estereótipos de raça e classe.', 'A explicação biológica é refutada e racista.', 'Não há comprovação científica de relação linear entre renda e personalidade antissocial.', 'A explicação por aprendizado em famílias numerosas é simplista.', 'O controle formal está presente e distribuído de modo desigual.'],
+ 'Cadeia cheia de pobres e negros = SELETIVIDADE, não biologia.'],
+
+['Criminalização da pobreza', 'Autores críticos afirmam que o sistema penal tende a criminalizar a pobreza, por meio da tipificação de condutas ligadas à sobrevivência e da vigilância de espaços públicos frequentados por camadas pobres. Esse processo ilustra:',
+ 'A função de controle de populações marginalizadas, que o sistema exerce com prioridade sobre a repressão de crimes econômicos de elites.',
+ ['A função exclusiva de proteção dos mais pobres, que são os principais beneficiários do sistema penal.', 'A função de repressão equânime a todas as classes, sem distinção de poder ou riqueza.', 'A função de reeducação dos infratores, que se concentra em crimes de colarinho branco.', 'A função de prevenção primária, que dispensa o uso de qualquer aparato repressivo.'],
+ ['A crítica mostra a concentração do poder punitivo sobre condutas de rua e pequenos delitos, deixando pouco atingidos os crimes de poderosos.', 'A seletividade penal atinge desproporcionalmente os mais pobres.', 'A equidade não é a realidade apontada pelos estudos.', 'O sistema atua pouco sobre o colarinho branco, e não o contrário.', 'Prevenção primária é medida social, e não repressiva.'],
+ 'Sistema penal VIGIA a pobreza e poupa o COLARINHO BRANCO.'],
+
+['Cifra dourada e impunidade', 'Segundo a criminologia crítica, os crimes de colarinho branco e outros delitos de poderosos apresentam baixa taxa de persecução e punição. Isso se explica, em parte, pelo fato de:',
+ 'Os autores terem maior capacidade de influenciar a elaboração das leis, de dispor de defesa técnica qualificada e de não corresponderem ao estereótipo do criminoso.',
+ ['Os autores serem sempre inimputáveis e, portanto, isentos de qualquer responsabilidade penal.', 'Os crimes econômicos serem impossíveis de ocorrer em estruturas empresariais legalizadas.', 'As leis penais proibirem a investigação de pessoas com elevado nível de escolaridade.', 'As vítimas desses crimes terem sempre capacidade de resolver os conflitos sem o Estado.'],
+ ['A seletividade e a menor visibilidade social dos crimes de elites, além de recursos de defesa, reduzem sua apuração e punição.', 'Não há inimputabilidade genérica dos autores de crimes econômicos.', 'Crimes econômicos ocorrem em estruturas legais.', 'Não há vedação de investigar pessoas por escolaridade.', 'Muitas vezes as vítimas são difusas, e não conseguem resolver o conflito sozinhas.'],
+ 'Poderoso: MAIS defesa, MENOS estereótipo, MENOS punição.'],
+
+['Garland e a cultura do controle', 'David Garland, em A cultura do controle (2001), descreveu mudanças no campo do controle do crime em sociedades como a americana e a britânica, a partir do final do século XX. Segundo o autor, houve:',
+ 'O declínio do ideal correcional de reabilitação e a ascensão de políticas punitivas e expressivas, de gestão de riscos e de proteção do público.',
+ ['O avanço do ideal correcional, com ênfase na reabilitação universal e no tratamento individualizado.', 'O fim das políticas de segurança, que foram substituídas por programas de assistência social.', 'O abandono da prisão, que foi substituída por comunidades terapêuticas de base religiosa.', 'A adoção universal da justiça restaurativa, com a extinção da pena privativa de liberdade.'],
+ ['Garland observou o enfraquecimento do ideal de reabilitação e a ênfase em punitivismo, vitimização e gestão de risco.', 'O autor registra o declínio, e não o avanço, do ideal correcional.', 'Não houve fim das políticas de segurança.', 'A prisão não foi abandonada.', 'A justiça restaurativa não foi universalizada.'],
+ 'Garland: sai a REABILITAÇÃO, entram PUNITIVISMO e GESTÃO DE RISCO.'],
+
+['Populismo penal', 'A expressão populismo penal, usada pela criminologia contemporânea, designa:',
+ 'A prática de adotar políticas penais mais severas por motivação eleitoral e em resposta a demandas emocionais da opinião pública, sem respaldo em evidências.',
+ ['A prática de submeter todas as leis penais a plebiscito, para garantir legitimidade democrática plena.', 'A política de redução das penas, para atender às demandas dos presos por melhores condições.', 'A política de adoção de penas comunitárias, com base em evidências científicas sobre sua eficácia.', 'A teoria que afirma que o povo é incapaz de compreender o sistema penal e deve ser afastado de debates.'],
+ ['No populismo penal, a política criminal é guiada pela pressão popular e por interesses eleitorais, com recrudescimento de penas.', 'A expressão não se refere a plebiscitos.', 'O populismo penal tende ao endurecimento, e não à redução.', 'Políticas baseadas em evidência são o oposto do populismo penal.', 'O conceito não é uma teoria de exclusão popular.'],
+ 'Populismo penal: PENA MAIS DURA para ganhar VOTO.'],
+
+['Encarceramento em massa', 'A expressão encarceramento em massa refere-se ao crescimento acentuado da população carcerária em determinados países. Do ponto de vista crítico, esse fenômeno:',
+ 'Está associado, em grande medida, a políticas punitivas e à seletividade, e não a aumentos proporcionais da criminalidade.',
+ ['Decorre exclusivamente do aumento proporcional dos crimes violentos, sem influência de políticas de segurança.', 'Representa a solução definitiva para a violência, que tende a desaparecer onde mais se prende.', 'Reflete a priorização de medidas alternativas à prisão, que reduzem o número de presos.', 'Mostra que a pena de prisão tem efeito exclusivamente ressocializador sobre os condenados.'],
+ ['O crescimento do número de presos, em muitos contextos, vincula-se a mudanças legislativas e práticas, como a guerra às drogas, e atinge sobretudo grupos vulneráveis.', 'A relação com o crime não é linear.', 'A pesquisa não comprova que mais prisões eliminam a violência.', 'As alternativas penais reduzem, e não ampliam, o encarceramento.', 'A prisão pode ter efeito criminógeno.'],
+ 'Mais presos NÃO é igual a mais segurança. Política + seletividade.'],
+
+['Guerra às drogas e seletividade', 'Críticos da política de drogas apontam que a legislação, ao distinguir uso e tráfico sem critérios objetivos de quantidade, permite maior arbítrio na classificação e contribui para o encarceramento de determinados grupos. Do ponto de vista da criminologia crítica, esse mecanismo é exemplo de:',
+ 'Seletividade na criminalização secundária, pois a definição da conduta como uso ou tráfico depende, na prática, da avaliação dos agentes do sistema.',
+ ['Prevenção situacional, pois reduz as oportunidades de comércio ilícito em áreas urbanas.', 'Eficácia coletiva, pois fortalece a vigilância informal em comunidades vulneráveis.', 'Neutralização da culpa, pois afasta o sentimento de reprovação do infrator.', 'Prevenção terciária, pois busca evitar a reincidência dos egressos do sistema.'],
+ ['A discricionariedade na tipificação concreta tende a se apoiar em estereótipos de classe, cor e local, e recai de modo desigual.', 'A prevenção situacional modifica o ambiente, e não explica a classificação.', 'A eficácia coletiva trata de coesão comunitária.', 'A neutralização é racionalização pelo infrator.', 'A prevenção terciária atua sobre o condenado, após a pena.'],
+ 'Uso ou tráfico? Quem DECIDE é o agente: seletividade SECUNDÁRIA.'],
+
+['Questão negativa: criminologia crítica', 'Assinale a opção INCORRETA a respeito da criminologia crítica.',
+ 'Defende que o crime é uma qualidade ontológica de certas condutas, e que o sistema penal apenas reage a ele de modo neutro e igualitário.',
+ ['Aponta a seletividade do sistema penal, que atinge sobretudo pessoas de baixo status.', 'Critica a ideologia da defesa social e os mitos que legitimam o direito penal.', 'Tem entre seus autores Baratta, Taylor, Walton e Young.', 'Analisa a prisão como instituição ligada a mecanismos de poder e disciplina.'],
+ ['A criminologia crítica rejeita a naturalização do crime e a neutralidade do sistema. A afirmação descreve a visão tradicional.', 'Correta: a seletividade é um dos eixos centrais.', 'Correta: a crítica da defesa social é central.', 'Correta: Baratta e a Nova Criminologia de Taylor, Walton e Young são marcos.', 'Correta: a análise do cárcere é recorrente (Foucault, Melossi e Pavarini).'],
+ 'Crítica NÃO aceita sistema neutro nem crime natural.', true],
+
+['Marginalidade e estigma territorial', 'Wacquant utiliza a noção de estigma territorial para descrever o efeito de morar em bairros degradados, que passam a ser vistos como lugares perigosos. Em termos de controle penal, esse estigma:',
+ 'Favorece a vigilância e a abordagem policial intensificadas sobre os moradores, independentemente de comportamento individual, aprofundando a marginalização.',
+ ['Reduz a vigilância sobre os moradores, que passam a ter menor probabilidade de contato com a polícia.', 'Facilita o acesso dos moradores a emprego e crédito, por serem considerados de baixo risco.', 'Atrai investimentos públicos massivos, que eliminam a desigualdade urbana.', 'Elimina a seletividade policial, pois todos os bairros passam a ser tratados de modo uniforme.'],
+ ['O estigma associa território e perigo, o que legitima práticas ostensivas e discriminatórias, reforçando a exclusão.', 'O estigma tende a aumentar, e não a reduzir, o contato com a polícia.', 'O estigma dificulta o acesso a emprego e crédito.', 'O estigma não atrai automaticamente investimento público.', 'O estigma amplia a seletividade.'],
+ 'Bairro estigmatizado: mais POLÍCIA, menos OPORTUNIDADE.'],
+
+];

@@ -1,0 +1,136 @@
+// Criminologia, policiamento e segurança pública no século XXI: teoria (22)
+// [tema, enunciado, gabarito, [4 erradas], [análise gab, 4 análises], bizu, neg?]
+export default [
+['Policiamento comunitário', 'Um município adota patrulhamento a pé em bairros fixos, com reuniões periódicas entre policiais e moradores para definir prioridades locais de segurança. O modelo adotado é o do policiamento:',
+ 'Comunitário, que se baseia na parceria entre polícia e comunidade e na coprodução da segurança, com descentralização e proximidade.',
+ ['Reativo tradicional, que se baseia na resposta rápida a chamados de emergência e na centralização do comando.', 'Preditivo, que se baseia exclusivamente em algoritmos para antecipar crimes e dispensa a participação da comunidade.', 'Militarizado de ocupação, que se baseia no confronto armado com grupos criminosos e na retomada territorial.', 'Burocrático de gabinete, que se baseia na produção de relatórios e dispensa o patrulhamento nas ruas.'],
+ ['O policiamento comunitário aproxima a polícia da população, valoriza a confiança e envolve moradores na definição de prioridades.', 'O modelo reativo privilegia resposta a chamados, o que não corresponde ao caso.', 'O preditivo usa dados, mas não é o descrito.', 'A ocupação territorial é outra estratégia.', 'O patrulhamento é essencial no caso descrito.'],
+ 'Comunitário: PARCERIA com a comunidade e PROXIMIDADE.'],
+
+['Policiamento orientado a problemas', 'Herman Goldstein propôs que a polícia identificasse as causas de problemas recorrentes, e não apenas respondesse a incidentes isolados. Esse modelo é conhecido como policiamento:',
+ 'Orientado a problemas, que analisa padrões de ocorrências para identificar e tratar as causas subjacentes.',
+ ['Orientado por incidentes, que atua exclusivamente após o acionamento da polícia por cidadãos.', 'Orientado por metas de prisão, que mede o desempenho pelo número de detidos por turno.', 'Orientado por intuição, que dispensa dados e se apoia na experiência individual do policial.', 'Orientado por reputação, que prioriza a imagem pública da instituição em detrimento dos resultados.'],
+ ['O modelo é associado ao método SARA: varredura, análise, resposta e avaliação.', 'A atuação por incidentes é a que Goldstein critica.', 'O número de prisões não é o foco central do modelo.', 'O modelo exige análise de dados.', 'A reputação não define o modelo.'],
+ 'Goldstein: tratar a CAUSA dos problemas. SARA.'],
+
+['SARA', 'No policiamento orientado a problemas, o método SARA é composto pelas etapas de:',
+ 'Varredura, análise, resposta e avaliação.',
+ ['Suspeita, abordagem, revista e apreensão.', 'Segurança, alerta, repressão e arquivamento.', 'Sistematização, autuação, remessa e acompanhamento.', 'Seleção, alvo, resposta e arquivamento.'],
+ ['Em inglês, scanning, analysis, response e assessment.', 'Suspeita, abordagem, revista e apreensão descrevem a rotina de abordagem, e não o método.', 'Segurança, alerta, repressão e arquivamento não compõem o método.', 'Sistematização e remessa são de rotina cartorária.', 'O método não prevê arquivamento como etapa.'],
+ 'SARA: Varredura, Análise, Resposta, Avaliação.'],
+
+['Hot spots', 'Lawrence Sherman e colegas identificaram que boa parte dos crimes se concentra em pequenas áreas, os chamados pontos quentes. A implicação para o policiamento é a de que:',
+ 'A presença policial focalizada nessas áreas tende a reduzir crimes de forma mais eficiente do que a distribuição uniforme de patrulhas.',
+ ['A presença policial deve ser distribuída uniformemente, pois a concentração do crime é aleatória e irrelevante.', 'A presença policial nesses locais causa necessariamente deslocamento total do crime para outras áreas, sem benefício líquido.', 'A presença policial deve ser retirada desses pontos, pois a vigilância aumenta a ocorrência de crimes.', 'A presença policial deve ser concentrada apenas em áreas ricas, que geram maior número de registros.'],
+ ['Estudos como o de Minneapolis mostraram que a concentração temporal e espacial permite ações focalizadas e de maior impacto.', 'A concentração não é aleatória.', 'Estudos mostram que o deslocamento é parcial, e em muitos casos há difusão de benefícios.', 'A vigilância não aumenta o crime.', 'Os pontos quentes não se limitam a áreas ricas.'],
+ 'Poucos LUGARES concentram muitos CRIMES: focalizar.'],
+
+['CompStat', 'O sistema CompStat, adotado pela polícia de Nova York na década de 1990, caracteriza-se por:',
+ 'Uso de estatísticas criminais georreferenciadas e reuniões periódicas de gestão, nas quais comandantes respondem por resultados e estratégias.',
+ ['Uso exclusivo de informantes e de agentes infiltrados para a produção de provas.', 'Substituição dos órgãos de controle por conselhos formados por moradores sorteados.', 'Extinção das metas de desempenho, com avaliação baseada apenas em depoimentos de policiais.', 'Proibição do uso de mapas e de dados na tomada de decisão operacional.'],
+ ['O modelo combina informação precisa, tática rápida, mobilização efetiva e avaliação, com cobrança de resultados.', 'O CompStat não se baseia em infiltrados.', 'O modelo não substitui o controle por conselhos sorteados.', 'O modelo se baseia em metas, e não em sua extinção.', 'Os mapas são centrais ao modelo.'],
+ 'CompStat: DADOS + reunião de GESTÃO + cobrança de RESULTADOS.'],
+
+['Janelas quebradas', 'Wilson e Kelling, em 1982, propuseram a teoria das janelas quebradas. Segundo ela:',
+ 'Sinais de desordem não tratados, como vidros quebrados, indicam ausência de controle e podem estimular a ocorrência de delitos mais graves.',
+ ['O crime é causado por traços biológicos hereditários, que se manifestam desde a infância.', 'O crime decorre exclusivamente da pobreza, sendo a desordem irrelevante.', 'O crime só pode ser reduzido por meio do aumento das penas, e não pelo manejo do espaço.', 'O crime é evitado quando a polícia deixa de atuar sobre pequenas infrações.'],
+ ['A teoria associa a manutenção da ordem à prevenção, e inspirou estratégias de policiamento de desordem.', 'A explicação biológica é lombrosiana.', 'A teoria não afirma que a pobreza seja irrelevante, mas enfatiza a desordem.', 'A teoria foca o manejo do espaço e da ordem.', 'A teoria sugere atuar sobre pequenas infrações, e não abster-se.'],
+ 'Janelas quebradas: DESORDEM não tratada atrai CRIME maior.'],
+
+['Tolerância zero', 'A política de tolerância zero, associada a Nova York nos anos 1990, tem críticas apontadas por pesquisadores. Entre elas está a de que:',
+ 'A estratégia pode gerar abordagens abusivas e desproporcionais contra populações vulneráveis, com custos para a legitimidade policial.',
+ ['A estratégia nunca foi aplicada em nenhuma cidade, tendo sido apenas proposta teoricamente.', 'A estratégia elimina totalmente a criminalidade, o que torna desnecessárias outras políticas.', 'A estratégia proíbe a atuação policial em infrações de pequena gravidade.', 'A estratégia substitui a polícia por patrulhas formadas por voluntários sem treinamento.'],
+ ['Críticos como Harcourt e Wacquant apontam seletividade e efeitos adversos, além de contestarem a atribuição exclusiva da queda do crime à política.', 'A estratégia foi aplicada em Nova York.', 'Não há eliminação total da criminalidade.', 'A tolerância zero justamente prioriza pequenas infrações.', 'O modelo não propõe voluntários sem treinamento.'],
+ 'Tolerância zero: críticas = SELETIVIDADE e abuso.'],
+
+['Prevenção situacional e CPTED', 'O CPTED, sigla para prevenção do crime por meio do desenho ambiental, propõe, entre outras estratégias:',
+ 'Melhorar a iluminação, aumentar a vigilância natural e definir claramente os espaços públicos e privados.',
+ ['Isolar as áreas urbanas por muros altos e restringir toda circulação de pedestres.', 'Eliminar espaços de convivência, para impedir qualquer encontro entre moradores.', 'Reduzir a iluminação pública, para economizar recursos destinados à segurança.', 'Concentrar os usuários de drogas em um único espaço, sem vigilância ou apoio.'],
+ ['O CPTED, de Jeffery e Newman, trabalha o ambiente para reduzir oportunidades e fortalecer o controle informal.', 'O isolamento pode reduzir a vigilância natural.', 'Espaços de convivência fortalecem o controle informal.', 'Reduzir a iluminação enfraquece a vigilância.', 'A concentração sem apoio não integra o CPTED.'],
+ 'CPTED: LUZ, VISIBILIDADE e espaço bem DEFINIDO.'],
+
+['Policiamento preditivo', 'O policiamento preditivo utiliza dados históricos e algoritmos para estimar onde e quando crimes tendem a ocorrer. Uma crítica recorrente a essas ferramentas é a de que:',
+ 'Os dados de entrada podem refletir vieses das práticas policiais anteriores, o que pode retroalimentar a vigilância sobre os mesmos bairros e grupos.',
+ ['Os algoritmos são sempre neutros e eliminam qualquer viés humano, por não dependerem de dados.', 'Os resultados dispensam qualquer supervisão humana ou controle externo.', 'As ferramentas substituem integralmente a investigação criminal e o processo penal.', 'As ferramentas são proibidas em qualquer país por violarem tratados internacionais de modo expresso.'],
+ ['Se os registros refletem mais policiamento em certas áreas, o algoritmo tende a indicar novamente essas áreas, o que gera ciclo de retroalimentação.', 'Os algoritmos dependem de dados, e podem reproduzir vieses.', 'A supervisão e a auditoria são recomendadas.', 'As ferramentas não substituem investigação e processo.', 'Não há proibição universal expressa.'],
+ 'Preditivo: dado VICIADO gera predição VICIADA.'],
+
+['Câmeras corporais', 'As câmeras corporais de agentes de segurança têm sido adotadas por diversas polícias. Entre os efeitos esperados e discutidos estão:',
+ 'A ampliação da transparência e do controle da atuação policial, a produção de prova e a possível redução do uso da força, dependendo do protocolo de acionamento.',
+ ['A eliminação definitiva de qualquer abuso policial, independentemente de treinamento e controle.', 'A violação absoluta da privacidade, que as torna ilícitas em qualquer hipótese.', 'A substituição das corregedorias e do controle externo, que se tornam desnecessárias.', 'A inutilidade total dos registros, que não podem ser usados como prova em processos.'],
+ ['A literatura aponta resultados variados, que dependem da política de gravação, da fiscalização e do acesso às imagens.', 'Não há eliminação definitiva de abusos.', 'A privacidade exige regras, mas não torna ilícito o uso.', 'Os registros complementam, e não substituem o controle.', 'As imagens podem ser usadas como prova.'],
+ 'Câmera corporal: TRANSPARÊNCIA, mas depende do PROTOCOLO.'],
+
+['Reconhecimento facial', 'O uso de reconhecimento facial por órgãos de segurança pública suscita debates. Uma preocupação apontada por pesquisadores e organizações é:',
+ 'A maior taxa de erros em determinados grupos, como pessoas negras e mulheres, o que pode causar identificações equivocadas e prisões injustas.',
+ ['A impossibilidade técnica de qualquer erro, o que dispensa a conferência humana.', 'A inexistência de qualquer risco à privacidade, por tratar-se de dados públicos.', 'A inaplicabilidade do tema à segurança pública, restrito ao comércio eletrônico.', 'A exigência legal de consentimento de todos os transeuntes, em qualquer espaço público.'],
+ ['Estudos, como o do NIST, mostraram diferenças de acurácia entre grupos demográficos, o que aumenta o risco de erro.', 'Há possibilidade de erro, o que exige conferência.', 'O tratamento de dados biométricos exige cautela quanto à privacidade.', 'A tecnologia é usada na segurança pública.', 'Não há exigência de consentimento universal em todas as hipóteses.'],
+ 'Reconhecimento facial: RISCO de erro e VIÉS.'],
+
+['Art. 144 da CF', 'O art. 144 da Constituição Federal estabelece que a segurança pública é dever do Estado, direito e responsabilidade de todos. Esse dispositivo:',
+ 'Elenca os órgãos que exercem a segurança pública para a preservação da ordem pública e da incolumidade das pessoas e do patrimônio.',
+ ['Veda a atuação de qualquer órgão estadual ou municipal na segurança pública.', 'Atribui a segurança pública exclusivamente à iniciativa privada, com o Estado apenas regulando.', 'Extingue as polícias civis e militares, substituídas por uma única força nacional.', 'Dispensa os órgãos de controle externo, por considerar a polícia infensa a qualquer fiscalização.'],
+ ['O art. 144 enumera polícia federal, rodoviária federal, ferroviária federal, polícias civis, militares e bombeiros, polícias penais, e prevê guardas municipais no § 8º.', 'Há atuação estadual e municipal.', 'A segurança pública é dever do Estado.', 'As polícias civis e militares subsistem.', 'O controle externo existe, como o do Ministério Público.'],
+ 'CF, art. 144: segurança é dever do ESTADO e responsabilidade de TODOS.'],
+
+['Guardas municipais', 'O art. 144, § 8º, da Constituição Federal e a Lei 13.022/2014 tratam das guardas municipais. Segundo o Estatuto Geral, as guardas municipais:',
+ 'São instituições de caráter civil, uniformizadas e armadas conforme previsto em lei, destinadas à proteção municipal preventiva.',
+ ['São forças militares estaduais, subordinadas aos governos dos estados.', 'São órgãos de polícia judiciária, com atribuição para investigar crimes comuns.', 'São forças federais, com atribuição para o patrulhamento de rodovias.', 'São órgãos privados de segurança, regidos pela legislação das empresas de vigilância.'],
+ ['A Lei 13.022/2014, art. 2º, define a guarda municipal como instituição de caráter civil, uniformizada e armada conforme previsto em lei.', 'As polícias militares são forças estaduais.', 'A polícia judiciária é da polícia civil e da Polícia Federal.', 'As rodovias federais são da PRF.', 'A guarda municipal é órgão público.'],
+ 'Guarda municipal: CIVIL, PREVENTIVA, protege o MUNICÍPIO.'],
+
+['SUSP', 'A Lei 13.675/2018 criou o Sistema Único de Segurança Pública (Susp). Entre seus objetivos está:',
+ 'A atuação cooperada, sistêmica e integrada dos órgãos de segurança pública e defesa social, com planejamento e compartilhamento de informações.',
+ ['A centralização total das polícias em um único comando militar nacional.', 'A extinção de todas as polícias estaduais, substituídas por guardas municipais.', 'A proibição de compartilhamento de dados entre os entes federativos.', 'A transferência da segurança pública para empresas privadas contratadas pela União.'],
+ ['O Susp busca integração e coordenação entre União, estados, DF e municípios, com o Plano Nacional de Segurança Pública.', 'Não há centralização em comando militar único.', 'Não há extinção das polícias estaduais.', 'O compartilhamento de dados é incentivado.', 'A responsabilidade segue pública.'],
+ 'Susp: INTEGRAÇÃO e ação COOPERADA.'],
+
+['Policiamento e legitimidade', 'Tom Tyler, em estudos de justiça processual, mostrou que a disposição dos cidadãos a obedecer à polícia está associada principalmente à:',
+ 'Percepção de que a polícia age de forma justa, respeitosa e imparcial, o que confere legitimidade.',
+ ['Intensidade do uso da força, pois o medo da violência é o único fator de obediência.', 'Quantidade de multas aplicadas, que determina o respeito às normas.', 'Distância física entre policiais e moradores, que preserva a autoridade.', 'Ausência de qualquer explicação sobre as decisões, que reforça o mistério da autoridade.'],
+ ['A justiça processual, que envolve tratamento digno, voz e neutralidade, tende a aumentar a cooperação voluntária.', 'O medo da força não é o único fator.', 'A quantidade de multas não explica a obediência.', 'A proximidade e o diálogo fortalecem a legitimidade.', 'Explicar decisões reforça a legitimidade.'],
+ 'Legitimidade vem de TRATAMENTO JUSTO, não do medo.'],
+
+['Questão negativa: modelos de policiamento', 'Assinale a opção INCORRETA sobre os modelos de policiamento.',
+ 'O policiamento comunitário é caracterizado pela centralização das decisões e pelo distanciamento entre polícia e população, de modo a preservar a imparcialidade.',
+ ['O policiamento orientado a problemas busca identificar e tratar as causas de problemas recorrentes, com análise de dados.', 'O policiamento focalizado em hot spots concentra recursos em áreas de maior incidência criminal.', 'O policiamento orientado por inteligência utiliza informações analisadas para direcionar a atuação operacional.', 'O CompStat associa estatística criminal georreferenciada a reuniões de gestão e cobrança de resultados.'],
+ ['O policiamento comunitário se caracteriza pela descentralização e pela proximidade, e não pelo distanciamento.', 'Correta: descreve o modelo de Goldstein.', 'Correta: descreve a estratégia de pontos quentes.', 'Correta: descreve a lógica da inteligência.', 'Correta: descreve o CompStat.'],
+ 'Comunitário = PROXIMIDADE, nunca distanciamento.', true],
+
+['Policiamento e raça', 'Estudos sobre abordagens policiais, como as de stop and frisk em Nova York, apontaram padrão de maior incidência sobre pessoas negras e latinas. Esse achado dialoga com a ideia criminológica de:',
+ 'Seletividade do sistema penal e de perfilamento racial, em que a atuação policial recai desproporcionalmente sobre determinados grupos.',
+ ['Neutralidade absoluta do controle penal, que se distribui igualmente entre todos.', 'Predestinação biológica de determinados grupos ao crime, comprovada empiricamente.', 'Eficácia dissuasória universal, que impede a ocorrência de qualquer crime nos grupos abordados.', 'Irrelevância do critério racial, pois a atuação policial depende apenas de sorteio.'],
+ ['O perfilamento racial é fenômeno estudado pela criminologia crítica, e envolve a seletividade da atuação policial.', 'Os estudos contestam a tese da neutralidade.', 'A tese biológica foi superada.', 'Os estudos não comprovaram eficácia universal.', 'A atuação não é aleatória.'],
+ 'Abordagem desigual por RAÇA: SELETIVIDADE e PERFILAMENTO.'],
+
+['Uso da força', 'Os Princípios Básicos da ONU sobre o Uso da Força e Armas de Fogo por Funcionários Encarregados de Fazer Cumprir a Lei estabelecem que o uso da força deve observar:',
+ 'Os princípios da legalidade, necessidade e proporcionalidade, com recurso a meios não violentos antes da força, sempre que possível.',
+ ['A liberdade absoluta do agente, que pode usar a força que julgar adequada em qualquer circunstância.', 'A obrigatoriedade do uso de arma de fogo em qualquer intervenção, para assegurar a autoridade.', 'A proibição de qualquer uso da força, ainda que em legítima defesa ou defesa de terceiros.', 'A exigência de autorização judicial prévia para cada uso da força, ainda que em situação de urgência.'],
+ ['Os princípios orientam a atuação policial e fundamentam a progressividade do uso da força.', 'Não há liberdade absoluta.', 'O uso de arma de fogo é excepcional.', 'A força é admitida em hipóteses de legítima defesa e defesa de terceiros.', 'Não há necessidade de autorização judicial prévia em situação de urgência.'],
+ 'Uso da força: LEGALIDADE, NECESSIDADE, PROPORCIONALIDADE.'],
+
+['Segurança cidadã', 'O conceito de segurança cidadã, difundido por organismos internacionais, propõe que a segurança pública seja compreendida como:',
+ 'Política voltada à proteção de direitos e à redução do medo, com participação social e foco na prevenção, e não apenas na repressão.',
+ ['Política voltada exclusivamente à proteção do Estado, com foco na segurança nacional e na ordem política.', 'Política restrita à repressão de crimes violentos, com ênfase no aumento das penas.', 'Política restrita à iniciativa privada, com o Estado afastado de qualquer responsabilidade.', 'Política que dispensa a participação social e os direitos humanos, por considerá-los obstáculos.'],
+ ['A segurança cidadã desloca o foco do Estado para a pessoa, e integra prevenção, direitos e participação.', 'O conceito não se restringe à segurança do Estado.', 'A repressão não é o único foco.', 'O Estado permanece responsável.', 'Os direitos humanos são integrados à ideia.'],
+ 'Segurança CIDADÃ: foco na PESSOA e nos DIREITOS.'],
+
+['Criminologia ambiental', 'A criminologia ambiental, associada a Brantingham e Brantingham, estuda:',
+ 'A distribuição espacial e temporal do crime e a relação entre o ambiente urbano, as rotinas das pessoas e as oportunidades criminais.',
+ ['A herança genética de criminosos, com ênfase no estudo de gêmeos e de adotados.', 'As motivações psicanalíticas inconscientes do infrator, a partir de sua infância.', 'A economia política do sistema penal e da punição, com ênfase nas classes sociais.', 'A estrutura jurídica do tipo penal, com ênfase na dogmática e na teoria do delito.'],
+ ['A abordagem se vale da teoria da escolha racional e das atividades rotineiras, e usa mapeamento do crime.', 'O estudo de gêmeos é da biologia criminal.', 'A psicanálise é outra vertente.', 'A economia política é da criminologia crítica.', 'A dogmática pertence ao direito penal.'],
+ 'Criminologia AMBIENTAL: ONDE, QUANDO e por quê.'],
+
+['Atividades rotineiras', 'A teoria das atividades rotineiras, de Cohen e Felson, sustenta que o crime ocorre quando se encontram, no tempo e no espaço:',
+ 'Um infrator motivado, um alvo adequado e a ausência de guardiões capazes.',
+ ['Um infrator nato, um defensor público e a presença de testemunhas.', 'Uma vítima inocente, um juiz e um mandado de prisão.', 'Um policial militar, um delegado e um promotor de justiça.', 'Um grupo de pressão, um legislador e uma lei penal em branco.'],
+ ['O triângulo do crime envolve infrator motivado, alvo adequado e ausência de guardião capaz.', 'O infrator nato é conceito de Lombroso.', 'O ambiente judicial não compõe o triângulo.', 'As instituições do sistema de justiça não são os elementos da teoria.', 'O processo legislativo não faz parte da teoria.'],
+ 'Triângulo: INFRATOR + ALVO + falta de GUARDIÃO.'],
+
+['Segurança privada e policiamento plural', 'O fenômeno do policiamento plural descreve a participação de múltiplos atores na produção da segurança, como forças públicas, empresas de segurança privada e comunidades. A criminologia crítica adverte que esse fenômeno:',
+ 'Pode ampliar desigualdades no acesso à segurança, ao tornar a proteção dependente do poder aquisitivo.',
+ ['Garante igualdade absoluta de proteção, pois todos pagam pelos mesmos serviços.', 'Elimina a necessidade de qualquer regulação estatal sobre a segurança privada.', 'Substitui totalmente a polícia pública, que se torna extinta em todas as hipóteses.', 'Torna irrelevante o controle democrático, por transferir a decisão para os usuários.'],
+ ['A mercantilização da segurança pode produzir enclaves protegidos e áreas desassistidas.', 'Não há igualdade absoluta.', 'A segurança privada é regulada, no Brasil, pela Lei 14.967/2024 e pela Polícia Federal.', 'A polícia pública permanece.', 'O controle democrático segue relevante.'],
+ 'Policiamento plural: risco de DESIGUALDADE no acesso à segurança.'],
+
+];
