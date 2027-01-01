@@ -2,10 +2,17 @@
 import IBGP from './pr-ibgp.js';
 import IDECAN from './pr-idecan.js';
 import CEBRASPE from './pr-cebraspe.js';
-const LOTES = [IBGP, IDECAN, CEBRASPE];
+import FCC1 from './pr-fcc1.js';
+import FCC2 from './pr-fcc2.js';
+import FCC3 from './pr-fcc3.js';
+import FCC4 from './pr-fcc4.js';
+import FCC5 from './pr-fcc5.js';
+const LOTES = [IBGP, IDECAN, CEBRASPE, FCC1, FCC2, FCC3, FCC4, FCC5];
 const A = (id, titulo, arts, chaves, txt) => ({ id, titulo, arts, chaves, html: `<p>${txt}</p><p><b>Como estudar:</b> use o gabarito comentado de cada questão real para ver o que a banca cobra e consulte a norma indicada.</p>`, quiz: [] });
 // Matérias criadas para receber questões que não cabem nas existentes
 const NOVAS_MAT = {
+  'legislacao-defensoria': { id: 'legislacao-defensoria', nome: 'Legislação da Defensoria Pública', cor: '#2F5D8A', ico: '⚖', apelidos: ['defensoria', 'defensoria publica', 'lc 80', 'lei organica da defensoria', 'defensor publico'],
+    assuntos: [A('lc-80', 'Lei Orgânica da Defensoria Pública (LC 80/1994)', 'LC 80/1994; CF, arts. 5º, LXXIV, e 134', ['Defensoria', 'defensor público', 'prerrogativas', 'assistência jurídica'], 'Organização, funções institucionais, prerrogativas e garantias da Defensoria Pública, como cobradas em concursos.')] },
   'legislacao-pcdf': { id: 'legislacao-pcdf', nome: 'Legislação da Polícia Civil do DF', cor: '#1F4E79', ico: '🛡', apelidos: ['pcdf', 'policia civil do distrito federal', 'lodf', 'legislacao pcdf', 'escrivao pcdf'],
     assuntos: [A('estrutura-carreira', 'Estrutura, carreira e atribuições da PCDF', 'Lei 9.264/1996; Decreto-lei 2.266/1985; LODF, art. 119', ['PCDF', 'escrivão', 'carreira', 'institutos', 'ouvidoria'], 'Estrutura organizacional, carreira policial, regime disciplinar e atribuições dos órgãos da Polícia Civil do Distrito Federal, como cobrados em concursos.')] },
   municipais: { id: 'municipais', nome: 'Legislação e Conhecimentos Municipais', cor: '#7C3F00', ico: '🏘', apelidos: ['municipais', 'lei organica', 'conhecimentos do municipio', 'legislacao municipal', 'historia e geografia do municipio'],
